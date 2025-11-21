@@ -1,9 +1,33 @@
 package com.minesweeper.model.tile;
 
+import com.minesweeper.utils.Constants;
+
 /**
- * Class representing a mine tile
+ * Represents a mine tile in the game.
+ * Revealing a mine causes the player to lose 1 life but awards points for discovering it.
+ * Flagging a mine correctly gives bonus points.
  */
 public class MineTile extends Tile {
-    // TODO: Implement mine tile behavior
+    
+    /**
+     * Constructor for MineTile.
+     * 
+     * @param row The row position of the tile
+     * @param col The column position of the tile
+     */
+    public MineTile(int row, int col) {
+        super(row, col, TileType.MINE);
+    }
+    
+    /**
+     * Get the points for revealing this mine tile.
+     * According to specifications: revealing a mine gives +1 point (but costs 1 life).
+     * 
+     * @return Points awarded for revealing this mine tile
+     */
+    @Override
+    public int getPoints() {
+        return Constants.MINE_REVEAL_POINTS;
+    }
 }
 
