@@ -1,4 +1,4 @@
-package com.minesweeper.model;
+package com.minesweeper.model.board;
 
 /**
  * Model class representing the game board
