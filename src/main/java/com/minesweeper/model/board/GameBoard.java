@@ -8,6 +8,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Represents a game board for one player in the MineSweeper game.
@@ -211,6 +215,104 @@ public class GameBoard {
      */
     public Difficulty getDifficulty() {
         return difficulty;
+    }
+    
+    /**
+     * Perform flood reveal algorithm starting from the given position.
+     * This implements the classic Minesweeper behavior where clicking an empty tile
+     * automatically reveals all connected empty tiles and their numbered neighbors.
+     * 
+     * Algorithm:
+     * 1. Uses BFS (Breadth-First Search) with a queue to process tiles
+     * 2. Only floods through EMPTY tiles (tiles with 0 adjacent mines)
+     * 3. Reveals numbered tiles on the border but doesn't flood through them
+     * 4. Skips mines, flagged tiles, and already revealed tiles
+     * 
+     * @param startRow The starting row position for the flood
+     * @param startCol The starting column position for the flood
+     * @return List of all tiles that were revealed during the flood
+     */
+    public List<Tile> floodReveal(int startRow, int startCol) {
+        List<Tile> revealed = new ArrayList<>();
+        Deque<int[]> toVisit = new ArrayDeque<>();
+        Set<String> visited = new HashSet<>();
+        
+        // Start with the origin position
+        toVisit.add(new int[]{startRow, startCol});
+        
+        while (!toVisit.isEmpty()) {
+            int[] position = toVisit.removeFirst();
+            int row = position[0];
+            int col = position[1];
+            
+            // Create unique key for this position
+            String posKey = row + "," + col;
+            
+            // Skip if already visited
+            if (!visited.add(posKey)) {
+                continue;
+            }
+            
+            // Validate position
+            if (!isValidPosition(row, col)) {
+                continue;
+            }
+            
+            Tile tile = tiles[row][col];
+            
+            // Skip if flagged or already revealed
+            if (tile.isFlagged() || tile.isRevealed()) {
+                continue;
+            }
+            
+            // Skip mines - don't reveal them during flood
+            if (tile.getType() == TileType.MINE) {
+                continue;
+            }
+            
+            // Reveal the tile and add to results
+            if (tile.reveal()) {
+                revealed.add(tile);
+            }
+            
+            // Only continue flooding through EMPTY tiles
+            if (tile.getType() != TileType.EMPTY) {
+                continue;
+            }
+            
+            // Add all neighbors for processing
+            for (int[] offset : Constants.NEIGHBOR_OFFSETS) {
+                int newRow = row + offset[0];
+                int newCol = col + offset[1];
+                
+                if (!isValidPosition(newRow, newCol)) {
+                    continue;
+                }
+                
+                Tile neighborTile = tiles[newRow][newCol];
+                String neighborKey = newRow + "," + newCol;
+                
+                // Skip mines
+                if (neighborTile.getType() == TileType.MINE) {
+                    continue;
+                }
+                
+                // If it's a NUMBER tile, reveal it but don't add to queue
+                if (neighborTile.getType() == TileType.NUMBER) {
+                    if (!neighborTile.isRevealed() && !neighborTile.isFlagged()) {
+                        if (neighborTile.reveal()) {
+                            revealed.add(neighborTile);
+                        }
+                        visited.add(neighborKey);
+                    }
+                } else if (!visited.contains(neighborKey)) {
+                    // For EMPTY tiles, add to queue for further processing
+                    toVisit.add(new int[]{newRow, newCol});
+                }
+            }
+        }
+        
+        return revealed;
     }
 }
 
