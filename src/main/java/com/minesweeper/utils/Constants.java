@@ -1,5 +1,8 @@
 package com.minesweeper.utils;
 
+import com.minesweeper.model.tile.TileType;
+import java.util.Set;
+
 /**
  * Utility class for application constants.
  * Contains game configuration values for different difficulty levels and scoring rules.
@@ -64,5 +67,8 @@ public class Constants {
         {0, -1},           {0, 1},    // Same row
         {1, -1},  {1, 0},  {1, 1}     // Bottom row
     };
+    
+    // Tile types that trigger flood reveal (tiles with 0 adjacent mines)
+    public static final Set<TileType> FLOOD_TYPES = Set.of(TileType.EMPTY);
 }
 
