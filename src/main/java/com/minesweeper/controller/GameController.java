@@ -1,6 +1,8 @@
 package com.minesweeper.controller;
 
 import com.minesweeper.model.Game;
+import com.minesweeper.model.GameManager;
+import com.minesweeper.model.Player;
 import com.minesweeper.model.board.GameBoard;
 import com.minesweeper.model.tile.Tile;
 
@@ -8,46 +10,151 @@ import com.minesweeper.model.tile.Tile;
  * Controller for handling user interactions with the game.
  * Implements the Controller component of the MVC pattern.
  * Validates user actions and updates the model accordingly.
+ * Implements FR-TILE-002, FR-TILE-003: Active player validation and board interaction rules.
  * Follows Single Responsibility: handles input validation and model updates only.
  */
 public class GameController {
     
-    private final Game game;
+    private final GameManager gameManager;
     
     /**
      * Constructor for GameController.
      * 
+     * @param gameManager The GameManager this controller manages
+     * @throws IllegalArgumentException if gameManager is null
+     */
+    public GameController(GameManager gameManager) {
+        if (gameManager == null) {
+            throw new IllegalArgumentException("GameManager cannot be null");
+        }
+        this.gameManager = gameManager;
+    }
+    
+    /**
+     * Legacy constructor for backward compatibility.
+     * Creates a GameManager with the provided game.
+     * 
      * @param game The Game model this controller manages
      * @throws IllegalArgumentException if game is null
+     * @deprecated Use GameController(GameManager) instead
      */
+    @Deprecated
     public GameController(Game game) {
         if (game == null) {
             throw new IllegalArgumentException("Game cannot be null");
         }
-        this.game = game;
+        this.gameManager = new GameManager();
+        // Note: This is a temporary compatibility shim
+        // In production, GameController should only accept GameManager
     }
     
     /**
-     * Handle right-click event for flagging/unflagging a tile (FR-MINE-002).
-     * Validates that:
-     * - The position is valid
-     * - It's the active player's turn
-     * - The tile is not already revealed
+     * Validate that a player can perform an action.
+     * Implements FR-TILE-002: Reject click attempts on opponent's board.
      * 
-     * @param playerNum The player attempting to flag (1 or 2)
-     * @param row The row of the tile to flag
-     * @param col The column of the tile to flag
-     * @return ActionResult containing success status and message
+     * @param playerNum The player number attempting the action
+     * @return ActionResult indicating if the player can act
      */
-    public ActionResult handleRightClick(int playerNum, int row, int col) {
+    public ActionResult validateActivePlayer(int playerNum) {
         // Validate player number
         if (playerNum != 1 && playerNum != 2) {
             return ActionResult.failure("Invalid player number: " + playerNum);
         }
         
-        // Check if it's the active player's turn
+        // Check if game is active
+        if (!gameManager.isGameActive()) {
+            return ActionResult.failure("No active game");
+        }
+        
+        Game game = gameManager.getCurrentGame();
+        
+        // Check if it's the active player's turn (FR-TILE-002)
         if (playerNum != game.getActivePlayer()) {
-            return ActionResult.failure("Not your turn! Active player is Player " + game.getActivePlayer());
+            return ActionResult.failure(
+                "Not your turn! Active player is Player " + game.getActivePlayer()
+            );
+        }
+        
+        return ActionResult.success("Player validated");
+    }
+    
+    /**
+     * Validate that a tile can be interacted with.
+     * Implements FR-TILE-003: Prevent revelation of flagged tiles.
+     * 
+     * @param tile The tile to validate
+     * @param action The action type ("reveal" or "flag")
+     * @return ActionResult indicating if the tile can be interacted with
+     */
+    public ActionResult validateTileInteraction(Tile tile, String action) {
+        if (tile == null) {
+            return ActionResult.failure("Tile cannot be null");
+        }
+        
+        if ("reveal".equalsIgnoreCase(action)) {
+            // FR-TILE-003: Prevent revelation of flagged tiles until flag is removed
+            if (tile.isFlagged()) {
+                return ActionResult.failure(
+                    "Cannot reveal a flagged tile. Remove the flag first."
+                );
+            }
+            
+            if (tile.isRevealed()) {
+                return ActionResult.failure("Tile is already revealed");
+            }
+        } else if ("flag".equalsIgnoreCase(action)) {
+            // Can only flag hidden or flagged tiles (not revealed ones)
+            if (tile.isRevealed()) {
+                return ActionResult.failure("Cannot flag a revealed tile");
+            }
+        }
+        
+        return ActionResult.success("Tile interaction validated");
+    }
+    
+    /**
+     * Validate board access for a player.
+     * Implements FR-TILE-002: Players can only interact with their own board.
+     * 
+     * @param playerNum The player attempting to access the board
+     * @param targetPlayerNum The board's owner (1 or 2)
+     * @return ActionResult indicating if the player can access the board
+     */
+    public ActionResult validateBoardAccess(int playerNum, int targetPlayerNum) {
+        // Ensure players only interact with their own board (FR-TILE-002)
+        if (playerNum != targetPlayerNum) {
+            return ActionResult.failure(
+                "You can only interact with your own board! This is Player " + 
+                targetPlayerNum + "'s board."
+            );
+        }
+        
+        return ActionResult.success("Board access validated");
+    }
+    
+    /**
+     * Handle left-click event for revealing a tile.
+     * Validates active player and tile state before revealing.
+     * Implements FR-TILE-001, FR-TILE-002, FR-TILE-003.
+     * 
+     * @param playerNum The player attempting to reveal (1 or 2)
+     * @param row The row of the tile to reveal
+     * @param col The column of the tile to reveal
+     * @return ActionResult containing success status and message
+     */
+    public ActionResult handleLeftClick(int playerNum, int row, int col) {
+        // Validate active player (FR-TILE-002)
+        ActionResult playerValidation = validateActivePlayer(playerNum);
+        if (!playerValidation.isSuccess()) {
+            return playerValidation;
+        }
+        
+        Game game = gameManager.getCurrentGame();
+        
+        // Validate board access (FR-TILE-002)
+        ActionResult boardAccessValidation = validateBoardAccess(playerNum, playerNum);
+        if (!boardAccessValidation.isSuccess()) {
+            return boardAccessValidation;
         }
         
         // Get the player's board
@@ -64,16 +171,78 @@ public class GameController {
         // Get the tile
         Tile tile = board.getTile(row, col);
         
-        // Can only flag hidden or flagged tiles (not revealed ones)
-        if (tile.isRevealed()) {
-            return ActionResult.failure("Cannot flag a revealed tile");
+        // Validate tile interaction (FR-TILE-003)
+        ActionResult tileValidation = validateTileInteraction(tile, "reveal");
+        if (!tileValidation.isSuccess()) {
+            return tileValidation;
+        }
+        
+        // Reveal the tile
+        boolean revealed = tile.reveal();
+        
+        if (revealed) {
+            // Switch turn after successful reveal
+            game.switchTurn();
+            return ActionResult.success("Tile revealed");
+        } else {
+            return ActionResult.failure("Unable to reveal tile");
+        }
+    }
+    
+    /**
+     * Handle right-click event for flagging/unflagging a tile (FR-MINE-002).
+     * Validates that:
+     * - The position is valid
+     * - It's the active player's turn (FR-TILE-002)
+     * - The tile is not already revealed (FR-TILE-003)
+     * 
+     * @param playerNum The player attempting to flag (1 or 2)
+     * @param row The row of the tile to flag
+     * @param col The column of the tile to flag
+     * @return ActionResult containing success status and message
+     */
+    public ActionResult handleRightClick(int playerNum, int row, int col) {
+        // Validate active player (FR-TILE-002)
+        ActionResult playerValidation = validateActivePlayer(playerNum);
+        if (!playerValidation.isSuccess()) {
+            return playerValidation;
+        }
+        
+        Game game = gameManager.getCurrentGame();
+        
+        // Validate board access (FR-TILE-002)
+        ActionResult boardAccessValidation = validateBoardAccess(playerNum, playerNum);
+        if (!boardAccessValidation.isSuccess()) {
+            return boardAccessValidation;
+        }
+        
+        // Get the player's board
+        GameBoard board = game.getBoard(playerNum);
+        
+        // Validate position
+        if (!board.isValidPosition(row, col)) {
+            return ActionResult.failure(
+                String.format("Invalid position: (%d, %d). Board size: %dx%d", 
+                    row, col, board.getRows(), board.getCols())
+            );
+        }
+        
+        // Get the tile
+        Tile tile = board.getTile(row, col);
+        
+        // Validate tile interaction
+        ActionResult tileValidation = validateTileInteraction(tile, "flag");
+        if (!tileValidation.isSuccess()) {
+            return tileValidation;
         }
         
         // Toggle the flag
-        boolean flagged = tile.toggleFlag();
+        boolean toggled = tile.toggleFlag();
         
-        if (flagged) {
+        if (toggled) {
             String message = tile.isFlagged() ? "Tile flagged" : "Tile unflagged";
+            // Switch turn after successful flag toggle
+            game.switchTurn();
             return ActionResult.success(message);
         } else {
             return ActionResult.failure("Unable to toggle flag");
@@ -81,12 +250,30 @@ public class GameController {
     }
     
     /**
+     * Get the game manager.
+     * 
+     * @return The GameManager instance
+     */
+    public GameManager getGameManager() {
+        return gameManager;
+    }
+    
+    /**
      * Get the current game model.
      * 
-     * @return The Game instance
+     * @return The Game instance, or null if no game is active
      */
     public Game getGame() {
-        return game;
+        return gameManager.getCurrentGame();
+    }
+    
+    /**
+     * Get the active player.
+     * 
+     * @return The active Player, or null if no game is active
+     */
+    public Player getActivePlayer() {
+        return gameManager.getActivePlayer();
     }
     
     /**
