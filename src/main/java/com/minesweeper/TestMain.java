@@ -2,7 +2,6 @@ package com.minesweeper;
 
 import com.minesweeper.controller.GameController;
 import com.minesweeper.model.Difficulty;
-import com.minesweeper.model.Game;
 import com.minesweeper.model.GameManager;
 import com.minesweeper.model.Player;
 import com.minesweeper.model.board.GameBoard;
@@ -31,22 +30,21 @@ public class TestMain {
         System.out.println();
         
         // Get game details
-        Game game = gameManager.getCurrentGame();
         Player activePlayer = gameManager.getActivePlayer();
         
         System.out.println("3. Game Details:");
-        System.out.println("   Difficulty: " + game.getDifficulty());
-        System.out.println("   Board Size: " + game.getBoard(1).getRows() + "x" + game.getBoard(1).getCols());
-        System.out.println("   Starting Score: " + game.getSharedScore());
-        System.out.println("   Starting Hearts: " + game.getSharedHearts());
+        System.out.println("   Difficulty: " + gameManager.getDifficulty());
+        System.out.println("   Board Size: " + gameManager.getBoard(1).getRows() + "x" + gameManager.getBoard(1).getCols());
+        System.out.println("   Starting Score: " + gameManager.getSharedScore());
+        System.out.println("   Starting Hearts: " + gameManager.getSharedHearts());
         System.out.println("   Active Player: " + activePlayer.getName() + " (Player " + activePlayer.getPlayerNumber() + ")");
         System.out.println();
         
         // Display board info
         System.out.println("4. Board Information:");
         for (int playerNum = 1; playerNum <= 2; playerNum++) {
-            GameBoard board = game.getBoard(playerNum);
-            System.out.println("   Player " + playerNum + " (" + game.getPlayerName(playerNum) + "):");
+            GameBoard board = gameManager.getBoard(playerNum);
+            System.out.println("   Player " + playerNum + " (" + gameManager.getPlayerName(playerNum) + "):");
             System.out.println("   - Total Tiles: " + (board.getRows() * board.getCols()));
             System.out.println("   - Mines: " + board.getMineCount());
             System.out.println("   - Unrevealed Mines: " + board.getUnrevealedMineCount());
@@ -71,11 +69,11 @@ public class TestMain {
         System.out.println("   Result: " + clickResult);
         
         if (clickResult.isSuccess()) {
-            Tile tile = game.getBoard(1).getTile(0, 0);
+            Tile tile = gameManager.getBoard(1).getTile(0, 0);
             System.out.println("   Tile state: " + tile.getState());
             System.out.println("   Tile type: " + tile.getType());
             System.out.println("   New active player: " + gameManager.getActivePlayer().getName());
-            System.out.println("   New score: " + game.getSharedScore());
+            System.out.println("   New score: " + gameManager.getSharedScore());
         }
         System.out.println();
         
@@ -91,7 +89,7 @@ public class TestMain {
         System.out.println("   Result: " + flagResult);
         
         if (flagResult.isSuccess()) {
-            Tile tile = game.getBoard(2).getTile(1, 1);
+            Tile tile = gameManager.getBoard(2).getTile(1, 1);
             System.out.println("   Tile state: " + tile.getState());
             System.out.println("   New active player: " + gameManager.getActivePlayer().getName());
         }
@@ -99,14 +97,14 @@ public class TestMain {
         
         // Display final board state (first 5x5 area of Player 1's board)
         System.out.println("9. Sample Board State (Player 1, top-left 5x5):");
-        displayBoardSection(game.getBoard(1), 5, 5);
+        displayBoardSection(gameManager.getBoard(1), 5, 5);
         System.out.println();
         
         // Test reset functionality
         System.out.println("10. Testing Game Reset:");
-        System.out.println("    Current score before reset: " + game.getSharedScore());
+        System.out.println("    Current score before reset: " + gameManager.getSharedScore());
         gameManager.resetCurrentGame();
-        System.out.println("    Score after reset: " + gameManager.getCurrentGame().getSharedScore());
+        System.out.println("    Score after reset: " + gameManager.getSharedScore());
         System.out.println("    Active player after reset: " + gameManager.getActivePlayer().getName());
         System.out.println();
         
@@ -170,4 +168,3 @@ public class TestMain {
         }
     }
 }
-

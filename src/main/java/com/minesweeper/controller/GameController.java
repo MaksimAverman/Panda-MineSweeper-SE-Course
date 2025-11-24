@@ -1,6 +1,5 @@
 package com.minesweeper.controller;
 
-import com.minesweeper.model.Game;
 import com.minesweeper.model.GameManager;
 import com.minesweeper.model.Player;
 import com.minesweeper.model.board.GameBoard;
@@ -31,24 +30,6 @@ public class GameController {
     }
     
     /**
-     * Legacy constructor for backward compatibility.
-     * Creates a GameManager with the provided game.
-     * 
-     * @param game The Game model this controller manages
-     * @throws IllegalArgumentException if game is null
-     * @deprecated Use GameController(GameManager) instead
-     */
-    @Deprecated
-    public GameController(Game game) {
-        if (game == null) {
-            throw new IllegalArgumentException("Game cannot be null");
-        }
-        this.gameManager = new GameManager();
-        // Note: This is a temporary compatibility shim
-        // In production, GameController should only accept GameManager
-    }
-    
-    /**
      * Validate that a player can perform an action.
      * Implements FR-TILE-002: Reject click attempts on opponent's board.
      * 
@@ -66,12 +47,10 @@ public class GameController {
             return ActionResult.failure("No active game");
         }
         
-        Game game = gameManager.getCurrentGame();
-        
         // Check if it's the active player's turn (FR-TILE-002)
-        if (playerNum != game.getActivePlayer()) {
+        if (playerNum != gameManager.getActivePlayerNum()) {
             return ActionResult.failure(
-                "Not your turn! Active player is Player " + game.getActivePlayer()
+                "Not your turn! Active player is Player " + gameManager.getActivePlayerNum()
             );
         }
         
@@ -149,8 +128,6 @@ public class GameController {
             return playerValidation;
         }
         
-        Game game = gameManager.getCurrentGame();
-        
         // Validate board access (FR-TILE-002)
         ActionResult boardAccessValidation = validateBoardAccess(playerNum, playerNum);
         if (!boardAccessValidation.isSuccess()) {
@@ -158,7 +135,7 @@ public class GameController {
         }
         
         // Get the player's board
-        GameBoard board = game.getBoard(playerNum);
+        GameBoard board = gameManager.getBoard(playerNum);
         
         // Validate position
         if (!board.isValidPosition(row, col)) {
@@ -182,7 +159,7 @@ public class GameController {
         
         if (revealed) {
             // Switch turn after successful reveal
-            game.switchTurn();
+            gameManager.switchTurn();
             return ActionResult.success("Tile revealed");
         } else {
             return ActionResult.failure("Unable to reveal tile");
@@ -208,8 +185,6 @@ public class GameController {
             return playerValidation;
         }
         
-        Game game = gameManager.getCurrentGame();
-        
         // Validate board access (FR-TILE-002)
         ActionResult boardAccessValidation = validateBoardAccess(playerNum, playerNum);
         if (!boardAccessValidation.isSuccess()) {
@@ -217,7 +192,7 @@ public class GameController {
         }
         
         // Get the player's board
-        GameBoard board = game.getBoard(playerNum);
+        GameBoard board = gameManager.getBoard(playerNum);
         
         // Validate position
         if (!board.isValidPosition(row, col)) {
@@ -242,7 +217,7 @@ public class GameController {
         if (toggled) {
             String message = tile.isFlagged() ? "Tile flagged" : "Tile unflagged";
             // Switch turn after successful flag toggle
-            game.switchTurn();
+            gameManager.switchTurn();
             return ActionResult.success(message);
         } else {
             return ActionResult.failure("Unable to toggle flag");
@@ -256,15 +231,6 @@ public class GameController {
      */
     public GameManager getGameManager() {
         return gameManager;
-    }
-    
-    /**
-     * Get the current game model.
-     * 
-     * @return The Game instance, or null if no game is active
-     */
-    public Game getGame() {
-        return gameManager.getCurrentGame();
     }
     
     /**
@@ -329,4 +295,3 @@ public class GameController {
         }
     }
 }
-

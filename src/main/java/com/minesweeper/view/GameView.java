@@ -1,6 +1,6 @@
 package com.minesweeper.view;
 
-import com.minesweeper.model.Game;
+import com.minesweeper.model.GameManager;
 import com.minesweeper.model.board.GameBoard;
 import com.minesweeper.model.Difficulty;
 import com.minesweeper.model.tile.Tile;
@@ -15,19 +15,19 @@ import com.minesweeper.model.tile.NumberTile;
  */
 public class GameView {
     
-    private final Game game;
+    private final GameManager gameManager;
     
     /**
      * Constructor for GameView.
      * 
-     * @param game The Game model this view represents
-     * @throws IllegalArgumentException if game is null
+     * @param gameManager The GameManager model this view represents
+     * @throws IllegalArgumentException if gameManager is null
      */
-    public GameView(Game game) {
-        if (game == null) {
-            throw new IllegalArgumentException("Game cannot be null");
+    public GameView(GameManager gameManager) {
+        if (gameManager == null) {
+            throw new IllegalArgumentException("GameManager cannot be null");
         }
-        this.game = game;
+        this.gameManager = gameManager;
     }
     
     /**
@@ -39,7 +39,7 @@ public class GameView {
      * @throws IllegalArgumentException if playerNum is not 1 or 2
      */
     public TileDisplayData[][] getBoardData(int playerNum) {
-        GameBoard board = game.getBoard(playerNum);
+        GameBoard board = gameManager.getBoard(playerNum);
         int rows = board.getRows();
         int cols = board.getCols();
         
@@ -96,9 +96,9 @@ public class GameView {
      */
     public PlayerInfo getPlayerInfo() {
         return new PlayerInfo(
-            game.getPlayer1Name(),
-            game.getPlayer2Name(),
-            game.getActivePlayer()
+            gameManager.getPlayer1Name(),
+            gameManager.getPlayer2Name(),
+            gameManager.getActivePlayerNum()
         );
     }
     
@@ -110,11 +110,11 @@ public class GameView {
      */
     public GameStats getGameStats() {
         return new GameStats(
-            game.getSharedScore(),
-            game.getSharedHearts(),
-            game.getBoard(1).getUnrevealedMineCount(),
-            game.getBoard(2).getUnrevealedMineCount(),
-            game.getDifficulty()
+            gameManager.getSharedScore(),
+            gameManager.getSharedHearts(),
+            gameManager.getBoard(1).getUnrevealedMineCount(),
+            gameManager.getBoard(2).getUnrevealedMineCount(),
+            gameManager.getDifficulty()
         );
     }
     
@@ -194,4 +194,3 @@ public class GameView {
         public String getDifficultyName() { return difficulty.name(); }
     }
 }
-
