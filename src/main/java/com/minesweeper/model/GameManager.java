@@ -1,18 +1,29 @@
 package com.minesweeper.model;
 
 import com.minesweeper.model.board.GameBoard;
+import com.minesweeper.utils.Constants;
 
 /**
  * GameManager orchestrates the overall game lifecycle and player management.
- * Acts as a facade for game initialization, player setup, and game state coordination.
+ * Acts as the primary Model component, managing game state and business logic.
  * Implements FR-INIT-001, FR-INIT-002: Game initialization logic with player configuration.
  * Follows MVC: This is a Model component that manages game state and business logic.
  */
 public class GameManager {
     
-    private Game currentGame;
-    private Player player1;
-    private Player player2;
+    // Game State Fields (formerly in Game)
+    private GameBoard player1Board;
+    private GameBoard player2Board;
+    private String player1Name;
+    private String player2Name;
+    private int sharedScore;
+    private int sharedHearts;
+    private Difficulty difficulty;
+    private int activePlayer; // 1 or 2
+
+    // Application State
+    private Player player1Obj;
+    private Player player2Obj;
     private GameState gameState;
     
     /**
@@ -35,9 +46,20 @@ public class GameManager {
      */
     public GameManager() {
         this.gameState = GameState.MENU;
-        this.currentGame = null;
-        this.player1 = null;
-        this.player2 = null;
+        clearGameState();
+    }
+
+    private void clearGameState() {
+        this.player1Board = null;
+        this.player2Board = null;
+        this.player1Name = null;
+        this.player2Name = null;
+        this.sharedScore = 0;
+        this.sharedHearts = 0;
+        this.difficulty = null;
+        this.activePlayer = 0;
+        this.player1Obj = null;
+        this.player2Obj = null;
     }
     
     /**
@@ -49,7 +71,6 @@ public class GameManager {
      * @param player1Name The name of player 1
      * @param player2Name The name of player 2
      * @throws IllegalArgumentException if player names are null/empty or difficulty is null
-     * @throws IllegalStateException if a game is already in progress
      */
     public void startNewGame(Difficulty difficulty, String player1Name, String player2Name) {
         if (difficulty == null) {
@@ -62,15 +83,24 @@ public class GameManager {
             throw new IllegalArgumentException("Player 2 name cannot be null or empty");
         }
         
-        // Create new game instance (FR-INIT-003, FR-INIT-004)
-        this.currentGame = new Game(difficulty, player1Name, player2Name);
+        this.difficulty = difficulty;
+        this.player1Name = player1Name;
+        this.player2Name = player2Name;
         
-        // Create player objects with their associated boards (FR-INIT-002)
-        GameBoard board1 = currentGame.getBoard(1);
-        GameBoard board2 = currentGame.getBoard(2);
+        // Initialize shared resources according to FR-INIT-004
+        this.sharedScore = 0;
+        this.sharedHearts = difficulty.getStartingHearts();
         
-        this.player1 = new Player(1, player1Name, board1);
-        this.player2 = new Player(2, player2Name, board2);
+        // Create two independent boards with randomized mine placement (FR-INIT-003)
+        this.player1Board = new GameBoard(difficulty);
+        this.player2Board = new GameBoard(difficulty);
+        
+        // Create player objects for API compatibility
+        this.player1Obj = new Player(1, player1Name, player1Board);
+        this.player2Obj = new Player(2, player2Name, player2Board);
+        
+        // Player 1 starts
+        this.activePlayer = 1;
         
         // Set game state to PLAYING (FR-INIT-005, FR-INIT-006)
         this.gameState = GameState.PLAYING;
@@ -83,16 +113,12 @@ public class GameManager {
      * @throws IllegalStateException if no game exists to reset
      */
     public void resetCurrentGame() {
-        if (currentGame == null) {
-            throw new IllegalStateException("No game exists to reset");
+        if (difficulty == null) {
+             throw new IllegalStateException("No game exists to reset");
         }
         
-        Difficulty currentDifficulty = currentGame.getDifficulty();
-        String player1Name = currentGame.getPlayer1Name();
-        String player2Name = currentGame.getPlayer2Name();
-        
         // Start a new game with the same parameters
-        startNewGame(currentDifficulty, player1Name, player2Name);
+        startNewGame(this.difficulty, this.player1Name, this.player2Name);
     }
     
     /**
@@ -101,7 +127,7 @@ public class GameManager {
      * @throws IllegalStateException if no game is currently active
      */
     public void endGame() {
-        if (currentGame == null) {
+        if (difficulty == null) {
             throw new IllegalStateException("No game is currently active");
         }
         
@@ -113,9 +139,7 @@ public class GameManager {
      * Implements FR-MENU-001: Main menu navigation.
      */
     public void returnToMenu() {
-        this.currentGame = null;
-        this.player1 = null;
-        this.player2 = null;
+        clearGameState();
         this.gameState = GameState.MENU;
     }
     
@@ -127,14 +151,115 @@ public class GameManager {
         this.gameState = GameState.SETUP;
     }
     
+    // --- Game Logic Methods (Moved from Game.java) ---
+
     /**
-     * Get the current game instance.
+     * Get the board for a specific player.
      * 
-     * @return The current Game, or null if no game is active
+     * @param playerNum The player number (1 or 2)
+     * @return The GameBoard for the specified player
+     * @throws IllegalArgumentException if playerNum is not 1 or 2
      */
-    public Game getCurrentGame() {
-        return currentGame;
+    public GameBoard getBoard(int playerNum) {
+        if (playerNum == 1) {
+            return player1Board;
+        } else if (playerNum == 2) {
+            return player2Board;
+        } else {
+            throw new IllegalArgumentException("Player number must be 1 or 2, got: " + playerNum);
+        }
     }
+
+    /**
+     * Switch the turn to the other player.
+     */
+    public void switchTurn() {
+        activePlayer = (activePlayer == 1) ? 2 : 1;
+    }
+
+    /**
+     * @return The current shared score
+     */
+    public int getSharedScore() {
+        return sharedScore;
+    }
+
+    /**
+     * @return The current shared hearts (lives)
+     */
+    public int getSharedHearts() {
+        return sharedHearts;
+    }
+
+    /**
+     * Modify the shared score by a specified amount.
+     * Can be positive (adding points) or negative (penalty).
+     * 
+     * @param points The points to add or subtract
+     */
+    public void modifyScore(int points) {
+        this.sharedScore += points;
+    }
+
+    /**
+     * Modify the shared hearts by a specified amount.
+     * Can be positive (gaining lives) or negative (losing lives).
+     * 
+     * @param hearts The hearts to add or subtract
+     */
+    public void modifyHearts(int hearts) {
+        this.sharedHearts += hearts;
+    }
+
+    /**
+     * @return The name of player 1
+     */
+    public String getPlayer1Name() {
+        return player1Name;
+    }
+
+    /**
+     * @return The name of player 2
+     */
+    public String getPlayer2Name() {
+        return player2Name;
+    }
+
+    /**
+     * Get the name of a specific player.
+     * 
+     * @param playerNum The player number (1 or 2)
+     * @return The name of the specified player
+     * @throws IllegalArgumentException if playerNum is not 1 or 2
+     */
+    public String getPlayerName(int playerNum) {
+        if (playerNum == 1) {
+            return player1Name;
+        } else if (playerNum == 2) {
+            return player2Name;
+        } else {
+            throw new IllegalArgumentException("Player number must be 1 or 2, got: " + playerNum);
+        }
+    }
+
+    /**
+     * @return The difficulty level of this game
+     */
+    public Difficulty getDifficulty() {
+        return difficulty;
+    }
+
+    /**
+     * Check if the game is over.
+     * Game ends when hearts drop to the game over threshold or all tiles are revealed.
+     * 
+     * @return true if the game is over, false otherwise
+     */
+    public boolean isGameOver() {
+        return sharedHearts <= Constants.GAME_OVER_HEARTS;
+    }
+
+    // --- Player Accessors (Updated) ---
     
     /**
      * Get player 1.
@@ -142,7 +267,7 @@ public class GameManager {
      * @return Player 1, or null if no game is active
      */
     public Player getPlayer1() {
-        return player1;
+        return player1Obj;
     }
     
     /**
@@ -151,7 +276,7 @@ public class GameManager {
      * @return Player 2, or null if no game is active
      */
     public Player getPlayer2() {
-        return player2;
+        return player2Obj;
     }
     
     /**
@@ -165,12 +290,7 @@ public class GameManager {
         if (playerNumber != 1 && playerNumber != 2) {
             throw new IllegalArgumentException("Player number must be 1 or 2, got: " + playerNumber);
         }
-        
-        if (playerNumber == 1) {
-            return player1;
-        } else {
-            return player2;
-        }
+        return (playerNumber == 1) ? player1Obj : player2Obj;
     }
     
     /**
@@ -179,12 +299,19 @@ public class GameManager {
      * @return The active Player, or null if no game is active
      */
     public Player getActivePlayer() {
-        if (currentGame == null) {
+        if (difficulty == null) { // No game
             return null;
         }
-        
-        int activePlayerNum = currentGame.getActivePlayer();
-        return getPlayer(activePlayerNum);
+        return getPlayer(activePlayer);
+    }
+    
+    /**
+     * Get the active player number.
+     * 
+     * @return 1 or 2, or 0 if no game is active
+     */
+    public int getActivePlayerNum() {
+        return activePlayer;
     }
     
     /**
@@ -202,21 +329,7 @@ public class GameManager {
      * @return true if a game is active, false otherwise
      */
     public boolean isGameActive() {
-        return currentGame != null && gameState == GameState.PLAYING;
-    }
-    
-    /**
-     * Check if the current game is over.
-     * Checks both the game state and the Game model's isGameOver() method.
-     * 
-     * @return true if the game is over, false otherwise
-     */
-    public boolean isGameOver() {
-        if (currentGame == null) {
-            return false;
-        }
-        
-        return gameState == GameState.GAME_OVER || currentGame.isGameOver();
+        return gameState == GameState.PLAYING;
     }
     
     /**
@@ -225,9 +338,8 @@ public class GameManager {
      * Implements FR-END-001, FR-END-002: Game termination detection.
      */
     public void updateGameState() {
-        if (currentGame != null && currentGame.isGameOver() && gameState == GameState.PLAYING) {
+        if (isGameOver() && gameState == GameState.PLAYING) {
             this.gameState = GameState.GAME_OVER;
         }
     }
 }
-
