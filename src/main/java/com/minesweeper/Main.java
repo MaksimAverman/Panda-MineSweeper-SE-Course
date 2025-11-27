@@ -1,7 +1,14 @@
 package com.minesweeper;
 
 import com.minesweeper.controller.GameController;
+import com.minesweeper.controller.MainMenuController;
+import com.minesweeper.controller.SetupController;
 import com.minesweeper.model.GameManager;
+import com.minesweeper.view.GameSetupView;
+import com.minesweeper.view.MainMenuView;
+
+import javax.swing.*;
+import java.awt.*;
 
 /**
  * Main entry point for the Minesweeper application.
@@ -10,20 +17,39 @@ import com.minesweeper.model.GameManager;
  */
 public class Main {
     public static void main(String[] args) {
-        // Initialize GameManager (Model layer)
-        GameManager gameManager = new GameManager();
-        
-        // Initialize GameController (Controller layer)
-        @SuppressWarnings("unused")
-        GameController gameController = new GameController(gameManager);
-        
-        // TODO: Initialize View layer and start application
-        System.out.println("Minesweeper Application Initialized");
-        System.out.println("GameManager state: " + gameManager.getGameState());
-        
-        // Example usage (uncommented when ready to test):
-        // gameManager.startNewGame(Difficulty.EASY, "Player 1", "Player 2");
-        // System.out.println("Game started! Active player: " + gameManager.getActivePlayer().getName());
+        SwingUtilities.invokeLater(() -> {
+            // Initialize Model
+            GameManager gameManager = new GameManager();
+
+            // Main Frame Setup
+            JFrame frame = new JFrame("Panda Minesweeper");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(800, 600);
+            frame.setLocationRelativeTo(null);
+
+            // Main Container with CardLayout
+            CardLayout cardLayout = new CardLayout();
+            JPanel mainContainer = new JPanel(cardLayout);
+
+            // Initialize Views
+            MainMenuView mainMenuView = new MainMenuView();
+            GameSetupView gameSetupView = new GameSetupView();
+
+            // Add Views to Container
+            mainContainer.add(mainMenuView, "MENU");
+            mainContainer.add(gameSetupView, "SETUP");
+
+            // Initialize Controllers
+            new MainMenuController(mainMenuView, mainContainer, cardLayout);
+            new SetupController(gameSetupView, gameManager, mainContainer, cardLayout);
+            
+            // Initialize GameController (for later use)
+            new GameController(gameManager);
+
+            // Show Frame
+            frame.add(mainContainer);
+            frame.setVisible(true);
+        });
     }
 }
 
