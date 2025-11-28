@@ -4,6 +4,7 @@ import com.minesweeper.model.GameManager;
 import com.minesweeper.model.Player;
 import com.minesweeper.model.board.GameBoard;
 import com.minesweeper.model.tile.Tile;
+import com.minesweeper.model.tile.TileType;
 
 /**
  * Controller for handling user interactions with the game.
@@ -154,7 +155,14 @@ public class GameController {
             return tileValidation;
         }
         
-        // Reveal the tile
+        // Check if this is an empty tile - trigger flood reveal
+        if (tile.getType() == TileType.EMPTY) {
+            board.floodReveal(row, col);
+            gameManager.switchTurn();
+            return ActionResult.success("Tiles revealed (flood)");
+        }
+        
+        // Reveal the single tile
         boolean revealed = tile.reveal();
         
         if (revealed) {
