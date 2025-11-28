@@ -21,31 +21,27 @@
     </properties>
 
     <dependencies>
-        <!-- JavaFX Controls (Windows) -->
+        <!-- ==================== -->
+        <!-- JavaFX - Windows     -->
+        <!-- ==================== -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
             <classifier>win</classifier>
         </dependency>
-
-        <!-- JavaFX FXML (Windows) -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
             <classifier>win</classifier>
         </dependency>
-        
-        <!-- JavaFX Graphics (Windows) - Required for shade plugin -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-graphics</artifactId>
             <version>${javafx.version}</version>
             <classifier>win</classifier>
         </dependency>
-        
-        <!-- JavaFX Base (Windows) - Required for shade plugin -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-base</artifactId>
@@ -53,7 +49,37 @@
             <classifier>win</classifier>
         </dependency>
 
-        <!-- JUnit for testing -->
+        <!-- ==================== -->
+        <!-- JavaFX - macOS       -->
+        <!-- ==================== -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>mac</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>mac</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-graphics</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>mac</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-base</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>mac</classifier>
+        </dependency>
+
+        <!-- ==================== -->
+        <!-- JUnit for testing    -->
+        <!-- ==================== -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
