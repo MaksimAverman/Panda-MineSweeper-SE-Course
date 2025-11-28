@@ -5,6 +5,7 @@ import com.minesweeper.controller.MainMenuController;
 import com.minesweeper.controller.SetupController;
 import com.minesweeper.model.GameManager;
 import com.minesweeper.view.GameSetupView;
+import com.minesweeper.view.GameView;
 import com.minesweeper.view.MainMenuView;
 
 import javafx.application.Application;
@@ -20,15 +21,23 @@ import javafx.stage.Stage;
  */
 public class Main extends Application {
     
+    private Stage primaryStage;
     private StackPane rootContainer;
     private MainMenuView mainMenuView;
     private GameSetupView gameSetupView;
+    private GameView gameView;
     private GameManager gameManager;
+    private GameController gameController;
     
     @Override
     public void start(Stage primaryStage) {
+        this.primaryStage = primaryStage;
+        
         // Initialize Model
         gameManager = new GameManager();
+        
+        // Initialize GameController
+        gameController = new GameController(gameManager);
         
         // Root container for view switching
         rootContainer = new StackPane();
@@ -41,20 +50,17 @@ public class Main extends Application {
         new MainMenuController(mainMenuView, this::showSetup, this::showHistory, this::showAdmin);
         new SetupController(gameSetupView, gameManager, this::showMenu, this::showGame);
         
-        // Initialize GameController (for game logic)
-        new GameController(gameManager);
-        
         // Start with main menu
         showMenu();
         
         // Scene setup
-        Scene scene = new Scene(rootContainer, 800, 600);
+        Scene scene = new Scene(rootContainer, 1000, 700);
         
         // Stage setup
         primaryStage.setTitle("Panda Minesweeper");
         primaryStage.setScene(scene);
-        primaryStage.setMinWidth(600);
-        primaryStage.setMinHeight(500);
+        primaryStage.setMinWidth(800);
+        primaryStage.setMinHeight(600);
         primaryStage.show();
     }
     
@@ -62,33 +68,69 @@ public class Main extends Application {
      * Show the main menu view.
      */
     public void showMenu() {
+        gameManager.returnToMenu();
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(mainMenuView);
+        primaryStage.setTitle("Panda Minesweeper");
+        
+        // Reset window size for menu
+        primaryStage.setWidth(800);
+        primaryStage.setHeight(600);
     }
     
     /**
      * Show the game setup view.
      */
     public void showSetup() {
+        gameManager.enterSetup();
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(gameSetupView);
+        primaryStage.setTitle("Panda Minesweeper - Game Setup");
     }
     
     /**
-     * Show the game view (to be implemented).
+     * Show the game view with the active game.
+     * Creates a new GameView instance with current game state.
      */
     public void showGame() {
-        // TODO: Implement GameView (Arbel's main task)
-        // For now, show a placeholder message
-        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-            javafx.scene.control.Alert.AlertType.INFORMATION
-        );
-        alert.setTitle("Game Started");
-        alert.setHeaderText("Game View Coming Soon!");
-        alert.setContentText("Player 1: " + gameManager.getPlayer1Name() + 
-                           "\nPlayer 2: " + gameManager.getPlayer2Name() +
-                           "\nDifficulty: " + gameManager.getDifficulty());
-        alert.showAndWait();
+        // Create new GameView with current game state
+        gameView = new GameView(gameManager, gameController);
+        
+        // Set navigation callbacks
+        gameView.setOnBackToMenu(this::showMenu);
+        gameView.setOnNewGame(this::showSetup);
+        
+        // Display the game view
+        rootContainer.getChildren().clear();
+        rootContainer.getChildren().add(gameView);
+        
+        // Update title and resize window for game
+        primaryStage.setTitle("Panda Minesweeper - " + 
+            gameManager.getPlayer1Name() + " vs " + gameManager.getPlayer2Name());
+        
+        // Adjust window size based on difficulty
+        adjustWindowForGame();
+    }
+    
+    /**
+     * Adjust window size based on the game difficulty.
+     */
+    private void adjustWindowForGame() {
+        int boardSize = gameManager.getDifficulty().getBoardSize();
+        
+        // Calculate approximate window size needed
+        // Each tile is ~35px, plus margins and panels
+        int tileSize = 35;
+        int boardWidth = boardSize * tileSize + 100; // Add padding
+        int totalWidth = (boardWidth * 2) + 100; // Two boards + spacing
+        int totalHeight = (boardSize * tileSize) + 250; // Board + stats + controls
+        
+        // Set minimum reasonable size
+        totalWidth = Math.max(totalWidth, 900);
+        totalHeight = Math.max(totalHeight, 650);
+        
+        primaryStage.setWidth(totalWidth);
+        primaryStage.setHeight(totalHeight);
     }
     
     /**
