@@ -36,12 +36,20 @@
             <classifier>win</classifier>
         </dependency>
         
-        <!-- JavaFX Graphics - macOS -->
+        <!-- JavaFX Graphics - macOS Intel -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-graphics</artifactId>
             <version>${javafx.version}</version>
             <classifier>mac</classifier>
+        </dependency>
+        
+        <!-- JavaFX Graphics - macOS Apple Silicon (M1/M2/M3) -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-graphics</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>mac-aarch64</classifier>
         </dependency>
         
         <!-- JavaFX Graphics - Linux -->
