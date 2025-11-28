@@ -1,4 +1,4 @@
-package com.minesweeper;
+package com.minesweeper.manual;
 
 import com.minesweeper.controller.GameController;
 import com.minesweeper.model.Difficulty;
@@ -152,11 +152,9 @@ public class TestMain {
                 case EMPTY: return ".";
                 case NUMBER: 
                     // Get the number for display
-                    try {
-                        java.lang.reflect.Method method = tile.getClass().getMethod("getAdjacentMineCount");
-                        int count = (int) method.invoke(tile);
-                        return String.valueOf(count);
-                    } catch (Exception e) {
+                    if (tile instanceof com.minesweeper.model.tile.NumberTile) {
+                        return String.valueOf(((com.minesweeper.model.tile.NumberTile) tile).getAdjacentMineCount());
+                    } else {
                         return "N";
                     }
                 case QUESTION: return "?";
