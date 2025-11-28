@@ -27,6 +27,7 @@ public class GameBoard {
     private int unrevealedMineCount;
     private final Difficulty difficulty;
     private final Random random;
+    private int remainingFlags;
     
     /**
      * Constructor for GameBoard.
@@ -40,6 +41,7 @@ public class GameBoard {
         this.cols = difficulty.getBoardSize();
         this.mineCount = difficulty.getMineCount();
         this.unrevealedMineCount = mineCount;
+        this.remainingFlags = mineCount;
         this.tiles = new Tile[rows][cols];
         this.random = new Random();
         
@@ -58,6 +60,7 @@ public class GameBoard {
         this.cols = difficulty.getBoardSize();
         this.mineCount = difficulty.getMineCount();
         this.unrevealedMineCount = mineCount;
+        this.remainingFlags = mineCount;
         this.tiles = new Tile[rows][cols];
         this.random = random;
         
@@ -249,6 +252,13 @@ public class GameBoard {
     public int getUnrevealedMineCount() {
         return unrevealedMineCount;
     }
+
+    /**
+     * @return The number of flags players can still place
+     */
+    public int getRemainingFlags() {
+        return remainingFlags;
+    }
     
     /**
      * Update the unrevealed mine count when a mine is revealed or flagged.
@@ -257,6 +267,45 @@ public class GameBoard {
      */
     public void updateUnrevealedMineCount(int delta) {
         this.unrevealedMineCount += delta;
+    }
+
+    /**
+     * Toggle a flag on the tile at the specified position and update board counters.
+     *
+     * @param row row index
+     * @param col column index
+     * @return true if the tile changed state, false otherwise
+     */
+    public boolean toggleFlag(int row, int col) {
+        Tile tile = getTile(row, col);
+
+        if (tile.isRevealed()) {
+            return false;
+        }
+
+        if (tile.isFlagged()) {
+            boolean toggled = tile.toggleFlag();
+            if (toggled) {
+                remainingFlags++;
+                if (tile.getType() == TileType.MINE) {
+                    unrevealedMineCount++;
+                }
+            }
+            return toggled;
+        }
+
+        if (remainingFlags <= 0) {
+            return false;
+        }
+
+        boolean toggled = tile.toggleFlag();
+        if (toggled) {
+            remainingFlags--;
+            if (tile.getType() == TileType.MINE) {
+                unrevealedMineCount--;
+            }
+        }
+        return toggled;
     }
     
     /**

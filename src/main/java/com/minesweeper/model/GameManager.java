@@ -1,6 +1,8 @@
 package com.minesweeper.model;
 
 import com.minesweeper.model.board.GameBoard;
+import com.minesweeper.model.tile.Tile;
+import com.minesweeper.model.tile.TileType;
 import com.minesweeper.utils.Constants;
 
 /**
@@ -209,6 +211,56 @@ public class GameManager {
      */
     public void modifyHearts(int hearts) {
         this.sharedHearts += hearts;
+    }
+
+    /**
+     * Toggle a flag on the active player's board.
+     *
+     * @param row row index
+     * @param col column index
+     * @return true if the tile changed state, false otherwise
+     */
+    public boolean toggleFlagForActivePlayer(int row, int col) {
+        if (!isGameActive()) {
+            throw new IllegalStateException("Cannot toggle flag without an active game");
+        }
+
+        GameBoard board = getBoard(activePlayer);
+        Tile tile = board.getTile(row, col);
+        boolean wasFlagged = tile.isFlagged();
+        TileType type = tile.getType();
+
+        boolean changed = board.toggleFlag(row, col);
+        if (changed) {
+            boolean nowFlagged = board.getTile(row, col).isFlagged();
+            if (!wasFlagged && nowFlagged) {
+                modifyScore(type == TileType.MINE ? 1 : -3);
+            } else if (wasFlagged && !nowFlagged) {
+                modifyScore(type == TileType.MINE ? -1 : 3);
+            }
+            updateGameState();
+        }
+        return changed;
+    }
+
+    /**
+     * Get remaining flags for a specific player.
+     *
+     * @param playerNum player number (1 or 2)
+     * @return remaining flag count
+     */
+    public int getRemainingFlags(int playerNum) {
+        return getBoard(playerNum).getRemainingFlags();
+    }
+
+    /**
+     * Get unrevealed mine count for a specific player.
+     *
+     * @param playerNum player number (1 or 2)
+     * @return unrevealed mine count
+     */
+    public int getUnrevealedMineCount(int playerNum) {
+        return getBoard(playerNum).getUnrevealedMineCount();
     }
 
     /**

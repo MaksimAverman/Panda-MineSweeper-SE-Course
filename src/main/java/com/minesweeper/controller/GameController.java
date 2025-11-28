@@ -4,6 +4,9 @@ import com.minesweeper.model.GameManager;
 import com.minesweeper.model.Player;
 import com.minesweeper.model.board.GameBoard;
 import com.minesweeper.model.tile.Tile;
+import com.minesweeper.model.tile.TileType;
+
+import java.util.List;
 
 /**
  * Controller for handling user interactions with the game.
@@ -154,16 +157,19 @@ public class GameController {
             return tileValidation;
         }
         
-        // Reveal the tile
-        boolean revealed = tile.reveal();
+        boolean revealed;
+        if (tile.getType() == TileType.EMPTY) {
+            List<Tile> revealedTiles = board.floodReveal(row, col);
+            revealed = !revealedTiles.isEmpty();
+        } else {
+            revealed = tile.reveal();
+        }
         
         if (revealed) {
-            // Switch turn after successful reveal
             gameManager.switchTurn();
             return ActionResult.success("Tile revealed");
-        } else {
-            return ActionResult.failure("Unable to reveal tile");
         }
+        return ActionResult.failure("Unable to reveal tile");
     }
     
     /**
@@ -202,26 +208,20 @@ public class GameController {
             );
         }
         
-        // Get the tile
         Tile tile = board.getTile(row, col);
         
-        // Validate tile interaction
         ActionResult tileValidation = validateTileInteraction(tile, "flag");
         if (!tileValidation.isSuccess()) {
             return tileValidation;
         }
         
-        // Toggle the flag
-        boolean toggled = tile.toggleFlag();
-        
+        boolean toggled = gameManager.toggleFlagForActivePlayer(row, col);
         if (toggled) {
-            String message = tile.isFlagged() ? "Tile flagged" : "Tile unflagged";
-            // Switch turn after successful flag toggle
+            String message = board.getTile(row, col).isFlagged() ? "Tile flagged" : "Tile unflagged";
             gameManager.switchTurn();
             return ActionResult.success(message);
-        } else {
-            return ActionResult.failure("Unable to toggle flag");
         }
+        return ActionResult.failure("Unable to toggle flag");
     }
     
     /**
