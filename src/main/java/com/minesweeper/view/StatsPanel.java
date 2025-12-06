@@ -76,7 +76,7 @@ public class StatsPanel extends HBox {
         scoreLabel.setStyle("-fx-text-fill: #f1c40f;");
         
         // Hearts display
-        heartsLabel = new Label("❤️ 10");
+        heartsLabel = new Label("\u2764 10");
         heartsLabel.setFont(Font.font("System", 18));
         heartsLabel.setStyle("-fx-text-fill: #e74c3c;");
         
@@ -159,12 +159,12 @@ public class StatsPanel extends HBox {
             // Show individual hearts for low count
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < hearts; i++) {
-                sb.append("❤️");
+                sb.append("\u2764 ");
             }
-            return sb.toString();
+            return sb.toString().trim();
         } else {
             // Show count for high values
-            return "❤️ " + hearts;
+            return "\u2764 " + hearts;
         }
     }
     
@@ -219,6 +219,24 @@ public class StatsPanel extends HBox {
      */
     public void updateHearts(int hearts) {
         heartsLabel.setText(createHeartsDisplay(hearts));
+    }
+    /**
+     * Show feedback for heart-to-score conversion.
+     * Implements FR-UI-001 improvement.
+     */
+    public void showHeartConversionFeedback() {
+        // Flash score label
+        javafx.animation.ScaleTransition st = new javafx.animation.ScaleTransition(javafx.util.Duration.millis(200), scoreLabel);
+        st.setByX(0.5f);
+        st.setByY(0.5f);
+        st.setCycleCount(2);
+        st.setAutoReverse(true);
+        st.play();
+        
+        // Change text color temporarily
+        String originalStyle = scoreLabel.getStyle();
+        scoreLabel.setStyle("-fx-text-fill: #e67e22; -fx-font-weight: bold;"); // Orange flash
+        st.setOnFinished(e -> scoreLabel.setStyle(originalStyle));
     }
 }
 

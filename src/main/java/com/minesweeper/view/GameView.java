@@ -8,10 +8,12 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -29,6 +31,7 @@ public class GameView extends BorderPane {
     
     private final GameManager gameManager;
     private final GameController gameController;
+    private final Label messageLabel; // Feedback label
     private final StatsPanel statsPanel;
     private final BoardPanel player1Board;
     private final BoardPanel player2Board;
@@ -37,18 +40,25 @@ public class GameView extends BorderPane {
     private Runnable onBackToMenu;
     private Runnable onNewGame;
     
-    /**
-     * Constructor for GameView.
-     * 
-     * @param gameManager The GameManager providing game state
-     * @param gameController The GameController for handling actions
-     */
     public GameView(GameManager gameManager, GameController gameController) {
         this.gameManager = gameManager;
         this.gameController = gameController;
         
         // Create components
         statsPanel = new StatsPanel();
+        
+        // Message Label
+        messageLabel = new Label("Welcome to Panda MineSweeper!");
+        messageLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        messageLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+        messageLabel.setMaxWidth(Double.MAX_VALUE);
+        messageLabel.setAlignment(Pos.CENTER);
+        
+        // Container for Top area
+        VBox topContainer = new VBox(5);
+        topContainer.setAlignment(Pos.CENTER);
+        topContainer.getChildren().addAll(statsPanel, messageLabel);
+        
         player1Board = new BoardPanel(1, gameManager.getPlayer1Name());
         player2Board = new BoardPanel(2, gameManager.getPlayer2Name());
         
@@ -71,7 +81,7 @@ public class GameView extends BorderPane {
         HBox controlPanel = createControlPanel();
         
         // Layout
-        setTop(statsPanel);
+        setTop(topContainer);
         setCenter(boardsContainer);
         setBottom(controlPanel);
         
@@ -94,7 +104,7 @@ public class GameView extends BorderPane {
         player2Board.setOnLeftClick((row, col) -> handleTileClick(2, row, col, false));
         player2Board.setOnRightClick((row, col) -> handleTileClick(2, row, col, true));
     }
-    
+
     /**
      * Handle a tile click event.
      * 
@@ -104,32 +114,122 @@ public class GameView extends BorderPane {
      * @param isRightClick true if right-click (flag), false if left-click (reveal)
      */
     private void handleTileClick(int playerNum, int row, int col, boolean isRightClick) {
-        GameController.ActionResult result;
+        // Enforce turn at UI level to prevent confusion
+        if (gameManager.getActivePlayerNum() != playerNum) {
+            showActionFeedback("Not your turn! It's Player " + gameManager.getActivePlayerNum() + "'s turn.");
+            return;
+        }
+
+        GameController.ActionResult result = null;
         
         if (isRightClick) {
             result = gameController.handleRightClick(playerNum, row, col);
         } else {
-            result = gameController.handleLeftClick(playerNum, row, col);
+            // Check state before action
+            com.minesweeper.model.tile.Tile tile = gameManager.getBoard(playerNum).getTile(row, col);
+            
+            if (tile.isRevealed()) {
+                 // If already revealed, try to activate special tile
+                 checkForSpecialTileActivation(playerNum, row, col);
+                 // checkForSpecialTileActivation updates feedback/UI internally
+            } else {
+                // Reveal (Standard Move)
+                result = gameController.handleLeftClick(playerNum, row, col);
+            }
         }
         
-        if (!result.isSuccess()) {
-            // Show feedback for invalid actions
+        if (result != null && !result.isSuccess()) {
             showActionFeedback(result.getMessage());
+        } else if (result != null && result.isSuccess()) {
+             showActionFeedback(result.getMessage());
         }
         
-        // Refresh the display
         refreshAll();
-        
-        // Check for game over
         checkGameOver();
     }
     
     /**
-     * Show brief feedback for actions (can be enhanced with toast notifications).
+     * Check if the clicked tile is a special tile that needs activation.
+     */
+    private void checkForSpecialTileActivation(int playerNum, int row, int col) {
+        // Renamed to handleSpecialTileInteraction to avoid confusion, 
+        // but keeping method checks here for consistency if called from handleTileClick
+        com.minesweeper.model.tile.Tile tile = gameManager.getBoard(playerNum).getTile(row, col);
+        handleSpecialTileInteraction(playerNum, row, col, tile);
+    }
+    
+    /**
+     * Handle interaction with a special tile (Activation flow).
+     */
+    private void handleSpecialTileInteraction(int playerNum, int row, int col, com.minesweeper.model.tile.Tile tile) {
+        if (!(tile instanceof com.minesweeper.model.tile.ActivatableTile)) {
+             // Not activatable (e.g. Empty or Number or Mine)
+             return;
+        }
+        com.minesweeper.model.tile.ActivatableTile aTile = (com.minesweeper.model.tile.ActivatableTile) tile;
+        
+        if (aTile.isActivated()) {
+            showActionFeedback("Already activated.");
+            return;
+        }
+
+        int cost = gameManager.getDifficulty().getActivationCost();
+        int currentScore = gameManager.getSharedScore();
+        
+        // Check points first
+        if (currentScore < cost) {
+            ActivationDialog.showInsufficientPoints(cost, currentScore);
+            return;
+        }
+        
+        String title = (tile instanceof com.minesweeper.model.tile.SurpriseTile) ? "Surprise Tile" : "Question Tile";
+        String desc = "Activate this tile for " + cost + " points?";
+        
+        if (ActivationDialog.show(title, desc, cost)) {
+            // Processing based on type
+            if (tile instanceof com.minesweeper.model.tile.SurpriseTile) {
+                GameController.ActionResult res = gameController.activateSurprise(playerNum, row, col);
+                showActionFeedback(res.getMessage());
+                if (res.isSuccess()) {
+                    statsPanel.showHeartConversionFeedback(); 
+                }
+            } else if (tile instanceof com.minesweeper.model.tile.QuestionTile) {
+                String[] question = gameController.getRandomQuestion();
+                if (question != null) {
+                    QuestionDialog qDialog = new QuestionDialog(question[0], new String[]{question[1], question[2], question[3], question[4]});
+                    Optional<Integer> answer = qDialog.showAndWait();
+                    
+                    if (answer.isPresent()) {
+                         GameController.ActionResult res = gameController.activateQuestion(playerNum, row, col, answer.get(), question);
+                         showActionFeedback(res.getMessage());
+                    } else {
+                        showActionFeedback("Cancelled question.");
+                    }
+                } else {
+                    showActionFeedback("No questions available.");
+                }
+            }
+        }
+    }
+    
+    /**
+     * Show brief feedback for actions.
      */
     private void showActionFeedback(String message) {
-        // For now, just log. Can be enhanced with toast/snackbar
-        System.out.println("Action feedback: " + message);
+        if (messageLabel != null) {
+            messageLabel.setText(message);
+            
+            // Optional: text fade/color based on content (e.g. error vs success)
+            if (message.toLowerCase().contains("fail") || 
+                message.toLowerCase().contains("incorrect") || 
+                message.toLowerCase().contains("no") || 
+                message.toLowerCase().contains("boom") || 
+                message.toLowerCase().contains("mine")) {
+                messageLabel.setStyle("-fx-text-fill: #e74c3c; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+            } else {
+                messageLabel.setStyle("-fx-text-fill: #2ecc71; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+            }
+        }
     }
     
     /**

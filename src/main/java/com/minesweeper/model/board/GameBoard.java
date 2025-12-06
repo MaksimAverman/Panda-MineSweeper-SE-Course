@@ -68,11 +68,12 @@ public class GameBoard {
     }
     
     /**
-     * Initialize the board by placing mines randomly and calculating numbered tiles.
+     * Initialize the board by placing mines, special tiles, and calculating numbers.
      * This creates an independent board configuration.
      */
     private void initializeBoard() {
         placeMinesRandomly(mineCount);
+        placeSpecialTiles();
         calculateNumberedTiles();
     }
     
@@ -94,9 +95,49 @@ public class GameBoard {
         // Shuffle and select first 'count' positions for mines
         Collections.shuffle(positions, random);
         
-        for (int i = 0; i < count; i++) {
+        int placed = 0;
+        int i = 0;
+        while (placed < count && i < positions.size()) {
             int[] pos = positions.get(i);
-            tiles[pos[0]][pos[1]] = new MineTile(pos[0], pos[1]);
+            // Only place if empty (should be always true for mines as it's first)
+            if (tiles[pos[0]][pos[1]] == null) {
+                tiles[pos[0]][pos[1]] = new MineTile(pos[0], pos[1]);
+                placed++;
+            }
+            i++;
+        }
+    }
+    
+    /**
+     * Randomly place special tiles (Surprise and Question) on the board.
+     * Placed on non-mine positions. 
+     * Implements FR-INIT-003: Special tile placement.
+     */
+    private void placeSpecialTiles() {
+        int count = difficulty.getSpecialTileCount();
+        if (count <= 0) return;
+        
+        List<int[]> emptyPositions = new ArrayList<>();
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                if (tiles[row][col] == null) {
+                    emptyPositions.add(new int[]{row, col});
+                }
+            }
+        }
+        
+        Collections.shuffle(emptyPositions, random);
+        
+        // Distribute roughly 50/50 between Question and Surprise
+        for (int i = 0; i < count && i < emptyPositions.size(); i++) {
+            int[] pos = emptyPositions.get(i);
+            // Alternate or random? Let's do roughly half-half.
+            // Even indices -> Question, Odd -> Surprise
+            if (i % 2 == 0) {
+                tiles[pos[0]][pos[1]] = new QuestionTile(pos[0], pos[1]);
+            } else {
+                tiles[pos[0]][pos[1]] = new SurpriseTile(pos[0], pos[1]);
+            }
         }
     }
     
@@ -108,8 +149,8 @@ public class GameBoard {
     private void calculateNumberedTiles() {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
-                // Skip if this position already has a mine
-                if (tiles[row][col] instanceof MineTile) {
+                // Skip if this position is already occupied (Mine or Special Tile)
+                if (tiles[row][col] != null) {
                     continue;
                 }
                 
@@ -355,7 +396,16 @@ public class GameBoard {
                 revealed.add(tile);
             }
             
-            if (!Constants.FLOOD_TYPES.contains(tile.getType())) {
+            boolean shouldPropagate = (tile.getType() == TileType.EMPTY);
+            
+            // Also propagate Question/Surprise tiles if they have 0 adjacent mines (acting as Empty)
+            if (!shouldPropagate && (tile.getType() == TileType.QUESTION || tile.getType() == TileType.SURPRISE)) {
+                if (countAdjacentMines(position.row(), position.column()) == 0) {
+                    shouldPropagate = true;
+                }
+            }
+            
+            if (!shouldPropagate) {
                 continue;
             }
             

@@ -3,6 +3,7 @@ package com.minesweeper.view;
 import com.minesweeper.model.tile.Tile;
 import com.minesweeper.model.tile.TileState;
 import com.minesweeper.model.tile.TileType;
+import com.minesweeper.model.tile.ActivatableTile;
 import com.minesweeper.model.tile.NumberTile;
 
 import javafx.geometry.Pos;
@@ -26,11 +27,11 @@ public class TileButton extends Button {
     // Color constants for different tile states and types
     private static final String COLOR_HIDDEN = "#7f8c8d";
     private static final String COLOR_HIDDEN_HOVER = "#95a5a6";
-    private static final String COLOR_FLAGGED = "#e74c3c";
+    private static final String COLOR_FLAGGED = "#e74c3c"; // Red
     private static final String COLOR_EMPTY = "#ecf0f1";
-    private static final String COLOR_MINE = "#c0392b";
+    private static final String COLOR_MINE = "#2c3e50";    // Dark/Black
     private static final String COLOR_QUESTION = "#9b59b6";
-    private static final String COLOR_SURPRISE = "#f39c12";
+    private static final String COLOR_SURPRISE = "#f39c12"; // Orange
     
     // Number colors (1-8) - classic minesweeper colors
     private static final String[] NUMBER_COLORS = {
@@ -45,10 +46,10 @@ public class TileButton extends Button {
     };
     
     // Unicode symbols for special tiles
-    private static final String SYMBOL_FLAG = "🚩";
-    private static final String SYMBOL_MINE = "💣";
-    private static final String SYMBOL_QUESTION = "❓";
-    private static final String SYMBOL_SURPRISE = "🎁";
+    private static final String SYMBOL_FLAG = "\uD83D\uDEA9"; // Flag
+    private static final String SYMBOL_MINE = "\uD83D\uDCA3"; // Bomb
+    private static final String SYMBOL_QUESTION = "Q";
+    private static final String SYMBOL_SURPRISE = "S";
     
     private final int row;
     private final int col;
@@ -83,6 +84,7 @@ public class TileButton extends Button {
      * Called after any tile state change.
      */
     public void updateVisual() {
+        setDisable(false); // Reset disabled state
         if (tile == null) {
             setHiddenStyle();
             return;
@@ -121,8 +123,9 @@ public class TileButton extends Button {
      */
     private void setFlaggedStyle() {
         setText(SYMBOL_FLAG);
-        setFont(Font.font("System", FontWeight.BOLD, 16));
-        setStyle(createStyle(COLOR_FLAGGED, "white", true));
+        setText(SYMBOL_FLAG);
+        // setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 16));
+        setStyle(createStyle(COLOR_FLAGGED, "white", true) + "-fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Symbol', 'Verdana'; -fx-font-size: 16px; -fx-font-weight: bold;");
         
         // Remove hover effect for flagged tiles
         setOnMouseEntered(null);
@@ -155,20 +158,32 @@ public class TileButton extends Button {
                 
             case MINE:
                 setText(SYMBOL_MINE);
-                setFont(Font.font("System", FontWeight.BOLD, 16));
-                setStyle(createStyle(COLOR_MINE, "white", false));
+                // setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 16));
+                setStyle(createStyle(COLOR_MINE, "white", false) + "-fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Symbol', 'Verdana'; -fx-font-size: 16px; -fx-font-weight: bold;");
                 break;
                 
             case QUESTION:
                 setText(SYMBOL_QUESTION);
-                setFont(Font.font("System", FontWeight.BOLD, 16));
-                setStyle(createStyle(COLOR_QUESTION, "white", false));
+                String qStyle = "-fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Symbol', 'Verdana'; -fx-font-size: 16px; -fx-font-weight: bold;";
+                if (tile instanceof ActivatableTile && ((ActivatableTile) tile).isActivated()) {
+                    setText(SYMBOL_QUESTION + " \u2713");
+                    setStyle(createStyle("#8e44ad", "white", false) + "-fx-opacity: 0.7;" + qStyle); // Darker purple + Opacity
+                    setDisable(true);
+                } else {
+                    setStyle(createStyle(COLOR_QUESTION, "white", false) + qStyle);
+                }
                 break;
                 
             case SURPRISE:
                 setText(SYMBOL_SURPRISE);
-                setFont(Font.font("System", FontWeight.BOLD, 16));
-                setStyle(createStyle(COLOR_SURPRISE, "white", false));
+                String sStyle = "-fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Symbol', 'Verdana'; -fx-font-size: 16px; -fx-font-weight: bold;";
+                if (tile instanceof ActivatableTile && ((ActivatableTile) tile).isActivated()) {
+                    setText(SYMBOL_SURPRISE + " \u2713");
+                    setStyle(createStyle("#d35400", "white", false) + "-fx-opacity: 0.7;" + sStyle); // Darker orange + Opacity
+                    setDisable(true);
+                } else {
+                    setStyle(createStyle(COLOR_SURPRISE, "white", false) + sStyle);
+                }
                 break;
         }
     }

@@ -68,6 +68,14 @@ public class GameController {
      * @param action The action type ("reveal" or "flag")
      * @return ActionResult indicating if the tile can be interacted with
      */
+    /**
+     * Validate that a tile can be interacted with.
+     * Implements FR-TILE-003: Prevent revelation of flagged tiles.
+     * 
+     * @param tile The tile to validate
+     * @param action The action type ("reveal" or "flag")
+     * @return ActionResult indicating if the tile can be interacted with
+     */
     public ActionResult validateTileInteraction(Tile tile, String action) {
         if (tile == null) {
             return ActionResult.failure("Tile cannot be null");
@@ -82,6 +90,11 @@ public class GameController {
             }
             
             if (tile.isRevealed()) {
+                // Allow interaction with ActivatableTiles that are not yet activated
+                if (tile instanceof com.minesweeper.model.tile.ActivatableTile && 
+                    !((com.minesweeper.model.tile.ActivatableTile) tile).isActivated()) {
+                    return ActionResult.success("Activatable tile ready");
+                }
                 return ActionResult.failure("Tile is already revealed");
             }
         } else if ("flag".equalsIgnoreCase(action)) {
@@ -92,6 +105,105 @@ public class GameController {
         }
         
         return ActionResult.success("Tile interaction validated");
+    }
+    
+    // ... existing handleLeftClick ... (no change needed if validateTileInteraction returns success)
+    
+    /**
+     * Activate a Surprise Tile.
+     * Handles cost deduction and effect application.
+     * 
+     * @param playerNum Player number
+     * @param row Row
+     * @param col Col
+     * @return ActionResult with outcome message
+     */
+    public ActionResult activateSurprise(int playerNum, int row, int col) {
+        // Validation (Player, Turn, Board) omitted for brevity - assumed checked by UI flow or re-check here
+        // Ideally reuse validation methods
+         ActionResult val = validateActivePlayer(playerNum);
+         if (!val.isSuccess()) return val;
+        
+        GameBoard board = gameManager.getBoard(playerNum);
+        Tile tile = board.getTile(row, col);
+        
+        if (!(tile instanceof com.minesweeper.model.tile.SurpriseTile)) {
+            return ActionResult.failure("Not a surprise tile");
+        }
+        
+        com.minesweeper.model.tile.SurpriseTile sTile = (com.minesweeper.model.tile.SurpriseTile) tile;
+        if (sTile.isActivated()) {
+            return ActionResult.failure("Already activated");
+        }
+        
+        int cost = gameManager.getDifficulty().getActivationCost();
+        if (!gameManager.trySpendPoints(cost)) {
+            return ActionResult.failure("Insufficient points (Need " + cost + ")");
+        }
+        
+        sTile.activate();
+        String effectMsg = gameManager.handleSurpriseActivation(sTile);
+        gameManager.switchTurn();
+        
+        return ActionResult.success(effectMsg);
+    }
+
+    /**
+     * Get a random question from the bank.
+     * 
+     * @return String array representing question
+     */
+    public String[] getRandomQuestion() {
+        List<String[]> questions = gameManager.getSysData().getQuestions();
+        if (questions.isEmpty()) return null;
+        return questions.get(new java.util.Random().nextInt(questions.size()));
+    }
+    
+    /**
+     * Activate a Question Tile with an answer.
+     * 
+     * @param playerNum Player number
+     * @param row Row
+     * @param col Col
+     * @param answerIndex User's answer index (1-4)
+     * @param questionData The question data used
+     * @return ActionResult with outcome
+     */
+    public ActionResult activateQuestion(int playerNum, int row, int col, int answerIndex, String[] questionData) {
+         ActionResult val = validateActivePlayer(playerNum);
+         if (!val.isSuccess()) return val;
+         
+        GameBoard board = gameManager.getBoard(playerNum);
+        Tile tile = board.getTile(row, col);
+        
+        if (!(tile instanceof com.minesweeper.model.tile.QuestionTile)) {
+            return ActionResult.failure("Not a question tile");
+        }
+        
+        com.minesweeper.model.tile.QuestionTile qTile = (com.minesweeper.model.tile.QuestionTile) tile;
+        if (qTile.isActivated()) {
+            return ActionResult.failure("Already activated");
+        }
+        
+        int cost = gameManager.getDifficulty().getActivationCost();
+        if (!gameManager.trySpendPoints(cost)) {
+            return ActionResult.failure("Insufficient points (Need " + cost + ")");
+        }
+        
+        qTile.activate();
+        
+        // Verify answer
+        int correctIndex = Integer.parseInt(questionData[5].trim());
+        boolean isCorrect = (answerIndex == correctIndex);
+        
+        int points = gameManager.handleQuestionAnswer(isCorrect);
+        gameManager.switchTurn();
+        
+        if (isCorrect) {
+            return ActionResult.success("Correct! Gained " + points + " points.");
+        } else {
+            return ActionResult.success("Incorrect! Lost " + Math.abs(points) + " points.");
+        }
     }
     
     /**
@@ -182,11 +294,18 @@ public class GameController {
         }
         
         if (revealed) {
+            String msg = "Tile revealed";
+            if (tile.getType() == TileType.MINE) {
+                msg = "BOOM! You hit a mine! -1 Life";
+            } else if (pointsEarned > 0) {
+                msg = "Tile revealed (+" + pointsEarned + " points)";
+            }
+            
             if (pointsEarned != 0) {
                 gameManager.modifyScore(pointsEarned);
             }
             gameManager.switchTurn();
-            return ActionResult.success("Tile revealed");
+            return ActionResult.success(msg);
         }
         return ActionResult.failure("Unable to reveal tile");
     }
