@@ -110,6 +110,11 @@ public class GameView extends BorderPane {
             result = gameController.handleRightClick(playerNum, row, col);
         } else {
             result = gameController.handleLeftClick(playerNum, row, col);
+            
+            // Check for special tile activation after reveal
+            if (result.isSuccess()) {
+                checkForSpecialTileActivation(playerNum, row, col);
+            }
         }
         
         if (!result.isSuccess()) {
@@ -122,6 +127,67 @@ public class GameView extends BorderPane {
         
         // Check for game over
         checkGameOver();
+    }
+    
+    /**
+     * Check if the clicked tile is a special tile that needs activation.
+     */
+    private void checkForSpecialTileActivation(int playerNum, int row, int col) {
+        com.minesweeper.model.tile.Tile tile = gameManager.getBoard(playerNum).getTile(row, col);
+        
+        if (tile instanceof com.minesweeper.model.tile.ActivatableTile) {
+            com.minesweeper.model.tile.ActivatableTile aTile = (com.minesweeper.model.tile.ActivatableTile) tile;
+            
+            // If revealed but not activated, prompt user
+            if (tile.isRevealed() && !aTile.isActivated()) {
+                handleSpecialTileInteraction(playerNum, row, col, tile);
+            }
+        }
+    }
+    
+    /**
+     * Handle interaction with a special tile (Activation flow).
+     */
+    private void handleSpecialTileInteraction(int playerNum, int row, int col, com.minesweeper.model.tile.Tile tile) {
+        int cost = gameManager.getDifficulty().getActivationCost();
+        int currentScore = gameManager.getSharedScore();
+        
+        // Check points first
+        if (currentScore < cost) {
+            ActivationDialog.showInsufficientPoints(cost, currentScore);
+            return;
+        }
+        
+        String title = (tile instanceof com.minesweeper.model.tile.SurpriseTile) ? "Surprise Tile" : "Question Tile";
+        String desc = "Activate this tile for " + cost + " points?";
+        
+        if (ActivationDialog.show(title, desc, cost)) {
+            // Processing based on type
+            if (tile instanceof com.minesweeper.model.tile.SurpriseTile) {
+                GameController.ActionResult res = gameController.activateSurprise(playerNum, row, col);
+                showActionFeedback(res.getMessage());
+                if (res.isSuccess()) {
+                    // Update stats feedback if hearts changed (optional, handled by refreshAll usually)
+                    // But we can trigger the flash
+                    statsPanel.showHeartConversionFeedback(); // Reuse this for generic feedback visual? Or create new?
+                }
+            } else if (tile instanceof com.minesweeper.model.tile.QuestionTile) {
+                String[] question = gameController.getRandomQuestion();
+                if (question != null) {
+                    QuestionDialog qDialog = new QuestionDialog(question[0], new String[]{question[1], question[2], question[3], question[4]});
+                    Optional<Integer> answer = qDialog.showAndWait();
+                    
+                    if (answer.isPresent()) {
+                         GameController.ActionResult res = gameController.activateQuestion(playerNum, row, col, answer.get(), question);
+                         showActionFeedback(res.getMessage());
+                    } else {
+                        showActionFeedback("Cancelled question.");
+                    }
+                } else {
+                    showActionFeedback("No questions available.");
+                }
+            }
+        }
     }
     
     /**
