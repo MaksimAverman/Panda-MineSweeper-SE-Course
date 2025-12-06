@@ -76,7 +76,7 @@ public class StatsPanel extends HBox {
         scoreLabel.setStyle("-fx-text-fill: #f1c40f;");
         
         // Hearts display
-        heartsLabel = new Label("❤️ 10");
+        heartsLabel = new Label("\u2764 10");
         heartsLabel.setFont(Font.font("System", 18));
         heartsLabel.setStyle("-fx-text-fill: #e74c3c;");
         
@@ -159,12 +159,12 @@ public class StatsPanel extends HBox {
             // Show individual hearts for low count
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < hearts; i++) {
-                sb.append("❤️");
+                sb.append("\u2764 ");
             }
-            return sb.toString();
+            return sb.toString().trim();
         } else {
             // Show count for high values
-            return "❤️ " + hearts;
+            return "\u2764 " + hearts;
         }
     }
     

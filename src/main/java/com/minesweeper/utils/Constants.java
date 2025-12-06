@@ -49,6 +49,11 @@ public class Constants {
     public static final int MEDIUM_INCORRECT_HINT_POINTS = -12;
     public static final int HARD_INCORRECT_HINT_POINTS = -16;
     
+    // Surprise tile points (Good/Bad effect values)
+    public static final int EASY_SURPRISE_POINTS = 8;
+    public static final int MEDIUM_SURPRISE_POINTS = 12;
+    public static final int HARD_SURPRISE_POINTS = 16;
+    
     // Tile action points
     public static final int REVEAL_TILE_POINTS = 1;       // Points for revealing any tile
     public static final int REMOVE_TILE_PENALTY = -3;     // Penalty for removing a tile

@@ -49,7 +49,7 @@ public class SurpriseTile extends Tile implements ActivatableTile {
      */
     @Override
     public boolean activate() {
-        if (!activated && !isRevealed()) {
+        if (!activated) {
             activated = true;
             return true;
         }
@@ -79,12 +79,21 @@ public class SurpriseTile extends Tile implements ActivatableTile {
         // This logic assumes specific rules for points/hearts modification
         // For iteration 2, let's assume simple +/- 1 heart
         
+        int points = 0;
+        switch (difficulty) {
+            case EASY: points = com.minesweeper.utils.Constants.EASY_SURPRISE_POINTS; break;
+            case MEDIUM: points = com.minesweeper.utils.Constants.MEDIUM_SURPRISE_POINTS; break;
+            case HARD: points = com.minesweeper.utils.Constants.HARD_SURPRISE_POINTS; break;
+        }
+        
         if (isPositive) {
             scoreManager.addHearts(1);
-            return "Surprise! You gained a heart! ❤️";
+            scoreManager.addPoints(points);
+            return "Surprise! +1 Heart \u2764, +" + points + " Points!";
         } else {
             scoreManager.removeHearts(1);
-            return "Oh no! You lost a heart! 💔";
+            scoreManager.addPoints(-points);
+            return "Oh no! -1 Heart \uD83D\uDC94, -" + points + " Points!";
         }
     }
     

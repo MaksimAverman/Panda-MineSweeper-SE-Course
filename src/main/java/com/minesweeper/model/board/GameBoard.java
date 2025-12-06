@@ -396,7 +396,16 @@ public class GameBoard {
                 revealed.add(tile);
             }
             
-            if (!Constants.FLOOD_TYPES.contains(tile.getType())) {
+            boolean shouldPropagate = (tile.getType() == TileType.EMPTY);
+            
+            // Also propagate Question/Surprise tiles if they have 0 adjacent mines (acting as Empty)
+            if (!shouldPropagate && (tile.getType() == TileType.QUESTION || tile.getType() == TileType.SURPRISE)) {
+                if (countAdjacentMines(position.row(), position.column()) == 0) {
+                    shouldPropagate = true;
+                }
+            }
+            
+            if (!shouldPropagate) {
                 continue;
             }
             

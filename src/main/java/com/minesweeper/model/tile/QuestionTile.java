@@ -28,7 +28,7 @@ public class QuestionTile extends Tile implements ActivatableTile {
      */
     @Override
     public boolean activate() {
-        if (!activated && !isRevealed()) {
+        if (!activated) {
             activated = true;
             return true;
         }

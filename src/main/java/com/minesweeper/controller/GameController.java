@@ -294,11 +294,18 @@ public class GameController {
         }
         
         if (revealed) {
+            String msg = "Tile revealed";
+            if (tile.getType() == TileType.MINE) {
+                msg = "BOOM! You hit a mine! -1 Life";
+            } else if (pointsEarned > 0) {
+                msg = "Tile revealed (+" + pointsEarned + " points)";
+            }
+            
             if (pointsEarned != 0) {
                 gameManager.modifyScore(pointsEarned);
             }
             gameManager.switchTurn();
-            return ActionResult.success("Tile revealed");
+            return ActionResult.success(msg);
         }
         return ActionResult.failure("Unable to reveal tile");
     }
