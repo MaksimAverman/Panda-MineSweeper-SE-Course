@@ -58,6 +58,15 @@ public class Constants {
     // Game over threshold
     public static final int GAME_OVER_HEARTS = -10;       // Game ends when hearts drop below this value
     
+    // Maximum hearts cap (FR-SCORE-009)
+    public static final int MAX_HEARTS = 10;
+    
+    // Activation costs for Question/Surprise tiles (FR-SCORE-007)
+    // These also serve as points-per-heart conversion rates
+    public static final int EASY_ACTIVATION_COST = 5;
+    public static final int MEDIUM_ACTIVATION_COST = 8;
+    public static final int HARD_ACTIVATION_COST = 12;
+    
     // Number of players
     public static final int NUMBER_OF_PLAYERS = 2;
     
