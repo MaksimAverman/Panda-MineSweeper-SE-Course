@@ -3,6 +3,7 @@ package com.minesweeper.view;
 import com.minesweeper.model.tile.Tile;
 import com.minesweeper.model.tile.TileState;
 import com.minesweeper.model.tile.TileType;
+import com.minesweeper.model.tile.ActivatableTile;
 import com.minesweeper.model.tile.NumberTile;
 
 import javafx.geometry.Pos;
@@ -162,13 +163,23 @@ public class TileButton extends Button {
             case QUESTION:
                 setText(SYMBOL_QUESTION);
                 setFont(Font.font("System", FontWeight.BOLD, 16));
-                setStyle(createStyle(COLOR_QUESTION, "white", false));
+                if (tile instanceof ActivatableTile && ((ActivatableTile) tile).isActivated()) {
+                    setText(SYMBOL_QUESTION + " ✓");
+                    setStyle(createStyle("#8e44ad", "white", false)); // Darker purple
+                } else {
+                    setStyle(createStyle(COLOR_QUESTION, "white", false));
+                }
                 break;
                 
             case SURPRISE:
                 setText(SYMBOL_SURPRISE);
                 setFont(Font.font("System", FontWeight.BOLD, 16));
-                setStyle(createStyle(COLOR_SURPRISE, "white", false));
+                if (tile instanceof ActivatableTile && ((ActivatableTile) tile).isActivated()) {
+                    setText(SYMBOL_SURPRISE + " ✓");
+                    setStyle(createStyle("#d35400", "white", false)); // Darker orange
+                } else {
+                    setStyle(createStyle(COLOR_SURPRISE, "white", false));
+                }
                 break;
         }
     }

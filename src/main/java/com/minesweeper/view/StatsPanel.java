@@ -220,5 +220,23 @@ public class StatsPanel extends HBox {
     public void updateHearts(int hearts) {
         heartsLabel.setText(createHeartsDisplay(hearts));
     }
+    /**
+     * Show feedback for heart-to-score conversion.
+     * Implements FR-UI-001 improvement.
+     */
+    public void showHeartConversionFeedback() {
+        // Flash score label
+        javafx.animation.ScaleTransition st = new javafx.animation.ScaleTransition(javafx.util.Duration.millis(200), scoreLabel);
+        st.setByX(0.5f);
+        st.setByY(0.5f);
+        st.setCycleCount(2);
+        st.setAutoReverse(true);
+        st.play();
+        
+        // Change text color temporarily
+        String originalStyle = scoreLabel.getStyle();
+        scoreLabel.setStyle("-fx-text-fill: #e67e22; -fx-font-weight: bold;"); // Orange flash
+        st.setOnFinished(e -> scoreLabel.setStyle(originalStyle));
+    }
 }
 
