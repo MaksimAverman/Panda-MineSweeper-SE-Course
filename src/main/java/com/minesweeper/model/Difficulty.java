@@ -125,5 +125,25 @@ public enum Difficulty {
     public int getIncorrectHintPoints() {
         return incorrectHintPoints;
     }
+    
+    /**
+     * Get the activation cost for Question/Surprise tiles.
+     * Implements FR-SCORE-007: Activation cost depends on difficulty level.
+     * 
+     * @return The activation cost (Easy: 5, Medium: 8, Hard: 12 points)
+     */
+    public int getActivationCost() {
+        return hintAddPoints; // Same value as hint points per specification
+    }
+    
+    /**
+     * Get the points-per-heart conversion rate for this difficulty.
+     * Used for score floor enforcement (FR-SCORE-008) and hearts cap (FR-SCORE-009).
+     * 
+     * @return The conversion rate (Easy: 5, Medium: 8, Hard: 12 points per heart)
+     */
+    public int getPointsPerHeart() {
+        return hintAddPoints; // Same rate as activation cost per specification
+    }
 }
 
