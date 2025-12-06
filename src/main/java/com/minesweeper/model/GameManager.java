@@ -412,4 +412,51 @@ public class GameManager {
             this.gameState = GameState.GAME_OVER;
         }
     }
+    /**
+     * Handle surprise tile activation.
+     * Applies effect and returns the result message.
+     * 
+     * @param tile The surprise tile
+     * @return The effect message
+     */
+    public String handleSurpriseActivation(com.minesweeper.model.tile.SurpriseTile tile) {
+        if (!isGameActive()) return "Game not active";
+        
+        // Deduct cost first? Or is cost paid before calling this?
+        // Logic suggests cost is paid in Controller upon confirmation.
+        
+        String result = tile.applyEffect(scoreLifeManager);
+        updateGameState();
+        return result;
+    }
+    
+    /**
+     * Handle question tile answer.
+     * 
+     * @param correct true if answer was correct
+     * @return Points change amount
+     */
+    public int handleQuestionAnswer(boolean correct) {
+        if (!isGameActive()) return 0;
+        
+        int points;
+        if (correct) {
+            points = difficulty.getCorrectHintPoints();
+        } else {
+            points = difficulty.getIncorrectHintPoints();
+        }
+        
+        modifyScore(points);
+        updateGameState();
+        return points;
+    }
+    
+    /**
+     * Get system data (questions).
+     * 
+     * @return The SysData instance
+     */
+    public SysData getSysData() {
+        return SysData.getInstance();
+    }
 }
