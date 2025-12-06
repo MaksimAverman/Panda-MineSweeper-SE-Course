@@ -18,8 +18,7 @@ public class GameManager {
     private GameBoard player2Board;
     private String player1Name;
     private String player2Name;
-    private int sharedScore;
-    private int sharedHearts;
+    private ScoreLifeManager scoreLifeManager;
     private Difficulty difficulty;
     private int activePlayer; // 1 or 2
 
@@ -56,8 +55,7 @@ public class GameManager {
         this.player2Board = null;
         this.player1Name = null;
         this.player2Name = null;
-        this.sharedScore = 0;
-        this.sharedHearts = 0;
+        this.scoreLifeManager = null;
         this.difficulty = null;
         this.activePlayer = 0;
         this.player1Obj = null;
@@ -90,8 +88,7 @@ public class GameManager {
         this.player2Name = player2Name;
         
         // Initialize shared resources according to FR-INIT-004
-        this.sharedScore = 0;
-        this.sharedHearts = difficulty.getStartingHearts();
+        this.scoreLifeManager = new ScoreLifeManager(difficulty);
         
         // Create two independent boards with randomized mine placement (FR-INIT-003)
         this.player1Board = new GameBoard(difficulty);
@@ -183,34 +180,55 @@ public class GameManager {
      * @return The current shared score
      */
     public int getSharedScore() {
-        return sharedScore;
+        return scoreLifeManager != null ? scoreLifeManager.score() : 0;
     }
 
     /**
      * @return The current shared hearts (lives)
      */
     public int getSharedHearts() {
-        return sharedHearts;
+        return scoreLifeManager != null ? scoreLifeManager.hearts() : 0;
     }
 
     /**
      * Modify the shared score by a specified amount.
      * Can be positive (adding points) or negative (penalty).
+     * Implements FR-SCORE-008: Score floor enforcement with heart conversion.
      * 
      * @param points The points to add or subtract
      */
     public void modifyScore(int points) {
-        this.sharedScore += points;
+        if (scoreLifeManager != null) {
+            scoreLifeManager.addPoints(points);
+        }
     }
 
     /**
      * Modify the shared hearts by a specified amount.
      * Can be positive (gaining lives) or negative (losing lives).
+     * Implements FR-SCORE-009: Hearts cap with excess-to-points conversion.
      * 
      * @param hearts The hearts to add or subtract
      */
     public void modifyHearts(int hearts) {
-        this.sharedHearts += hearts;
+        if (scoreLifeManager != null) {
+            if (hearts > 0) {
+                scoreLifeManager.addHearts(hearts);
+            } else if (hearts < 0) {
+                scoreLifeManager.removeHearts(-hearts);
+            }
+        }
+    }
+
+    /**
+     * Try to spend points (e.g., for activation costs).
+     * Implements FR-QUEST-002, FR-SURP-002: Verify sufficient score.
+     * 
+     * @param amount Points to spend
+     * @return true if sufficient points and successfully spent, false otherwise
+     */
+    public boolean trySpendPoints(int amount) {
+        return scoreLifeManager != null && scoreLifeManager.trySpendPoints(amount);
     }
 
     /**
@@ -303,12 +321,12 @@ public class GameManager {
 
     /**
      * Check if the game is over.
-     * Game ends when hearts drop to the game over threshold or all tiles are revealed.
+     * Implements FR-END-002: Game ends when hearts reach 0.
      * 
      * @return true if the game is over, false otherwise
      */
     public boolean isGameOver() {
-        return sharedHearts <= Constants.GAME_OVER_HEARTS;
+        return scoreLifeManager != null && scoreLifeManager.isOutOfHearts();
     }
 
     // --- Player Accessors (Updated) ---
