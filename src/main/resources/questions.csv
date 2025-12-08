@@ -1,6 +1,23 @@
-Question,Option 1,Option 2,Option 3,Option 4,Correct Answer
-What is the capital of France?,London,Berlin,Paris,Madrid,3
-Which planet is known as the Red Planet?,Mars,Venus,Jupiter,Saturn,1
-What is the largest mammal?,Elephant,Blue Whale,Giraffe,Hippo,2
-Who wrote 'Hamlet'?,Hemingway,Shakespeare,Dickens,Austen,2
-What is the chemical symbol for Gold?,Ag,Au,Fe,Pb,2
+ID,Question,Difficulty,A,B,C,D,Correct Answer
+1,What is the primary focus of Agile methodology?,1,Comprehensive documentation,Contract negotiation,Customer collaboration,Following a plan,C
+2,Which document describes the functional and non-functional requirements?,2,SDP,SRS,SDD,STD,B
+3,In MVC architecture what does the View represent?,1,Business logic,Database connection,User Interface,Controller logic,C
+4,What is the main purpose of JUnit?,2,Integration testing,System testing,Unit testing,Acceptance testing,C
+5,Refactoring code is best described as?,2,Adding new features,Fixing bugs,improving internal structure without changing behavior,Writing documentation,C
+6,Who is responsible for removing impediments in Scrum?,1,Product Owner,Scrum Master,The Team,Stakeholders,B
+7,What characterizes White Box testing?,3,Testing without knowing internal code,Testing with full knowledge of internal structures,Testing only the UI,Testing performance only,B
+8,What is a specific example of a functional requirement?,2,System must respond in 1 second,System must allow user login,System should be maintainable,Code must be written in Java,B
+9,Which phase is NOT part of the classic Waterfall model?,1,Requirements,Design,Implementation,Sprint Planning,D
+10,What is the Singleton design pattern used for?,2,Creating multiple instances,Ensuring a class has only one instance,Decorating objects,Observing state changes,B
+11,What describes high Cohesion?,4,Classes are tightly dependent,Classes have clear focused responsibilities,Code is scattered,Modules share global data,B
+12,What is the goal of Integration Testing?,3,Test individual units,Test the interaction between integrated modules,Test the full system compliance,Test valid inputs,B
+13,What distinguishes Verification from Validation?,4,They are the same,Verification: Are we building it right? Validation: Are we building the right thing?,Verification is for code Validation is for docs,Verification is manual Validation is automated,B
+14,Which Git command is used to upload local changes to a remote repo?,1,git pull,git commit,git push,git status,C
+15,What is Regression Testing?,3,Testing new features,Testing that old code still works after changes,Testing performance,Testing user experience,B
+16,A 'breaking change' implies?,3,New feature added,Backwards incompatibility,Fixed bug,Updated documentation,B
+17,Which is a non-functional requirement?,2,Calculate tax,Generate report,Send email,Response time under 200ms,D
+18,The Observer pattern is useful for?,3,Creating objects,One-to-many dependency notification,Single instance control,Algorithm selection,B
+19,Static Analysis tools (like in Eclipse) identify?,3,Runtime errors,Logic bugs during execution,Coding standard violations without running code,User interface issues,C
+20,Which CMMI level represents 'Optimizing'?,4,Level 1,Level 3,Level 5,Level 2,C
+21,What is the purpose of the Product Owner in Scrum?,2,Write code,Manage the Product Backlog,Run daily standup,Test the software,B
+22,Acceptance Testing is usually performed by?,2,Developers,The Client/User,System Admins,Database Admins,B
