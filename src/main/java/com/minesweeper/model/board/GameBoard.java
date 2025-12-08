@@ -173,6 +173,14 @@ public class GameBoard {
      * @param col The column position to check
      * @return The number of adjacent mines (0-8)
      */
+    /**
+     * Count the number of mines adjacent to a given position.
+     * Checks all 8 neighboring cells (up, down, left, right, and diagonals).
+     * 
+     * @param row The row position to check
+     * @param col The column position to check
+     * @return The number of adjacent mines (0-8)
+     */
     public int countAdjacentMines(int row, int col) {
         int count = 0;
         
@@ -299,6 +307,17 @@ public class GameBoard {
      */
     public int getRemainingFlags() {
         return remainingFlags;
+    }
+
+    /**
+     * Decrement the remaining flags count.
+     * Used when a mine is revealed directly (consumes a potential flag use).
+     */
+    public void decrementRemainingFlags() {
+        this.remainingFlags--;
+        if (this.remainingFlags < 0) {
+            this.remainingFlags = 0; // Prevent negative limits, though logic should prevent this
+        }
     }
     
     /**

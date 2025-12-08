@@ -65,5 +65,9 @@ public class QuestionDialog extends Dialog<Integer> {
             }
             return null;
         });
+        
+        // Fix for cropping - Set a preferred minimum width
+        getDialogPane().setMinWidth(400);
+        getDialogPane().getScene().getWindow().sizeToScene();
     }
 }

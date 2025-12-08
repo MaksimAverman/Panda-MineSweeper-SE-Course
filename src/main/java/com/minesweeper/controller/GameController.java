@@ -302,25 +302,25 @@ public class GameController {
                 gameManager.modifyHearts(-1);
             }
         } else {
-            revealed = tile.reveal();
-            if (revealed) {
-                pointsEarned += tile.getPoints();
-                
-                // Check if it's a special tile that should trigger flood fill (acts as empty)
-                boolean isSpecialZero = (tile.getType() == TileType.SURPRISE || tile.getType() == TileType.QUESTION)
-                        && board.countAdjacentMines(row, col) == 0;
-                
-                if (isSpecialZero) {
-                    // Trigger flood reveal
-                    List<Tile> revealedTiles = board.floodReveal(row, col);
-                    // Note: The tile itself is included in revealedTiles if successful, 
-                    // but we already revealed it and counted points.
-                    // floodReveal reveals them, so we just need to add points for others.
+            // Check if it's a special tile that should trigger flood fill (acts as empty)
+            boolean isSpecialZero = (tile.getType() == TileType.SURPRISE || tile.getType() == TileType.QUESTION) 
+                                    && board.countAdjacentMines(row, col) == 0;
+            
+            if (isSpecialZero) {
+                // Trigger flood reveal
+                List<Tile> revealedTiles = board.floodReveal(row, col);
+                revealed = !revealedTiles.isEmpty();
+                // Note: The tile itself is included in revealedTiles if successful
+                if (revealed) {
                     for (Tile revealedTile : revealedTiles) {
-                        if (revealedTile != tile) { // Avoid double counting if floodReveal returns start tile
-                            pointsEarned += revealedTile.getPoints();
-                        }
+                        pointsEarned += revealedTile.getPoints();
                     }
+                }
+            } else {
+                // Standard single reveal
+                revealed = tile.reveal();
+                if (revealed) {
+                    pointsEarned += tile.getPoints();
                 }
             }
         }
@@ -387,9 +387,6 @@ public class GameController {
         
         if (tile.getType() == TileType.MINE) {
             // Correctly flagged a mine -> Reveal it and give points
-            if (tile instanceof com.minesweeper.model.tile.MineTile) {
-                ((com.minesweeper.model.tile.MineTile) tile).setDefused(true);
-            }
             boolean revealed = tile.reveal();
             if (revealed) {
                 // +3 points for correct flag

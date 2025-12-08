@@ -302,13 +302,16 @@ public class GameView extends StackPane {
         if (messageLabel != null) {
             messageLabel.setText(message);
             
-            // Optional: text fade/color based on content (e.g. error vs success)
             String lowerMsg = message.toLowerCase();
-            if ((lowerMsg.contains("fail") || 
-                 lowerMsg.contains("incorrect") || 
-                 lowerMsg.contains("no") || 
-                 lowerMsg.contains("boom") || 
-                 lowerMsg.contains("not a mine")) && !lowerMsg.contains("found it")) {
+            // Optional: text fade/color based on content (e.g. error vs success)
+            // Prioritize positive indicators first
+            if (lowerMsg.contains("found it") || lowerMsg.contains("correct") || lowerMsg.contains("success")) {
+                messageLabel.setStyle("-fx-text-fill: #2ecc71; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+            } else if (lowerMsg.contains("fail") || 
+                lowerMsg.contains("incorrect") || 
+                lowerMsg.contains("no") || 
+                lowerMsg.contains("boom") || 
+                lowerMsg.contains("mine")) {
                 messageLabel.setStyle("-fx-text-fill: #e74c3c; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
             } else {
                 messageLabel.setStyle("-fx-text-fill: #2ecc71; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
