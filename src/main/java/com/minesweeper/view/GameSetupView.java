@@ -33,16 +33,21 @@ public class GameSetupView extends VBox {
         setAlignment(Pos.CENTER);
         setSpacing(20);
         setPadding(new Insets(40));
+        getStyleClass().add("root");
+        
+        // Card Container
+        VBox card = new VBox(20);
+        card.setMaxWidth(500);
+        card.getStyleClass().add("setup-card");
+        card.setAlignment(Pos.CENTER);
         
         // Title
-        Label titleLabel = new Label("Game Setup");
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 28));
-        titleLabel.setStyle("-fx-text-fill: #2c3e50;");
+        Label titleLabel = new Label("New Game Setup");
+        titleLabel.getStyleClass().add("section-header");
         
         // Subtitle
-        Label subtitleLabel = new Label("Configure your game settings");
-        subtitleLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
-        subtitleLabel.setStyle("-fx-text-fill: #7f8c8d;");
+        Label subtitleLabel = new Label("Enter player names and select your difficulty level");
+        subtitleLabel.getStyleClass().add("text-content");
         
         // Form Grid
         GridPane formGrid = new GridPane();
@@ -51,59 +56,58 @@ public class GameSetupView extends VBox {
         formGrid.setVgap(15);
         
         // Player 1 Name
-        Label player1Label = createFormLabel("Player 1 Name:");
-        player1NameField = createTextField("Enter name...");
-        formGrid.add(player1Label, 0, 0);
-        formGrid.add(player1NameField, 1, 0);
+        Label player1Label = createFormLabel("Player 1 Name");
+        player1NameField = createTextField("Enter Player 1 name");
+        VBox p1Box = new VBox(5, player1Label, player1NameField);
         
         // Player 2 Name
-        Label player2Label = createFormLabel("Player 2 Name:");
-        player2NameField = createTextField("Enter name...");
-        formGrid.add(player2Label, 0, 1);
-        formGrid.add(player2NameField, 1, 1);
+        Label player2Label = createFormLabel("Player 2 Name");
+        player2NameField = createTextField("Enter Player 2 name");
+        VBox p2Box = new VBox(5, player2Label, player2NameField);
         
         // Difficulty
-        Label difficultyLabel = createFormLabel("Difficulty:");
+        Label difficultyLabel = createFormLabel("Select Difficulty");
         difficultyComboBox = new ComboBox<>(FXCollections.observableArrayList(Difficulty.values()));
         difficultyComboBox.setValue(Difficulty.EASY);
-        difficultyComboBox.setPrefWidth(220);
-        difficultyComboBox.setStyle(
-            "-fx-font-size: 14px;" +
-            "-fx-background-radius: 5;"
-        );
-        formGrid.add(difficultyLabel, 0, 2);
-        formGrid.add(difficultyComboBox, 1, 2);
+        difficultyComboBox.setPrefWidth(300);
+        difficultyComboBox.getStyleClass().add("combo-box");
         
         // Difficulty info label
         Label difficultyInfo = new Label();
-        difficultyInfo.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 12px;");
+        difficultyInfo.getStyleClass().add("text-content");
+        difficultyInfo.setStyle("-fx-font-size: 12px; -fx-text-fill: #95a5a6;"); // Slight override
         updateDifficultyInfo(difficultyInfo, Difficulty.EASY);
+        
         difficultyComboBox.setOnAction(e -> 
             updateDifficultyInfo(difficultyInfo, difficultyComboBox.getValue())
         );
-        formGrid.add(difficultyInfo, 1, 3);
+        
+        VBox diffBox = new VBox(5, difficultyLabel, difficultyComboBox, difficultyInfo);
+        
+        // Add to card container
+        card.getChildren().addAll(
+            titleLabel,
+            subtitleLabel,
+            createSpacer(10),
+            p1Box,
+            p2Box,
+            diffBox,
+            createSpacer(20)
+        );
         
         // Buttons
         HBox buttonBox = new HBox(15);
         buttonBox.setAlignment(Pos.CENTER);
         
-        backButton = createButton("Back", "#95a5a6");
-        startButton = createButton("Start Game", "#27ae60");
+        backButton = createButton("Back", "secondary-button");
+        startButton = createButton("Start Game", "action-button");
+        startButton.setPrefWidth(200);
         
         buttonBox.getChildren().addAll(backButton, startButton);
+        card.getChildren().add(buttonBox);
         
-        // Add all components
-        getChildren().addAll(
-            titleLabel,
-            subtitleLabel,
-            createSpacer(10),
-            formGrid,
-            createSpacer(20),
-            buttonBox
-        );
-        
-        // Background style
-        setStyle("-fx-background-color: linear-gradient(to bottom, #ecf0f1, #bdc3c7);");
+        // Add card to main view
+        getChildren().add(card);
     }
     
     /**
@@ -111,8 +115,7 @@ public class GameSetupView extends VBox {
      */
     private Label createFormLabel(String text) {
         Label label = new Label(text);
-        label.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
-        label.setStyle("-fx-text-fill: #34495e;");
+        label.getStyleClass().add("input-label");
         return label;
     }
     
@@ -122,52 +125,20 @@ public class GameSetupView extends VBox {
     private TextField createTextField(String promptText) {
         TextField field = new TextField();
         field.setPromptText(promptText);
-        field.setPrefWidth(220);
-        field.setPrefHeight(35);
-        field.setStyle(
-            "-fx-font-size: 14px;" +
-            "-fx-background-radius: 5;" +
-            "-fx-border-radius: 5;" +
-            "-fx-border-color: #bdc3c7;" +
-            "-fx-border-width: 1;"
-        );
+        field.setPrefWidth(300);
+        field.setPrefHeight(40);
+        field.getStyleClass().add("text-field");
         return field;
     }
     
     /**
      * Create a styled button.
      */
-    private Button createButton(String text, String color) {
+    private Button createButton(String text, String styleClass) {
         Button button = new Button(text);
-        button.setPrefWidth(140);
+        button.setPrefWidth(120);
         button.setPrefHeight(40);
-        button.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
-        button.setStyle(
-            "-fx-background-color: " + color + ";" +
-            "-fx-text-fill: white;" +
-            "-fx-background-radius: 8;" +
-            "-fx-cursor: hand;"
-        );
-        
-        // Hover effect
-        String hoverColor = darkenColor(color);
-        button.setOnMouseEntered(e -> 
-            button.setStyle(
-                "-fx-background-color: " + hoverColor + ";" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 8;" +
-                "-fx-cursor: hand;"
-            )
-        );
-        button.setOnMouseExited(e -> 
-            button.setStyle(
-                "-fx-background-color: " + color + ";" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 8;" +
-                "-fx-cursor: hand;"
-            )
-        );
-        
+        button.getStyleClass().add(styleClass);
         return button;
     }
     
@@ -187,12 +158,9 @@ public class GameSetupView extends VBox {
      * Update the difficulty info label.
      */
     private void updateDifficultyInfo(Label label, Difficulty difficulty) {
-        String info = String.format("Board: %dx%d | Mines: %d | Hearts: %d",
-            difficulty.getBoardSize(),
-            difficulty.getBoardSize(),
-            difficulty.getMineCount(),
-            difficulty.getStartingHearts()
-        );
+        String info = String.format("%d Mines", difficulty.getMineCount());
+        // Detailed info can be added if needed, matching mockup which just shows "10 mines" etc inside the selection essentially
+        // But for now keeping it informative below the box
         label.setText(info);
     }
     

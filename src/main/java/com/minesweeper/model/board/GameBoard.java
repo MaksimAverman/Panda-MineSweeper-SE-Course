@@ -365,7 +365,23 @@ public class GameBoard {
                 unrevealedMineCount--;
             }
         }
+        if (toggled) {
+            remainingFlags--;
+            if (tile.getType() == TileType.MINE) {
+                unrevealedMineCount--;
+            }
+        }
         return toggled;
+    }
+
+    /**
+     * Decrement the remaining flags count.
+     * Used when a mine is revealed directly without using a flag.
+     */
+    public void decrementRemainingFlags() {
+        if (remainingFlags > 0) {
+            remainingFlags--;
+        }
     }
     
     /**

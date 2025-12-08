@@ -411,13 +411,13 @@ public class GameController {
                     gameManager.switchTurn();
                     return ActionResult.success("Not a mine! -3 Points");
                 } else {
-                    // Removed flag - no penalty/reward? Or refund?
-                    // Spec says "upon flagging". Removing flag usually has no cost.
+                    // Removed flag - no penalty/reward
                     gameManager.switchTurn();
                     return ActionResult.success("Tile unflagged");
                 }
             }
         }
+        
         return ActionResult.failure("Unable to toggle flag");
     }
     

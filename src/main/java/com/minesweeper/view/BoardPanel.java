@@ -56,16 +56,16 @@ public class BoardPanel extends VBox {
         setAlignment(Pos.CENTER);
         setSpacing(10);
         setPadding(new Insets(15));
+        getStyleClass().add("board-container");
         
         // Player title
         titleLabel = new Label(playerName + "'s Board");
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-        titleLabel.setStyle("-fx-text-fill: #2c3e50;");
+        titleLabel.getStyleClass().add("section-header");
+        titleLabel.setStyle("-fx-font-size: 16px;"); // Slight override for size
         
         // Mine counter
         mineCounterLabel = new Label("💣 Mines: 0");
-        mineCounterLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
-        mineCounterLabel.setStyle("-fx-text-fill: #e74c3c;");
+        mineCounterLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 14px;");
         
         // Tile grid
         tileGrid = new GridPane();
@@ -81,7 +81,7 @@ public class BoardPanel extends VBox {
         // Initial inactive style
         setActive(false);
     }
-    
+
     /**
      * Initialize the board with a GameBoard model.
      * Creates TileButton grid based on board dimensions.
@@ -161,11 +161,11 @@ public class BoardPanel extends VBox {
             return;
         }
         
-        int remainingMines = gameBoard.getRemainingFlags();
-        mineCounterLabel.setText("💣 Mines: " + remainingMines);
+        int remainingFlags = gameBoard.getRemainingFlags();
+        mineCounterLabel.setText("💣 Mines: " + remainingFlags);
     }
-    
-    /**
+
+     /**
      * Set the active state of this board panel.
      * Active boards are highlighted, inactive boards are dimmed.
      * Implements FR-TURN-003: Visually distinguish active board.
@@ -173,25 +173,16 @@ public class BoardPanel extends VBox {
      * @param active true if this is the active player's board
      */
     public void setActive(boolean active) {
-        String borderColor = active ? ACTIVE_BORDER_COLOR : INACTIVE_BORDER_COLOR;
-        double opacity = active ? ACTIVE_OPACITY : INACTIVE_OPACITY;
-        int borderWidth = active ? 3 : 2;
-        
-        setOpacity(opacity);
-        setStyle(String.format(
-            "-fx-background-color: #ecf0f1;" +
-            "-fx-background-radius: 10;" +
-            "-fx-border-color: %s;" +
-            "-fx-border-width: %d;" +
-            "-fx-border-radius: 10;",
-            borderColor, borderWidth
-        ));
-        
-        // Update title style
         if (active) {
-            titleLabel.setStyle("-fx-text-fill: #2980b9; -fx-font-weight: bold;");
+            if (!getStyleClass().contains("active-board")) {
+                getStyleClass().add("active-board");
+            }
+            titleLabel.setStyle("-fx-text-fill: #f1c40f; -fx-font-weight: bold; -fx-font-size: 16px;");
+            setOpacity(1.0);
         } else {
-            titleLabel.setStyle("-fx-text-fill: #7f8c8d;");
+            getStyleClass().remove("active-board");
+            titleLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 16px;");
+            setOpacity(0.7);
         }
     }
     

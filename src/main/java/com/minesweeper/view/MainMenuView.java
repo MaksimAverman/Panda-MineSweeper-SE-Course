@@ -26,81 +26,80 @@ public class MainMenuView extends VBox {
     public MainMenuView() {
         // Layout configuration
         setAlignment(Pos.CENTER);
-        setSpacing(15);
+        setSpacing(20);
         setPadding(new Insets(40));
+        getStyleClass().add("root"); // Ensure root style is applied if used as root
+        
+        // Logo
+        javafx.scene.image.ImageView logoView = new javafx.scene.image.ImageView(
+            new javafx.scene.image.Image(getClass().getResourceAsStream("/panda_logo.png"))
+        );
+        logoView.setFitHeight(150);
+        logoView.setPreserveRatio(true);
         
         // Title
-        Label titleLabel = new Label("Panda Minesweeper");
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 32));
-        titleLabel.setStyle("-fx-text-fill: #2c3e50;");
+        Label titleLabel = new Label("Panda Team\nMinesweeper");
+        titleLabel.getStyleClass().add("title-label");
+        titleLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         
         // Subtitle
-        Label subtitleLabel = new Label("Two-Player Edition");
-        subtitleLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
-        subtitleLabel.setStyle("-fx-text-fill: #7f8c8d;");
+        Label subtitleLabel = new Label("A cooperative minesweeper experience");
+        subtitleLabel.getStyleClass().add("subtitle-label");
         
-        // Buttons with consistent styling
-        newGameButton = createMenuButton("New Game");
-        historyButton = createMenuButton("Game History");
-        adminButton = createMenuButton("Question Management");
-        exitButton = createMenuButton("Exit");
+        // Spacer
+        javafx.scene.layout.Region spacer = new javafx.scene.layout.Region();
+        spacer.setPrefHeight(30);
         
-        // Exit button with different style
-        exitButton.setStyle(exitButton.getStyle() + "-fx-background-color: #e74c3c;");
+        // Buttons
+        newGameButton = createMenuButton("Start New Game", "action-button");
+        newGameButton.setGraphic(createIcon("\u25B6")); // Play triangle
+        
+        historyButton = createMenuButton("View Stats", "menu-button");
+        historyButton.setGraphic(createIcon("\uD83D\uDCCA")); // Bar chart
+        
+        adminButton = createMenuButton("Admin Login", "admin-button");
+        adminButton.getStyleClass().add("menu-button"); // Add base class
+        adminButton.setGraphic(createIcon("\uD83D\uDEE1")); // Shield
+        
+        exitButton = createMenuButton("Exit", "exit-button");
+        exitButton.getStyleClass().add("menu-button"); // Add base class
+        exitButton.setGraphic(createIcon("\u2715")); // Cross
         
         // Add exit functionality
         exitButton.setOnAction(e -> System.exit(0));
         
         // Add all components
         getChildren().addAll(
+            logoView,
             titleLabel,
             subtitleLabel,
-            createSpacer(20),
+            spacer,
             newGameButton,
             historyButton,
             adminButton,
             createSpacer(10),
             exitButton
         );
-        
-        // Background style
-        setStyle("-fx-background-color: linear-gradient(to bottom, #ecf0f1, #bdc3c7);");
     }
     
     /**
      * Create a styled menu button.
      */
-    private Button createMenuButton(String text) {
+    private Button createMenuButton(String text, String styleClass) {
         Button button = new Button(text);
-        button.setPrefWidth(250);
-        button.setPrefHeight(45);
-        button.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
-        button.setStyle(
-            "-fx-background-color: #3498db;" +
-            "-fx-text-fill: white;" +
-            "-fx-background-radius: 8;" +
-            "-fx-cursor: hand;"
-        );
-        
-        // Hover effects
-        button.setOnMouseEntered(e -> 
-            button.setStyle(
-                "-fx-background-color: #2980b9;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 8;" +
-                "-fx-cursor: hand;"
-            )
-        );
-        button.setOnMouseExited(e -> 
-            button.setStyle(
-                "-fx-background-color: #3498db;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 8;" +
-                "-fx-cursor: hand;"
-            )
-        );
-        
+        if (styleClass.equals("action-button")) {
+             // Special handling for the main action button to inherit menu-button props but override colors
+             button.getStyleClass().addAll("menu-button", "action-button");
+        } else {
+             button.getStyleClass().add(styleClass);
+        }
         return button;
+    }
+    
+    private Label createIcon(String text) {
+        Label icon = new Label(text);
+        icon.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-padding: 0 10 0 0;");
+        return icon;
     }
     
     /**

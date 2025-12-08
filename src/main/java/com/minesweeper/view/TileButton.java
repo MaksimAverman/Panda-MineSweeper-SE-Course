@@ -75,6 +75,9 @@ public class TileButton extends Button {
         // Set alignment
         setAlignment(Pos.CENTER);
         
+        // Initial style class
+        getStyleClass().add("tile-button");
+        
         // Initial render
         updateVisual();
     }
@@ -85,8 +88,12 @@ public class TileButton extends Button {
      */
     public void updateVisual() {
         setDisable(false); // Reset disabled state
+        getStyleClass().removeAll("tile-revealed", "tile-mine", "tile-flagged");
+        // Remove number classes
+        for(int i=1; i<=8; i++) getStyleClass().remove("tile-revealed-" + i);
+
         if (tile == null) {
-            setHiddenStyle();
+            setText("");
             return;
         }
         
@@ -94,10 +101,11 @@ public class TileButton extends Button {
         
         switch (state) {
             case HIDDEN:
-                setHiddenStyle();
+                setText("");
                 break;
             case FLAGGED:
-                setFlaggedStyle();
+                setText(SYMBOL_FLAG);
+                getStyleClass().add("tile-flagged");
                 break;
             case REVEALED:
                 setRevealedStyle();
@@ -106,83 +114,52 @@ public class TileButton extends Button {
     }
     
     /**
-     * Set the style for a hidden tile.
-     */
-    private void setHiddenStyle() {
-        setText("");
-        setStyle(createStyle(COLOR_HIDDEN, "white", true));
-        
-        // Hover effect for hidden tiles
-        setOnMouseEntered(e -> setStyle(createStyle(COLOR_HIDDEN_HOVER, "white", true)));
-        setOnMouseExited(e -> setStyle(createStyle(COLOR_HIDDEN, "white", true)));
-    }
-    
-    /**
-     * Set the style for a flagged tile.
-     * Implements FR-MINE-006: Flagged tile visual representation.
-     */
-    private void setFlaggedStyle() {
-        setText(SYMBOL_FLAG);
-        setText(SYMBOL_FLAG);
-        // setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 16));
-        setStyle(createStyle(COLOR_FLAGGED, "white", true) + "-fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Symbol', 'Verdana'; -fx-font-size: 16px; -fx-font-weight: bold;");
-        
-        // Remove hover effect for flagged tiles
-        setOnMouseEntered(null);
-        setOnMouseExited(null);
-    }
-    
-    /**
      * Set the style for a revealed tile based on its type.
      */
     private void setRevealedStyle() {
+        getStyleClass().add("tile-revealed");
         TileType type = tile.getType();
-        
-        // Remove hover effects for revealed tiles
-        setOnMouseEntered(null);
-        setOnMouseExited(null);
         
         switch (type) {
             case EMPTY:
                 setText("");
-                setStyle(createStyle(COLOR_EMPTY, "#2c3e50", false));
                 break;
                 
             case NUMBER:
                 int count = getAdjacentMineCount();
                 setText(String.valueOf(count));
-                setFont(Font.font("Arial", FontWeight.BOLD, 16));
-                String numberColor = (count >= 1 && count <= 8) ? NUMBER_COLORS[count - 1] : "#2c3e50";
-                setStyle(createStyle(COLOR_EMPTY, numberColor, false));
+                if (count >= 1 && count <= 8) {
+                    getStyleClass().add("tile-revealed-" + count);
+                }
                 break;
                 
             case MINE:
                 setText(SYMBOL_MINE);
-                // setFont(Font.font("Segoe UI Emoji", FontWeight.BOLD, 16));
-                setStyle(createStyle(COLOR_MINE, "white", false) + "-fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Symbol', 'Verdana'; -fx-font-size: 16px; -fx-font-weight: bold;");
+                if (tile instanceof com.minesweeper.model.tile.MineTile && 
+                    ((com.minesweeper.model.tile.MineTile) tile).isDefused()) {
+                    getStyleClass().add("tile-mine-defused");
+                } else {
+                    getStyleClass().add("tile-mine");
+                }
                 break;
                 
             case QUESTION:
                 setText(SYMBOL_QUESTION);
-                String qStyle = "-fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Symbol', 'Verdana'; -fx-font-size: 16px; -fx-font-weight: bold;";
                 if (tile instanceof ActivatableTile && ((ActivatableTile) tile).isActivated()) {
                     setText(SYMBOL_QUESTION + " \u2713");
-                    setStyle(createStyle("#8e44ad", "white", false) + "-fx-opacity: 0.7;" + qStyle); // Darker purple + Opacity
                     setDisable(true);
                 } else {
-                    setStyle(createStyle(COLOR_QUESTION, "white", false) + qStyle);
+                    getStyleClass().add("tile-question");
                 }
                 break;
                 
             case SURPRISE:
                 setText(SYMBOL_SURPRISE);
-                String sStyle = "-fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Symbol', 'Verdana'; -fx-font-size: 16px; -fx-font-weight: bold;";
                 if (tile instanceof ActivatableTile && ((ActivatableTile) tile).isActivated()) {
                     setText(SYMBOL_SURPRISE + " \u2713");
-                    setStyle(createStyle("#d35400", "white", false) + "-fx-opacity: 0.7;" + sStyle); // Darker orange + Opacity
                     setDisable(true);
                 } else {
-                    setStyle(createStyle(COLOR_SURPRISE, "white", false) + sStyle);
+                    getStyleClass().add("tile-surprise");
                 }
                 break;
         }
@@ -196,28 +173,6 @@ public class TileButton extends Button {
             return ((NumberTile) tile).getAdjacentMineCount();
         }
         return 0;
-    }
-    
-    /**
-     * Create a CSS style string for the button.
-     */
-    private String createStyle(String bgColor, String textColor, boolean raised) {
-        StringBuilder style = new StringBuilder();
-        style.append("-fx-background-color: ").append(bgColor).append(";");
-        style.append("-fx-text-fill: ").append(textColor).append(";");
-        style.append("-fx-background-radius: 4;");
-        style.append("-fx-border-radius: 4;");
-        style.append("-fx-cursor: hand;");
-        
-        if (raised) {
-            style.append("-fx-border-color: #bdc3c7 #7f8c8d #7f8c8d #bdc3c7;");
-            style.append("-fx-border-width: 2;");
-        } else {
-            style.append("-fx-border-color: #bdc3c7;");
-            style.append("-fx-border-width: 1;");
-        }
-        
-        return style.toString();
     }
     
     /**

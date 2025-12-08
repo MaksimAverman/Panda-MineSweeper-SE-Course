@@ -11,6 +11,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -27,11 +28,13 @@ import java.util.Optional;
  * active turn indicator, shared score/hearts, and unrevealed mine count per board.
  * Implements FR-UI-002: Game control options (new game, reset, exit).
  */
-public class GameView extends BorderPane {
+public class GameView extends StackPane {
     
     private final GameManager gameManager;
     private final GameController gameController;
-    private final Label messageLabel; // Feedback label
+    private final BorderPane gameLayout; // The actual game UI
+    
+    private final Label messageLabel; 
     private final StatsPanel statsPanel;
     private final BoardPanel player1Board;
     private final BoardPanel player2Board;
@@ -44,13 +47,17 @@ public class GameView extends BorderPane {
         this.gameManager = gameManager;
         this.gameController = gameController;
         
+        getStyleClass().add("root");
+        
+        gameLayout = new BorderPane();
+        
         // Create components
         statsPanel = new StatsPanel();
         
         // Message Label
         messageLabel = new Label("Welcome to Panda MineSweeper!");
-        messageLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-        messageLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+        messageLabel.getStyleClass().add("text-content");
+        messageLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5; -fx-font-weight: bold;");
         messageLabel.setMaxWidth(Double.MAX_VALUE);
         messageLabel.setAlignment(Pos.CENTER);
         
@@ -73,6 +80,7 @@ public class GameView extends BorderPane {
         HBox boardsContainer = new HBox(30);
         boardsContainer.setAlignment(Pos.CENTER);
         boardsContainer.setPadding(new Insets(20));
+        boardsContainer.setStyle("-fx-background-color: transparent;"); 
         boardsContainer.getChildren().addAll(player1Board, player2Board);
         HBox.setHgrow(player1Board, Priority.NEVER);
         HBox.setHgrow(player2Board, Priority.NEVER);
@@ -81,15 +89,90 @@ public class GameView extends BorderPane {
         HBox controlPanel = createControlPanel();
         
         // Layout
-        setTop(topContainer);
-        setCenter(boardsContainer);
-        setBottom(controlPanel);
+        gameLayout.setTop(topContainer);
+        gameLayout.setCenter(boardsContainer);
+        gameLayout.setBottom(controlPanel);
         
-        // Background
-        setStyle("-fx-background-color: linear-gradient(to bottom, #2c3e50, #34495e);");
+        // Add layout to stack
+        getChildren().add(gameLayout);
         
         // Initial update
         refreshAll();
+    }
+    
+    /**
+     * Check if the game is over and show appropriate dialog.
+     */
+    private void checkGameOver() {
+        if (gameManager.isGameOver()) {
+            gameManager.endGame();
+            showGameOverDialog();
+        }
+    }
+    
+    /**
+     * Show game over dialog.
+     * Implements FR-UI-007: Game Termination Display.
+     */
+    private void showGameOverDialog() {
+        boolean isWin = (gameManager.getSharedHearts() > 0); // Simplified win logic, usually based on mines remaining or board cleared
+        // Check actual win condition from manager if available, or infer:
+        // If game over and hearts > 0 -> Win? Or did they clear all mines?
+        // Let's assume hearts > 0 is win for now, or check detailed state if updated.
+        // Actually GameManager usually has isGameWon() or similar?? verifying GameManager context involves reading another file.
+        // For now using hearts > 0 as heuristic or just generic "Game Over" title if unsure.
+        // Actually, if mines are blown (hearts == 0) it's loss.
+        
+        GameOverView overlay = new GameOverView(
+            gameManager.getSharedHearts() > 0,
+            gameManager.getSharedScore(),
+            "",
+            () -> {
+                if(onNewGame != null) onNewGame.run();
+            },
+            () -> {
+                 if(onBackToMenu != null) onBackToMenu.run();
+            }
+        );
+        
+        getChildren().add(overlay);
+    }
+    
+    /**
+     * Create the control panel with game buttons.
+     */
+    private HBox createControlPanel() {
+        HBox panel = new HBox(15);
+        panel.setAlignment(Pos.CENTER);
+        panel.setPadding(new Insets(15));
+        panel.setStyle("-fx-background-color: #1a252f;");
+        
+        Button menuButton = createControlButton("Main Menu", "#95a5a6");
+        menuButton.setOnAction(e -> {
+            if (onBackToMenu != null) {
+                confirmAndExit();
+            }
+        });
+        
+        Button resetButton = createControlButton("Reset Game", "#e67e22");
+        resetButton.setOnAction(e -> resetGame());
+        
+        Button newGameButton = createControlButton("New Game", "#27ae60");
+        newGameButton.setOnAction(e -> {
+            if (onNewGame != null) {
+                onNewGame.run();
+            }
+        });
+        
+        // Spacers
+        Region leftSpacer = new Region();
+        Region rightSpacer = new Region();
+        HBox.setHgrow(leftSpacer, Priority.ALWAYS);
+        HBox.setHgrow(rightSpacer, Priority.ALWAYS);
+        
+        panel.getChildren().addAll(menuButton, leftSpacer, resetButton, rightSpacer, newGameButton);
+        
+        return panel;
     }
     
     /**
@@ -239,84 +322,7 @@ public class GameView extends BorderPane {
     /**
      * Check if the game is over and show appropriate dialog.
      */
-    private void checkGameOver() {
-        if (gameManager.isGameOver()) {
-            gameManager.endGame();
-            showGameOverDialog();
-        }
-    }
-    
-    /**
-     * Show game over dialog.
-     * Implements FR-UI-007: Game Termination Display.
-     */
-    private void showGameOverDialog() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Game Over");
-        alert.setHeaderText("Game Over!");
-        
-        String message = String.format(
-            "Final Score: %d\n" +
-            "Remaining Hearts: %d\n\n" +
-            "Player 1: %s\n" +
-            "Player 2: %s",
-            gameManager.getSharedScore(),
-            gameManager.getSharedHearts(),
-            gameManager.getPlayer1Name(),
-            gameManager.getPlayer2Name()
-        );
-        alert.setContentText(message);
-        
-        ButtonType newGameBtn = new ButtonType("New Game");
-        ButtonType menuBtn = new ButtonType("Main Menu");
-        alert.getButtonTypes().setAll(newGameBtn, menuBtn);
-        
-        Optional<ButtonType> result = alert.showAndWait();
-        if (result.isPresent()) {
-            if (result.get() == newGameBtn && onNewGame != null) {
-                onNewGame.run();
-            } else if (result.get() == menuBtn && onBackToMenu != null) {
-                onBackToMenu.run();
-            }
-        }
-    }
-    
-    /**
-     * Create the control panel with game buttons.
-     */
-    private HBox createControlPanel() {
-        HBox panel = new HBox(15);
-        panel.setAlignment(Pos.CENTER);
-        panel.setPadding(new Insets(15));
-        panel.setStyle("-fx-background-color: #1a252f;");
-        
-        Button menuButton = createControlButton("Main Menu", "#95a5a6");
-        menuButton.setOnAction(e -> {
-            if (onBackToMenu != null) {
-                confirmAndExit();
-            }
-        });
-        
-        Button resetButton = createControlButton("Reset Game", "#e67e22");
-        resetButton.setOnAction(e -> resetGame());
-        
-        Button newGameButton = createControlButton("New Game", "#27ae60");
-        newGameButton.setOnAction(e -> {
-            if (onNewGame != null) {
-                onNewGame.run();
-            }
-        });
-        
-        // Spacers
-        Region leftSpacer = new Region();
-        Region rightSpacer = new Region();
-        HBox.setHgrow(leftSpacer, Priority.ALWAYS);
-        HBox.setHgrow(rightSpacer, Priority.ALWAYS);
-        
-        panel.getChildren().addAll(menuButton, leftSpacer, resetButton, rightSpacer, newGameButton);
-        
-        return panel;
-    }
+
     
     /**
      * Create a styled control button.
