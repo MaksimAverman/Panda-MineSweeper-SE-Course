@@ -52,18 +52,18 @@ public class StatsPanel extends HBox {
         setAlignment(Pos.CENTER);
         setSpacing(20);
         setPadding(new Insets(15, 30, 15, 30));
-        setStyle("-fx-background-color: #2c3e50; -fx-background-radius: 0 0 15 15;");
+        getStyleClass().add("stats-panel");
         
         // Player 1 box
         player1NameLabel = createPlayerLabel(player1Name);
         Label p1Title = new Label("Player 1");
-        p1Title.setFont(Font.font("Arial", FontWeight.NORMAL, 12));
-        p1Title.setStyle("-fx-text-fill: white;");
+        p1Title.getStyleClass().add("text-content");
+        p1Title.setStyle("-fx-font-size: 12px;");
         
         player1Box = new VBox(5);
         player1Box.setAlignment(Pos.CENTER);
         player1Box.getChildren().addAll(p1Title, player1NameLabel);
-        player1Box.setStyle(ACTIVE_PLAYER_STYLE);
+        player1Box.getStyleClass().add("player-box"); // Base class
         player1Box.setPrefWidth(150);
         
         // Center stats box
@@ -72,31 +72,30 @@ public class StatsPanel extends HBox {
         
         // Score display
         scoreLabel = new Label("Score: 0");
-        scoreLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
-        scoreLabel.setStyle("-fx-text-fill: #f1c40f;");
+        scoreLabel.getStyleClass().add("score-label"); // New class needed or inline override
+        scoreLabel.setStyle("-fx-text-fill: #f1c40f; -fx-font-size: 20px; -fx-font-weight: bold;");
         
         // Hearts display
         heartsLabel = new Label("\u2764 10");
-        heartsLabel.setFont(Font.font("System", 18));
-        heartsLabel.setStyle("-fx-text-fill: #e74c3c;");
+        heartsLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-size: 18px;");
         
         // Turn indicator
         turnIndicator = new Label("Player 1's Turn");
-        turnIndicator.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 14));
-        turnIndicator.setStyle("-fx-text-fill: #ecf0f1;");
+        turnIndicator.getStyleClass().add("text-content");
+        turnIndicator.setStyle("-fx-text-fill: #ecf0f1; -fx-font-weight: bold; -fx-font-size: 14px;");
         
         centerBox.getChildren().addAll(scoreLabel, heartsLabel, turnIndicator);
         
         // Player 2 box
         player2NameLabel = createPlayerLabel(player2Name);
         Label p2Title = new Label("Player 2");
-        p2Title.setFont(Font.font("Arial", FontWeight.NORMAL, 12));
-        p2Title.setStyle("-fx-text-fill: white;");
+        p2Title.getStyleClass().add("text-content");
+        p2Title.setStyle("-fx-font-size: 12px;");
         
         player2Box = new VBox(5);
         player2Box.setAlignment(Pos.CENTER);
         player2Box.getChildren().addAll(p2Title, player2NameLabel);
-        player2Box.setStyle(INACTIVE_PLAYER_STYLE);
+        player2Box.getStyleClass().add("player-box");
         player2Box.setPrefWidth(150);
         
         // Spacers
@@ -112,13 +111,16 @@ public class StatsPanel extends HBox {
     /**
      * Create a styled player name label.
      */
+    /**
+     * Create a styled player name label.
+     */
     private Label createPlayerLabel(String name) {
         Label label = new Label(name);
-        label.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-        label.setStyle("-fx-text-fill: white;");
+        label.getStyleClass().add("text-content"); // Base text style
+        label.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px;");
         return label;
     }
-    
+
     /**
      * Update the display with current game stats.
      * 
@@ -167,27 +169,25 @@ public class StatsPanel extends HBox {
             return "\u2764 " + hearts;
         }
     }
-    
+
     /**
      * Update the visual highlighting of the active player.
      * Implements FR-TURN-002.
      */
     private void updateActivePlayerHighlight() {
-        DropShadow glow = new DropShadow();
-        glow.setColor(Color.web("#3498db"));
-        glow.setRadius(15);
-        glow.setSpread(0.3);
+        // Logic to toggle active style class
+        // Since we are moving to CSS, we should add/remove a class like 'active-player-box'
+        // But for safe immediate refactor keeping some inline style if simple, or better:
+        
+        String activeStyle = "-fx-background-color: #3498db; -fx-background-radius: 10; -fx-padding: 10; -fx-effect: dropshadow(three-pass-box, rgba(52, 152, 219, 0.6), 15, 0, 0, 0);";
+        String inactiveStyle = "-fx-background-color: #bdc3c7; -fx-background-radius: 10; -fx-padding: 10;";
         
         if (activePlayer == 1) {
-            player1Box.setStyle(ACTIVE_PLAYER_STYLE);
-            player1Box.setEffect(glow);
-            player2Box.setStyle(INACTIVE_PLAYER_STYLE);
-            player2Box.setEffect(null);
+            player1Box.setStyle(activeStyle);
+            player2Box.setStyle(inactiveStyle);
         } else {
-            player1Box.setStyle(INACTIVE_PLAYER_STYLE);
-            player1Box.setEffect(null);
-            player2Box.setStyle(ACTIVE_PLAYER_STYLE);
-            player2Box.setEffect(glow);
+            player1Box.setStyle(inactiveStyle);
+            player2Box.setStyle(activeStyle);
         }
     }
     

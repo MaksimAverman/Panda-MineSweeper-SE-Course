@@ -58,7 +58,12 @@ public class Main extends Application {
         
         // Stage setup
         primaryStage.setTitle("Panda Minesweeper");
+        primaryStage.getIcons().add(new javafx.scene.image.Image(getClass().getResourceAsStream("/panda_logo.png")));
         primaryStage.setScene(scene);
+        
+        // Load CSS
+        scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
+        
         primaryStage.setMinWidth(800);
         primaryStage.setMinHeight(600);
         primaryStage.show();

@@ -38,3 +38,8 @@ buildNumber.properties
 # OS Files
 .DS_Store
 Thumbs.db
+
+# Context files
+Project_Instructions.txt
+SDP.txt
+SRS.txt

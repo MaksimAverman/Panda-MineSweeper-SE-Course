@@ -245,20 +245,44 @@ public class GameManager {
 
         GameBoard board = getBoard(activePlayer);
         Tile tile = board.getTile(row, col);
-        boolean wasFlagged = tile.isFlagged();
-        TileType type = tile.getType();
-
-        boolean changed = board.toggleFlag(row, col);
-        if (changed) {
-            boolean nowFlagged = board.getTile(row, col).isFlagged();
-            if (!wasFlagged && nowFlagged) {
-                modifyScore(type == TileType.MINE ? 1 : -3);
-            } else if (wasFlagged && !nowFlagged) {
-                modifyScore(type == TileType.MINE ? -1 : 3);
+        
+        // 1. If Hidden Mine -> Reveal it, +3 Points
+        // 2. If Hidden Safe -> Flag it, -3 Points
+        // 3. If Flagged -> Unflag, Refund 3 Points (neutralizes the penalty?)
+        //    Actually if we unflag, we should probably just reverse the action.
+        
+        if (tile.isHidden()) {
+            if (tile.getType() == TileType.MINE) {
+                // Reveal Mine, +3 Points
+                tile.reveal(); 
+                modifyScore(3);
+                
+                // Update counters
+                board.updateUnrevealedMineCount(-1);
+                board.decrementRemainingFlags(); // Treat as "found/flagged" for counter purposes
+                
+                updateGameState();
+                return true; 
+            } else {
+                // Flag Safe Tile, -3 Points
+                boolean changed = board.toggleFlag(row, col);
+                if (changed) {
+                    modifyScore(-3);
+                    updateGameState();
+                }
+                return changed;
             }
-            updateGameState();
+        } 
+        else if (tile.isFlagged()) {
+             // Unflagging - No point refund (Penalty is permanent)
+             boolean changed = board.toggleFlag(row, col);
+             if (changed) {
+                 updateGameState();
+             }
+             return changed;
         }
-        return changed;
+        
+        return false;
     }
 
     /**

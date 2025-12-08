@@ -43,6 +43,7 @@ public class QuestionDialog extends Dialog<Integer> {
         
         for (int i = 0; i < options.length; i++) {
             RadioButton rb = new RadioButton(options[i]);
+            rb.setWrapText(true);
             rb.setToggleGroup(group);
             rb.setUserData(i + 1); // 1-based index
             optionsBox.getChildren().add(rb);
@@ -51,6 +52,10 @@ public class QuestionDialog extends Dialog<Integer> {
         content.getChildren().addAll(questionLabel, optionsBox);
         getDialogPane().setContent(content);
         
+        // Fix for cropping - Set a preferred minimum width
+        getDialogPane().setMinWidth(600);
+        getDialogPane().getScene().getWindow().sizeToScene();
+
         // Result converter
         setResultConverter(dialogButton -> {
             if (dialogButton == submitButtonType) {

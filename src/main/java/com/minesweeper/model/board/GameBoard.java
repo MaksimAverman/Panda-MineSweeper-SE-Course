@@ -173,7 +173,7 @@ public class GameBoard {
      * @param col The column position to check
      * @return The number of adjacent mines (0-8)
      */
-    private int countAdjacentMines(int row, int col) {
+    public int countAdjacentMines(int row, int col) {
         int count = 0;
         
         // Check all 8 adjacent positions using the offset array
@@ -346,7 +346,23 @@ public class GameBoard {
                 unrevealedMineCount--;
             }
         }
+        if (toggled) {
+            remainingFlags--;
+            if (tile.getType() == TileType.MINE) {
+                unrevealedMineCount--;
+            }
+        }
         return toggled;
+    }
+
+    /**
+     * Decrement the remaining flags count.
+     * Used when a mine is revealed directly without using a flag.
+     */
+    public void decrementRemainingFlags() {
+        if (remainingFlags > 0) {
+            remainingFlags--;
+        }
     }
     
     /**

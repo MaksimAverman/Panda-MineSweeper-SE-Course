@@ -19,6 +19,8 @@ public class MineTile extends Tile {
         super(row, col, TileType.MINE);
     }
     
+    private boolean defused = false;
+    
     /**
      * Get the points for revealing this mine tile.
      * According to specifications: revealing a mine gives +1 point (but costs 1 life).
@@ -28,6 +30,24 @@ public class MineTile extends Tile {
     @Override
     public int getPoints() {
         return Constants.MINE_REVEAL_POINTS;
+    }
+    
+    /**
+     * Set the defused state of this mine.
+     * 
+     * @param defused true if the mine was safely defused/flagged
+     */
+    public void setDefused(boolean defused) {
+        this.defused = defused;
+    }
+    
+    /**
+     * Check if this mine was defused.
+     * 
+     * @return true if defused, false otherwise
+     */
+    public boolean isDefused() {
+        return defused;
     }
 }
 
