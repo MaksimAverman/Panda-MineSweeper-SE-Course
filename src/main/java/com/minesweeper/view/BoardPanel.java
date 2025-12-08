@@ -161,7 +161,7 @@ public class BoardPanel extends VBox {
             return;
         }
         
-        int remainingMines = gameBoard.getUnrevealedMineCount();
+        int remainingMines = gameBoard.getRemainingFlags();
         mineCounterLabel.setText("💣 Mines: " + remainingMines);
     }
     
