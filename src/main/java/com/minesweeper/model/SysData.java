@@ -70,7 +70,7 @@ public class SysData {
                         // Simple CSV parsing (split by comma)
                         // In real impl, use a CSV parser library or more robust regex
                         String[] parts = line.split(","); 
-                        if (parts.length >= 2) { // minimal validation
+                        if (parts.length >= 8) { // minimal validation
                             questions.add(parts);
                         }
                     }
@@ -96,9 +96,8 @@ public class SysData {
      */
     private void loadDefaultQuestions() {
         questions.clear();
-        // Add some dummy default questions
-        questions.add(new String[]{"What is the capital of France?", "Paris", "London", "Berlin", "Madrid", "1"});
-        questions.add(new String[]{"Which planet is known as the Red Planet?", "Mars", "Venus", "Jupiter", "Saturn", "1"});
+        // Add default questions matching schema: ID, Question, Difficulty, A, B, C, D, Correct Answer
+        questions.add(new String[]{"1", "What is the primary focus of Agile methodology?", "1", "Documentation", "Contract", "Collaboration", "Plan", "C"});
     }
     
     /**

@@ -196,7 +196,7 @@ public class GameView extends BorderPane {
             } else if (tile instanceof com.minesweeper.model.tile.QuestionTile) {
                 String[] question = gameController.getRandomQuestion();
                 if (question != null) {
-                    QuestionDialog qDialog = new QuestionDialog(question[0], new String[]{question[1], question[2], question[3], question[4]});
+                    QuestionDialog qDialog = new QuestionDialog(question[1], new String[]{question[3], question[4], question[5], question[6]});
                     Optional<Integer> answer = qDialog.showAndWait();
                     
                     if (answer.isPresent()) {

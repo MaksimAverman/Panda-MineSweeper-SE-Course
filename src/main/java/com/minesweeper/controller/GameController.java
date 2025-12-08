@@ -193,7 +193,21 @@ public class GameController {
         qTile.activate();
         
         // Verify answer
-        int correctIndex = Integer.parseInt(questionData[5].trim());
+        // Verify answer
+        String correctVal = questionData[7].trim().toUpperCase();
+        int correctIndex = 0;
+        switch (correctVal) {
+            case "A": correctIndex = 1; break;
+            case "B": correctIndex = 2; break;
+            case "C": correctIndex = 3; break;
+            case "D": correctIndex = 4; break;
+            default:
+                try {
+                    correctIndex = Integer.parseInt(correctVal);
+                } catch (NumberFormatException e) {
+                    correctIndex = 1; // Default fallback
+                }
+        }
         boolean isCorrect = (answerIndex == correctIndex);
         
         int points = gameManager.handleQuestionAnswer(isCorrect);

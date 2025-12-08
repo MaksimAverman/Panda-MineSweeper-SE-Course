@@ -35,6 +35,6 @@ public class SysDataTest {
         
         // Check structure of a question (assuming default questions are loaded)
         String[] q = questions.get(0);
-        assertTrue(q.length >= 2, "Question should have at least query and answer");
+        assertTrue(q.length >= 8, "Question should have 8 columns (ID, Question, Difficulty, Options, Answer)");
     }
 }
