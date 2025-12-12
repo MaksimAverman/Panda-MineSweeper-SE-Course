@@ -17,6 +17,8 @@ import java.util.Random;
  * Target Class: GameBoard
  * Coverage Type: Unit Testing
  * 
+ * Developer: Maksim Averman
+ * 
  * Tests cover:
  * - Board creation with different difficulties
  * - Tile retrieval operations

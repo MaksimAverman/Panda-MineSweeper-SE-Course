@@ -18,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * cost deduction, 50/50 random outcome selection, effect application, and turn switching.
  * Requirements: FR-SURP-001 to FR-SURP-005
  * 
+ * Developer: Maksim Averman
+ * 
  * Acceptance Criteria:
  * - FR-SURP-001: Clicking revealed surprise tile initiates activation flow
  * - FR-SURP-002: System verifies sufficient score before proceeding
