@@ -25,6 +25,8 @@ import java.util.List;
  * cost deduction, question selection, answer submission, outcome application, and turn switching.
  * Requirements: FR-QUEST-001 to FR-QUEST-006
  * 
+ * Developer: Maksim Averman
+ * 
  * Acceptance Criteria:
  * - FR-QUEST-001: Clicking revealed question tile initiates activation flow
  * - FR-QUEST-002: System verifies sufficient score before proceeding

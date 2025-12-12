@@ -17,6 +17,8 @@ import java.util.Random;
  * Target Method: GameBoard.initializeBoard()
  * Coverage Type: Statement Coverage
  * 
+ * Developer: Maksim Averman
+ * 
  * Code Logic Representation:
  * 
  * private void initializeBoard() { // Node 1 (Start)

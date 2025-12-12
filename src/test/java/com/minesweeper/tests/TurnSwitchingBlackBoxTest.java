@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * Requirement: FR-TURN-003 - "The system shall display active player name in status area"
  *              FR-TURN-001 - "Turns shall alternate between Player 1 and Player 2 after each completed action"
  * 
+ * Developer: Maksim Averman
+ * 
  * Equivalence Class Partitioning (ECP):
  * 
  * EC-1 (Valid - Action Completed): Player performs a valid game action (tile reveal, flag, special tile activation)

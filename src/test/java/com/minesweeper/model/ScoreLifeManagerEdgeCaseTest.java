@@ -12,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * Description: Testing boundary conditions and edge cases for score and hearts management
  * Target Class: ScoreLifeManager
  * 
+ * Developer: Maksim Averman
+ * 
  * Tests cover:
  * - 0 hearts game over condition
  * - 10 hearts cap enforcement

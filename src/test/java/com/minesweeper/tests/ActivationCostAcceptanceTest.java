@@ -18,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * and that insufficient points prevent activation with appropriate error messages.
  * Requirements: FR-SCORE-007, FR-UI-010
  * 
+ * Developer: Maksim Averman
+ * 
  * Acceptance Criteria:
  * - FR-SCORE-007: Special tile activation deducts cost per difficulty (Easy=5, Medium=8, Hard=12)
  * - FR-UI-010: System notifies users of insufficient resources for activation
