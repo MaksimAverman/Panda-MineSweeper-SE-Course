@@ -2,22 +2,35 @@ package com.minesweeper.controller;
 
 import com.minesweeper.model.GameManager;
 import com.minesweeper.model.Player;
+import com.minesweeper.model.board.BoardPosition;
 import com.minesweeper.model.board.GameBoard;
+import com.minesweeper.model.question.Question;
+import com.minesweeper.model.question.QuestionBank;
+import com.minesweeper.model.question.QuestionOutcome;
+import com.minesweeper.model.question.QuestionScorer;
+import com.minesweeper.model.question.SpecialEffect;
 import com.minesweeper.model.tile.Tile;
 import com.minesweeper.model.tile.TileType;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Random;
 
 /**
  * Controller for handling user interactions with the game.
  * Implements the Controller component of the MVC pattern.
  * Validates user actions and updates the model accordingly.
+ * 
  * Implements FR-TILE-002, FR-TILE-003: Active player validation and board interaction rules.
+ * Implements FR-QUEST-005, FR-QUEST-006: Question answer handling and scoring.
  * Follows Single Responsibility: handles input validation and model updates only.
  */
 public class GameController {
     
     private final GameManager gameManager;
+    private final QuestionScorer questionScorer;
+    private final Random random;
     
     /**
      * Constructor for GameController.
@@ -30,6 +43,8 @@ public class GameController {
             throw new IllegalArgumentException("GameManager cannot be null");
         }
         this.gameManager = gameManager;
+        this.questionScorer = new QuestionScorer();
+        this.random = new Random();
     }
     
     /**
@@ -60,14 +75,6 @@ public class GameController {
         return ActionResult.success("Player validated");
     }
     
-    /**
-     * Validate that a tile can be interacted with.
-     * Implements FR-TILE-003: Prevent revelation of flagged tiles.
-     * 
-     * @param tile The tile to validate
-     * @param action The action type ("reveal" or "flag")
-     * @return ActionResult indicating if the tile can be interacted with
-     */
     /**
      * Validate that a tile can be interacted with.
      * Implements FR-TILE-003: Prevent revelation of flagged tiles.
@@ -107,8 +114,6 @@ public class GameController {
         return ActionResult.success("Tile interaction validated");
     }
     
-    // ... existing handleLeftClick ... (no change needed if validateTileInteraction returns success)
-    
     /**
      * Activate a Surprise Tile.
      * Handles cost deduction and effect application.
@@ -119,10 +124,8 @@ public class GameController {
      * @return ActionResult with outcome message
      */
     public ActionResult activateSurprise(int playerNum, int row, int col) {
-        // Validation (Player, Turn, Board) omitted for brevity - assumed checked by UI flow or re-check here
-        // Ideally reuse validation methods
-         ActionResult val = validateActivePlayer(playerNum);
-         if (!val.isSuccess()) return val;
+        ActionResult val = validateActivePlayer(playerNum);
+        if (!val.isSuccess()) return val;
         
         GameBoard board = gameManager.getBoard(playerNum);
         Tile tile = board.getTile(row, col);
@@ -148,30 +151,117 @@ public class GameController {
         return ActionResult.success(effectMsg);
     }
 
+    // ==================== QUESTION SYSTEM ====================
+
     /**
-     * Get a random question from the bank.
+     * Get a random question from the QuestionBank.
+     * Implements FR-QUEST-003: Randomly select one question from loaded bank.
+     * Implements FR-QBANK-004: Avoid immediate repetition.
      * 
-     * @return String array representing question
+     * @return Optional containing a Question, or empty if bank is empty
      */
-    public String[] getRandomQuestion() {
-        List<String[]> questions = gameManager.getSysData().getQuestions();
-        if (questions.isEmpty()) return null;
-        return questions.get(new java.util.Random().nextInt(questions.size()));
+    public Optional<Question> getRandomQuestionFromBank() {
+        QuestionBank bank = gameManager.getSysData().getQuestionBank();
+        if (bank.isEmpty()) {
+            return Optional.empty();
+        }
+        return bank.getRandomQuestion();
     }
     
     /**
-     * Activate a Question Tile with an answer.
+     * Get a random question from the bank (legacy method for backward compatibility).
+     * 
+     * @return String array representing question, or null if bank is empty
+     * @deprecated Use {@link #getRandomQuestionFromBank()} instead
+     */
+    @Deprecated
+    public String[] getRandomQuestion() {
+        List<String[]> questions = gameManager.getSysData().getQuestions();
+        if (questions.isEmpty()) return null;
+        return questions.get(random.nextInt(questions.size()));
+    }
+    
+    /**
+     * Activate a Question Tile with an answer using the new Question system.
+     * Implements FR-QUEST-005: Record player's selection.
+     * Implements FR-QUEST-006: Apply outcomes per Question Response Scoring Table.
+     * 
+     * @param playerNum Player number
+     * @param row Row of the tile
+     * @param col Column of the tile
+     * @param answerIndex User's answer index (1-4)
+     * @param question The Question object
+     * @return ActionResult with outcome details
+     */
+    public ActionResult activateQuestion(int playerNum, int row, int col, int answerIndex, Question question) {
+        ActionResult val = validateActivePlayer(playerNum);
+        if (!val.isSuccess()) return val;
+        
+        GameBoard board = gameManager.getBoard(playerNum);
+        Tile tile = board.getTile(row, col);
+        
+        if (!(tile instanceof com.minesweeper.model.tile.QuestionTile)) {
+            return ActionResult.failure("Not a question tile");
+        }
+        
+        com.minesweeper.model.tile.QuestionTile qTile = (com.minesweeper.model.tile.QuestionTile) tile;
+        if (qTile.isActivated()) {
+            return ActionResult.failure("Already activated");
+        }
+        
+        // FR-QUEST-002, FR-QUEST-004: Verify and deduct activation cost
+        int cost = gameManager.getDifficulty().getActivationCost();
+        if (!gameManager.trySpendPoints(cost)) {
+            return ActionResult.failure("Insufficient points (Need " + cost + ")");
+        }
+        
+        // Mark tile as activated
+        qTile.activate();
+        
+        // Check if answer is correct
+        boolean isCorrect = question.isCorrect(answerIndex);
+        
+        // FR-QUEST-006: Calculate outcome using Question Response Scoring Table
+        QuestionOutcome outcome = questionScorer.calculateOutcome(
+            gameManager.getDifficulty(),
+            question.difficulty(),
+            isCorrect
+        );
+        
+        // Apply points and hearts changes
+        gameManager.modifyScore(outcome.pointsDelta());
+        gameManager.modifyHearts(outcome.heartsDelta());
+        
+        // Handle special effects
+        String specialEffectMessage = "";
+        if (outcome.hasSpecialEffect()) {
+            specialEffectMessage = applySpecialEffect(outcome.specialEffect(), playerNum);
+        }
+        
+        // Switch turn
+        gameManager.switchTurn();
+        
+        // Build result message
+        String resultMessage = buildQuestionResultMessage(isCorrect, outcome, specialEffectMessage);
+        
+        return ActionResult.success(resultMessage);
+    }
+    
+    /**
+     * Activate a Question Tile with an answer (legacy method for backward compatibility).
      * 
      * @param playerNum Player number
      * @param row Row
      * @param col Col
      * @param answerIndex User's answer index (1-4)
-     * @param questionData The question data used
+     * @param questionData The question data used (raw String array)
      * @return ActionResult with outcome
+     * @deprecated Use {@link #activateQuestion(int, int, int, int, Question)} instead
      */
+    @Deprecated
     public ActionResult activateQuestion(int playerNum, int row, int col, int answerIndex, String[] questionData) {
-         ActionResult val = validateActivePlayer(playerNum);
-         if (!val.isSuccess()) return val;
+        ActionResult val = validateActivePlayer(playerNum);
+        if (!val.isSuccess()) return val;
          
         GameBoard board = gameManager.getBoard(playerNum);
         Tile tile = board.getTile(row, col);
@@ -192,33 +282,223 @@ public class GameController {
         
         qTile.activate();
         
-        // Verify answer
-        // Verify answer
-        String correctVal = questionData[7].trim().toUpperCase();
-        int correctIndex = 0;
-        switch (correctVal) {
-            case "A": correctIndex = 1; break;
-            case "B": correctIndex = 2; break;
-            case "C": correctIndex = 3; break;
-            case "D": correctIndex = 4; break;
-            default:
-                try {
-                    correctIndex = Integer.parseInt(correctVal);
-                } catch (NumberFormatException e) {
-                    correctIndex = 1; // Default fallback
-                }
-        }
-        boolean isCorrect = (answerIndex == correctIndex);
-        
-        int points = gameManager.handleQuestionAnswer(isCorrect);
-        gameManager.switchTurn();
-        
-        if (isCorrect) {
-            return ActionResult.success("Correct! Gained " + points + " points.");
-        } else {
-            return ActionResult.success("Incorrect! Lost " + Math.abs(points) + " points.");
+        // Parse and use the new Question system
+        try {
+            Question question = Question.fromCsvRow(questionData);
+            boolean isCorrect = question.isCorrect(answerIndex);
+            
+            // Use the QuestionScorer for proper outcome calculation
+            QuestionOutcome outcome = questionScorer.calculateOutcome(
+                gameManager.getDifficulty(),
+                question.difficulty(),
+                isCorrect
+            );
+            
+            // Apply outcome
+            gameManager.modifyScore(outcome.pointsDelta());
+            gameManager.modifyHearts(outcome.heartsDelta());
+            
+            // Handle special effects
+            String specialEffectMessage = "";
+            if (outcome.hasSpecialEffect()) {
+                specialEffectMessage = applySpecialEffect(outcome.specialEffect(), playerNum);
+            }
+            
+            gameManager.switchTurn();
+            
+            String resultMessage = buildQuestionResultMessage(isCorrect, outcome, specialEffectMessage);
+            return ActionResult.success(resultMessage);
+            
+        } catch (IllegalArgumentException e) {
+            // Fallback to old behavior if parsing fails
+            String correctVal = questionData[7].trim().toUpperCase();
+            int correctIndex = parseCorrectAnswer(correctVal);
+            boolean isCorrect = (answerIndex == correctIndex);
+            
+            int points = gameManager.handleQuestionAnswer(isCorrect);
+            gameManager.switchTurn();
+            
+            if (isCorrect) {
+                return ActionResult.success("Correct! Gained " + points + " points.");
+            } else {
+                return ActionResult.success("Incorrect! Lost " + Math.abs(points) + " points.");
+            }
         }
     }
+    
+    /**
+     * Parse correct answer from string to index.
+     */
+    private int parseCorrectAnswer(String value) {
+        switch (value) {
+            case "A": return 1;
+            case "B": return 2;
+            case "C": return 3;
+            case "D": return 4;
+            default:
+                try {
+                    return Integer.parseInt(value);
+                } catch (NumberFormatException e) {
+                    return 1;
+                }
+        }
+    }
+    
+    /**
+     * Build a user-friendly result message for question outcome.
+     */
+    private String buildQuestionResultMessage(boolean isCorrect, QuestionOutcome outcome, String specialEffectMessage) {
+        StringBuilder sb = new StringBuilder();
+        
+        if (isCorrect) {
+            sb.append("✓ Correct! ");
+        } else {
+            sb.append("✗ Incorrect! ");
+        }
+        
+        sb.append(outcome.getSummary());
+        
+        if (!specialEffectMessage.isEmpty()) {
+            sb.append(" ").append(specialEffectMessage);
+        }
+        
+        return sb.toString();
+    }
+    
+    /**
+     * Apply a special effect from question outcome.
+     * Implements the special effects from the Question Response Scoring Table:
+     * - REVEAL_MINE: Reveals a random unrevealed mine
+     * - REVEAL_3X3_AREA: Reveals a random 3x3 area
+     * 
+     * @param effect The special effect to apply
+     * @param playerNum The player number
+     * @return A message describing the effect result
+     */
+    private String applySpecialEffect(SpecialEffect effect, int playerNum) {
+        GameBoard board = gameManager.getBoard(playerNum);
+        
+        switch (effect) {
+            case REVEAL_MINE:
+                return revealRandomMine(board);
+            case REVEAL_3X3_AREA:
+                return revealRandom3x3Area(board);
+            case NONE:
+            default:
+                return "";
+        }
+    }
+    
+    /**
+     * Reveal a random unrevealed mine on the board.
+     * Note from spec: "If a Mine Square is automatically uncovered by means of 
+     * a correct answer to a question, no points are received for the uncovering action itself."
+     * 
+     * @param board The game board
+     * @return Message describing the result
+     */
+    private String revealRandomMine(GameBoard board) {
+        // Find all unrevealed mines
+        List<BoardPosition> unrevealedMines = new ArrayList<>();
+        
+        for (int row = 0; row < board.getRows(); row++) {
+            for (int col = 0; col < board.getCols(); col++) {
+                Tile tile = board.getTile(row, col);
+                if (tile.getType() == TileType.MINE && !tile.isRevealed()) {
+                    unrevealedMines.add(new BoardPosition(row, col));
+                }
+            }
+        }
+        
+        if (unrevealedMines.isEmpty()) {
+            return "(No unrevealed mines to reveal)";
+        }
+        
+        // Pick a random mine
+        BoardPosition minePos = unrevealedMines.get(random.nextInt(unrevealedMines.size()));
+        Tile mineTile = board.getTile(minePos.row(), minePos.column());
+        
+        // Reveal it (no points per spec)
+        mineTile.reveal();
+        board.updateUnrevealedMineCount(-1);
+        board.decrementRemainingFlags();
+        
+        return String.format("🎯 Revealed mine at (%d, %d)!", minePos.row() + 1, minePos.column() + 1);
+    }
+    
+    /**
+     * Reveal a random 3x3 area on the board.
+     * Skips mines (doesn't trigger explosion) and already revealed tiles.
+     * 
+     * @param board The game board
+     * @return Message describing the result
+     */
+    private String revealRandom3x3Area(GameBoard board) {
+        // Find valid center positions for 3x3 (not at edges)
+        List<BoardPosition> validCenters = new ArrayList<>();
+        
+        for (int row = 1; row < board.getRows() - 1; row++) {
+            for (int col = 1; col < board.getCols() - 1; col++) {
+                // Check if the center tile is unrevealed
+                Tile centerTile = board.getTile(row, col);
+                if (!centerTile.isRevealed() && centerTile.getType() != TileType.MINE) {
+                    validCenters.add(new BoardPosition(row, col));
+                }
+            }
+        }
+        
+        if (validCenters.isEmpty()) {
+            // Try any position if no ideal center found
+            for (int row = 0; row < board.getRows(); row++) {
+                for (int col = 0; col < board.getCols(); col++) {
+                    Tile tile = board.getTile(row, col);
+                    if (!tile.isRevealed() && tile.getType() != TileType.MINE) {
+                        validCenters.add(new BoardPosition(row, col));
+                    }
+                }
+            }
+        }
+        
+        if (validCenters.isEmpty()) {
+            return "(No valid area to reveal)";
+        }
+        
+        // Pick a random center
+        BoardPosition center = validCenters.get(random.nextInt(validCenters.size()));
+        int tilesRevealed = 0;
+        int pointsEarned = 0;
+        
+        // Reveal 3x3 area around center
+        for (int dr = -1; dr <= 1; dr++) {
+            for (int dc = -1; dc <= 1; dc++) {
+                int r = center.row() + dr;
+                int c = center.column() + dc;
+                
+                if (!board.isValidPosition(r, c)) continue;
+                
+                Tile tile = board.getTile(r, c);
+                
+                // Skip mines (don't trigger explosion), flagged, and already revealed
+                if (tile.getType() == TileType.MINE || tile.isFlagged() || tile.isRevealed()) {
+                    continue;
+                }
+                
+                if (tile.reveal()) {
+                    tilesRevealed++;
+                    pointsEarned += tile.getPoints();
+                }
+            }
+        }
+        
+        // Award points for revealed tiles
+        if (pointsEarned > 0) {
+            gameManager.modifyScore(pointsEarned);
+        }
+        
+        return String.format("🔍 Revealed %d tiles in 3x3 area! (+%d pts)", tilesRevealed, pointsEarned);
+    }
+    
+    // ==================== EXISTING METHODS ====================
     
     /**
      * Validate board access for a player.
@@ -298,7 +578,7 @@ public class GameController {
             if (revealed) {
                 pointsEarned -= Math.abs(tile.getPoints());
                 board.updateUnrevealedMineCount(-1);
-                board.decrementRemainingFlags(); // Decrement flags when mine is revealed/exploded
+                board.decrementRemainingFlags();
                 gameManager.modifyHearts(-1);
             }
         } else {
@@ -310,7 +590,6 @@ public class GameController {
                 // Trigger flood reveal
                 List<Tile> revealedTiles = board.floodReveal(row, col);
                 revealed = !revealedTiles.isEmpty();
-                // Note: The tile itself is included in revealedTiles if successful
                 if (revealed) {
                     for (Tile revealedTile : revealedTiles) {
                         pointsEarned += revealedTile.getPoints();
