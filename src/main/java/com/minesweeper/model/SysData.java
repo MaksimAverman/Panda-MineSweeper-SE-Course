@@ -1,5 +1,8 @@
 package com.minesweeper.model;
 
+import com.minesweeper.model.question.Question;
+import com.minesweeper.model.question.QuestionBank;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -14,7 +17,10 @@ import java.util.logging.Logger;
  * Implements Singleton pattern to ensure only one instance loads the data.
  * 
  * Implements FR-SW-002: Load questions from external CSV file.
- * Implements DC-005A: System data management.
+ * Implements DC-005A: Central data component for questions and history.
+ * Implements FR-QBANK-001: Load questions at startup.
+ * Implements FR-QBANK-002: Validate question records.
+ * Implements FR-INIT-008: Load questions file and display warning if insufficient.
  */
 public class SysData {
     
@@ -22,15 +28,25 @@ public class SysData {
     private static final Logger LOGGER = Logger.getLogger(SysData.class.getName());
     private static final String QUESTIONS_FILE = "/questions.csv"; // Path in resources
     
-    private List<String[]> questions; // Placeholder for question objects
+    /** Question bank with proper Question objects */
+    private QuestionBank questionBank;
+    
+    /** Raw questions for backward compatibility */
+    private List<String[]> rawQuestions;
+    
     private boolean isLoaded;
+    
+    /** Warning message if questions failed validation */
+    private String loadWarning;
     
     /**
      * Private constructor for Singleton.
      */
     private SysData() {
-        this.questions = new ArrayList<>();
+        this.questionBank = new QuestionBank();
+        this.rawQuestions = new ArrayList<>();
         this.isLoaded = false;
+        this.loadWarning = null;
     }
     
     /**
@@ -47,7 +63,8 @@ public class SysData {
     
     /**
      * Load questions from the CSV file.
-     * Use default questions if file is missing or empty.
+     * Parses into Question objects and validates per FR-QBANK-002.
+     * Implements FR-INIT-008: Display warning if insufficient questions.
      */
     public void loadQuestions() {
         if (isLoaded) {
@@ -57,37 +74,96 @@ public class SysData {
         try (InputStream is = getClass().getResourceAsStream(QUESTIONS_FILE)) {
             if (is == null) {
                 LOGGER.log(Level.WARNING, "Questions file not found: {0}. Using default questions.", QUESTIONS_FILE);
+                loadWarning = "Questions file not found. Using default questions.";
                 loadDefaultQuestions();
             } else {
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
-                    String line;
-                    boolean isHeader = true;
-                    while ((line = reader.readLine()) != null) {
-                        if (isHeader) {
-                            isHeader = false; // Skip header
-                            continue;
-                        }
-                        // Simple CSV parsing (split by comma)
-                        // In real impl, use a CSV parser library or more robust regex
-                        String[] parts = line.split(","); 
-                        if (parts.length >= 8) { // minimal validation
-                            questions.add(parts);
-                        }
-                    }
-                    
-                    if (questions.isEmpty()) {
-                        LOGGER.log(Level.WARNING, "Questions file was empty. Using default questions.");
-                        loadDefaultQuestions();
-                    }
+                parseQuestionsFromStream(is);
+                
+                if (questionBank.isEmpty()) {
+                    LOGGER.log(Level.WARNING, "Questions file was empty. Using default questions.");
+                    loadWarning = "Questions file was empty. Using default questions.";
+                    loadDefaultQuestions();
                 }
             }
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Error loading questions file", e);
+            loadWarning = "Error loading questions: " + e.getMessage();
             loadDefaultQuestions();
         }
         
+        // Check minimum requirements per FR-INIT-008
+        if (!questionBank.isValid()) {
+            String validationMsg = questionBank.getValidationMessage();
+            LOGGER.log(Level.WARNING, "Question bank validation failed: {0}", validationMsg);
+            if (loadWarning == null) {
+                loadWarning = validationMsg;
+            }
+        }
+        
         isLoaded = true;
-        LOGGER.info("Loaded " + questions.size() + " questions.");
+        LOGGER.info("Loaded " + questionBank.getQuestionCount() + " questions into bank.");
+    }
+    
+    /**
+     * Parse questions from an input stream.
+     * Implements FR-QBANK-002: Validate each record, skip invalid ones.
+     * 
+     * @param is The input stream to read from
+     */
+    private void parseQuestionsFromStream(InputStream is) {
+        int lineNumber = 0;
+        int successCount = 0;
+        int failCount = 0;
+        
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+            String line;
+            boolean isHeader = true;
+            
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                
+                if (isHeader) {
+                    isHeader = false; // Skip header row
+                    continue;
+                }
+                
+                // Skip empty lines
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                
+                // Parse CSV line (simple comma split)
+                String[] parts = line.split(",");
+                
+                if (parts.length < 8) {
+                    LOGGER.log(Level.WARNING, "Skipping line {0}: insufficient columns ({1})", 
+                        new Object[]{lineNumber, parts.length});
+                    failCount++;
+                    continue;
+                }
+                
+                try {
+                    // Create Question object from CSV row
+                    Question question = Question.fromCsvRow(parts);
+                    questionBank.addQuestion(question);
+                    
+                    // Keep raw data for backward compatibility
+                    rawQuestions.add(parts);
+                    successCount++;
+                    
+                } catch (IllegalArgumentException e) {
+                    LOGGER.log(Level.WARNING, "Skipping line {0}: {1}", 
+                        new Object[]{lineNumber, e.getMessage()});
+                    failCount++;
+                }
+            }
+            
+            LOGGER.info(String.format("CSV parsing complete: %d successful, %d failed", 
+                successCount, failCount));
+                
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error parsing questions CSV", e);
+        }
     }
     
     /**
@@ -95,21 +171,83 @@ public class SysData {
      * Implements FR-QBANK-005: Handling empty question bank.
      */
     private void loadDefaultQuestions() {
-        questions.clear();
-        // Add default questions matching schema: ID, Question, Difficulty, A, B, C, D, Correct Answer
-        questions.add(new String[]{"1", "What is the primary focus of Agile methodology?", "1", "Documentation", "Contract", "Collaboration", "Plan", "C"});
+        questionBank.clear();
+        rawQuestions.clear();
+        
+        // Default question matching schema: ID, Question, Difficulty, A, B, C, D, Correct Answer
+        String[] defaultRow = new String[]{
+            "1", 
+            "What is the primary focus of Agile methodology?", 
+            "1", 
+            "Documentation", 
+            "Contract", 
+            "Collaboration", 
+            "Plan", 
+            "C"
+        };
+        
+        try {
+            Question defaultQuestion = Question.fromCsvRow(defaultRow);
+            questionBank.addQuestion(defaultQuestion);
+            rawQuestions.add(defaultRow);
+        } catch (IllegalArgumentException e) {
+            LOGGER.log(Level.SEVERE, "Failed to create default question", e);
+        }
     }
     
     /**
-     * Get the list of loaded questions.
+     * Get the QuestionBank containing properly parsed Question objects.
+     * This is the preferred method for accessing questions.
      * 
-     * @return List of questions (raw arrays for now)
+     * @return The QuestionBank instance
      */
+    public QuestionBank getQuestionBank() {
+        if (!isLoaded) {
+            loadQuestions();
+        }
+        return questionBank;
+    }
+    
+    /**
+     * Get the list of loaded questions as raw arrays.
+     * Maintained for backward compatibility with existing code.
+     * 
+     * @return List of questions as String arrays
+     * @deprecated Use {@link #getQuestionBank()} instead for proper Question objects
+     */
+    @Deprecated
     public List<String[]> getQuestions() {
         if (!isLoaded) {
             loadQuestions();
         }
-        return Collections.unmodifiableList(questions);
+        return Collections.unmodifiableList(rawQuestions);
+    }
+    
+    /**
+     * Check if there was a warning during loading.
+     * 
+     * @return true if a warning was generated
+     */
+    public boolean hasLoadWarning() {
+        return loadWarning != null;
+    }
+    
+    /**
+     * Get the warning message from loading, if any.
+     * 
+     * @return The warning message, or null if no warning
+     */
+    public String getLoadWarning() {
+        return loadWarning;
+    }
+    
+    /**
+     * Check if questions have been loaded.
+     * 
+     * @return true if questions are loaded
+     */
+    public boolean isLoaded() {
+        return isLoaded;
     }
     
     /**

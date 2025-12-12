@@ -277,9 +277,11 @@ public class GameView extends StackPane {
                     statsPanel.showHeartConversionFeedback(); 
                 }
             } else if (tile instanceof com.minesweeper.model.tile.QuestionTile) {
-                String[] question = gameController.getRandomQuestion();
-                if (question != null) {
-                    QuestionDialog qDialog = new QuestionDialog(question[1], new String[]{question[3], question[4], question[5], question[6]});
+                // Use new Question system
+                java.util.Optional<com.minesweeper.model.question.Question> questionOpt = gameController.getRandomQuestionFromBank();
+                if (questionOpt.isPresent()) {
+                    com.minesweeper.model.question.Question question = questionOpt.get();
+                    QuestionDialog qDialog = new QuestionDialog(question.prompt(), question.getOptionsArray());
                     Optional<Integer> answer = qDialog.showAndWait();
                     
                     if (answer.isPresent()) {
@@ -289,7 +291,7 @@ public class GameView extends StackPane {
                         showActionFeedback("Cancelled question.");
                     }
                 } else {
-                    showActionFeedback("No questions available.");
+                    showActionFeedback("No questions available in bank.");
                 }
             }
         }
