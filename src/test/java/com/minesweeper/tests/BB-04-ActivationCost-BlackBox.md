@@ -181,19 +181,8 @@ if (currentScore < cost) {
 ## 11. Screenshots (Expected UI)
 
 ### Insufficient Points Dialog:
-```
-┌────────────────────────────────────┐
-│     ⚠️ Insufficient Points         │
-├────────────────────────────────────┤
-│                                    │
-│  You need 5 points to activate     │
-│  this tile.                        │
-│                                    │
-│  Current points: 3                 │
-│                                    │
-│           [ OK ]                   │
-└────────────────────────────────────┘
-```
+<img width="356" height="194" alt="image" src="https://github.com/user-attachments/assets/d4c8c5b4-3fb5-4c5a-a469-60ff08153aeb" />
+
 
 ---
 
