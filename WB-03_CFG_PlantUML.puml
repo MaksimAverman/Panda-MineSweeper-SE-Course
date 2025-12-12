@@ -1,0 +1,37 @@
+@startuml WB-03_Control_Flow_Graph
+!theme plain
+skinparam defaultFontSize 12
+skinparam rectangle {
+    BackgroundColor #E1F5FF
+    BorderColor #0066CC
+    BorderThickness 2
+}
+
+title Control Flow Graph (CFG) - GameBoard.initializeBoard()
+
+rectangle "Node 1:\nStart / initializeBoard()" as N1 #E1F5FF
+rectangle "Node 2:\nplaceMinesRandomly(mineCount)" as N2 #FFF4E1
+rectangle "Node 3:\nplaceSpecialTiles()" as N3 #FFF4E1
+rectangle "Node 4:\ncalculateNumberedTiles()" as N4 #FFF4E1
+rectangle "Node 5:\nEnd" as N5 #E1F5FF
+
+N1 --> N2 : "Node 1 -> Node 2"
+N2 --> N3 : "Node 2 -> Node 3"
+N3 --> N4 : "Node 3 -> Node 4"
+N4 --> N5 : "Node 4 -> Node 5"
+
+note right of N1
+  <b>Coverage Type:</b> Path Coverage (כיסוי מעברים)
+  <b>Statement Coverage</b>
+end note
+
+note bottom of N5
+  <b>Transitions Covered:</b>
+  • Node 1 -> Node 2
+  • Node 2 -> Node 3
+  • Node 3 -> Node 4
+  • Node 4 -> Node 5
+end note
+
+@enduml
+
