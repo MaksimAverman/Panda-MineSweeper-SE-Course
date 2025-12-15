@@ -418,6 +418,11 @@ public class GameController {
         BoardPosition minePos = unrevealedMines.get(random.nextInt(unrevealedMines.size()));
         Tile mineTile = board.getTile(minePos.row(), minePos.column());
         
+        // Mark as defused so it shows up Green 
+        if (mineTile instanceof com.minesweeper.model.tile.MineTile) {
+            ((com.minesweeper.model.tile.MineTile) mineTile).setDefused(true);
+        }
+
         // Reveal it (no points per spec)
         mineTile.reveal();
         board.updateUnrevealedMineCount(-1);
@@ -666,6 +671,9 @@ public class GameController {
         
         if (tile.getType() == TileType.MINE) {
             // Correctly flagged a mine -> Reveal it and give points
+            if (tile instanceof com.minesweeper.model.tile.MineTile) {
+                ((com.minesweeper.model.tile.MineTile) tile).setDefused(true);
+            }
             boolean revealed = tile.reveal();
             if (revealed) {
                 // +3 points for correct flag

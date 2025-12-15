@@ -85,6 +85,9 @@ public class MainMenuView extends VBox {
     /**
      * Create a styled menu button.
      */
+    /**
+     * Create a styled menu button.
+     */
     private Button createMenuButton(String text, String styleClass) {
         Button button = new Button(text);
         if (styleClass.equals("action-button")) {
