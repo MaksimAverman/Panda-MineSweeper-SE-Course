@@ -79,8 +79,13 @@ public class Main extends Application {
         primaryStage.setTitle("Panda Minesweeper");
         
         // Reset window size for menu
-        primaryStage.setWidth(800);
-        primaryStage.setHeight(600);
+        // Use sizeToScene to ensure menu content fits
+        if (primaryStage.isShowing()) {
+            primaryStage.sizeToScene();
+        }
+        primaryStage.setMinWidth(800);
+        primaryStage.setMinHeight(600);
+        // If not showing yet, the Scene size (1000x700) or min size will take effect on show()
     }
     
     /**
@@ -119,23 +124,24 @@ public class Main extends Application {
     
     /**
      * Adjust window size based on the game difficulty.
+     * Uses sizeToScene to ensure all content fits without cropping.
      */
     private void adjustWindowForGame() {
-        int boardSize = gameManager.getDifficulty().getBoardSize();
+        // Ensure the stage is showing so sizeToScene works correctly
+        if (!primaryStage.isShowing()) {
+            primaryStage.show();
+        }
         
-        // Calculate approximate window size needed
-        // Each tile is ~35px, plus margins and panels
-        int tileSize = 35;
-        int boardWidth = boardSize * tileSize + 100; // Add padding
-        int totalWidth = (boardWidth * 2) + 100; // Two boards + spacing
-        int totalHeight = (boardSize * tileSize) + 250; // Board + stats + controls
+        // Let JavaFX calculate the required size for the content
+        primaryStage.sizeToScene();
         
-        // Set minimum reasonable size
-        totalWidth = Math.max(totalWidth, 900);
-        totalHeight = Math.max(totalHeight, 650);
+        // Enforce minimum dimensions to prevent tiny windows on small boards
+        // and ensure the window matches the newly calculated scene size
+        double calculatedWidth = primaryStage.getWidth();
+        double calculatedHeight = primaryStage.getHeight();
         
-        primaryStage.setWidth(totalWidth);
-        primaryStage.setHeight(totalHeight);
+        primaryStage.setMinWidth(Math.max(calculatedWidth, 900));
+        primaryStage.setMinHeight(Math.max(calculatedHeight, 700));
     }
     
     /**
