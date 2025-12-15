@@ -191,6 +191,13 @@ public class GameManager {
     }
 
     /**
+     * @return The maximum possible hearts (lives)
+     */
+    public int getMaxHearts() {
+        return scoreLifeManager != null ? scoreLifeManager.maxHearts() : 10;
+    }
+
+    /**
      * Modify the shared score by a specified amount.
      * Can be positive (adding points) or negative (penalty).
      * Implements FR-SCORE-008: Score floor enforcement with heart conversion.
@@ -254,6 +261,9 @@ public class GameManager {
         if (tile.isHidden()) {
             if (tile.getType() == TileType.MINE) {
                 // Reveal Mine, +3 Points
+                if (tile instanceof com.minesweeper.model.tile.MineTile) {
+                    ((com.minesweeper.model.tile.MineTile) tile).setDefused(true);
+                }
                 tile.reveal(); 
                 modifyScore(3);
                 
@@ -434,7 +444,21 @@ public class GameManager {
     public void updateGameState() {
         if (isGameOver() && gameState == GameState.PLAYING) {
             this.gameState = GameState.GAME_OVER;
+        } else if (isVictory() && gameState == GameState.PLAYING) {
+            this.gameState = GameState.GAME_OVER;
+
         }
+    }
+
+    /**
+     * Check if the game is won (all mines neutralized).
+     * 
+     * @return true if victory condition met
+     */
+    public boolean isVictory() {
+        if (player1Board == null || player2Board == null) return false;
+        return player1Board.getUnrevealedMineCount() == 0 && 
+               player2Board.getUnrevealedMineCount() == 0;
     }
     /**
      * Handle surprise tile activation.

@@ -3,14 +3,10 @@ package com.minesweeper.view;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 /**
  * StatsPanel displays game statistics including player names, score, and hearts.
@@ -26,23 +22,15 @@ public class StatsPanel extends HBox {
     private final Label player1NameLabel;
     private final Label player2NameLabel;
     private final Label scoreLabel;
-    private final Label heartsLabel;
+    // Hearts display
+    private final HBox heartsContainer;
+    private final int maxHearts;
+    
     private final Label turnIndicator;
     
     private String player1Name = "Player 1";
     private String player2Name = "Player 2";
     private int activePlayer = 1;
-    
-    // Style constants
-    private static final String ACTIVE_PLAYER_STYLE = 
-        "-fx-background-color: #3498db;" +
-        "-fx-background-radius: 10;" +
-        "-fx-padding: 10;";
-    
-    private static final String INACTIVE_PLAYER_STYLE = 
-        "-fx-background-color: #bdc3c7;" +
-        "-fx-background-radius: 10;" +
-        "-fx-padding: 10;";
     
     /**
      * Constructor for StatsPanel.
@@ -72,19 +60,20 @@ public class StatsPanel extends HBox {
         
         // Score display
         scoreLabel = new Label("Score: 0");
-        scoreLabel.getStyleClass().add("score-label"); // New class needed or inline override
+        scoreLabel.getStyleClass().add("score-label"); 
         scoreLabel.setStyle("-fx-text-fill: #f1c40f; -fx-font-size: 20px; -fx-font-weight: bold;");
         
-        // Hearts display
-        heartsLabel = new Label("\u2764 10");
-        heartsLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-size: 18px;");
+        // Hearts display initialization
+        heartsContainer = new HBox(2);
+        heartsContainer.setAlignment(Pos.CENTER);
+        maxHearts = 10; // Default
         
         // Turn indicator
         turnIndicator = new Label("Player 1's Turn");
         turnIndicator.getStyleClass().add("text-content");
         turnIndicator.setStyle("-fx-text-fill: #ecf0f1; -fx-font-weight: bold; -fx-font-size: 14px;");
         
-        centerBox.getChildren().addAll(scoreLabel, heartsLabel, turnIndicator);
+        centerBox.getChildren().addAll(scoreLabel, heartsContainer, turnIndicator);
         
         // Player 2 box
         player2NameLabel = createPlayerLabel(player2Name);
@@ -106,11 +95,11 @@ public class StatsPanel extends HBox {
         
         // Add all components
         getChildren().addAll(player1Box, leftSpacer, centerBox, rightSpacer, player2Box);
+        
+        // Initial hearts render
+        updateHeartsBar(maxHearts); // Start full
     }
     
-    /**
-     * Create a styled player name label.
-     */
     /**
      * Create a styled player name label.
      */
@@ -142,8 +131,8 @@ public class StatsPanel extends HBox {
         // Update score
         scoreLabel.setText("Score: " + score);
         
-        // Update hearts with emoji
-        heartsLabel.setText(createHeartsDisplay(hearts));
+        // Update hearts bar
+        updateHeartsBar(hearts);
         
         // Update turn indicator
         String activeName = (activePlayerNum == 1) ? p1Name : p2Name;
@@ -154,19 +143,20 @@ public class StatsPanel extends HBox {
     }
     
     /**
-     * Create hearts display string with emoji.
+     * Update visual heart bar.
      */
-    private String createHeartsDisplay(int hearts) {
-        if (hearts <= 5) {
-            // Show individual hearts for low count
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < hearts; i++) {
-                sb.append("\u2764 ");
+    private void updateHeartsBar(int currentHearts) {
+        heartsContainer.getChildren().clear();
+        
+        // Render up to maxHearts (10)
+        for (int i = 0; i < maxHearts; i++) {
+            Label heart = new Label("\u2764"); // Heart symbol
+            if (i < currentHearts) {
+                heart.getStyleClass().add("heart-filled");
+            } else {
+                heart.getStyleClass().add("heart-empty");
             }
-            return sb.toString().trim();
-        } else {
-            // Show count for high values
-            return "\u2764 " + hearts;
+            heartsContainer.getChildren().add(heart);
         }
     }
 
@@ -175,10 +165,6 @@ public class StatsPanel extends HBox {
      * Implements FR-TURN-002.
      */
     private void updateActivePlayerHighlight() {
-        // Logic to toggle active style class
-        // Since we are moving to CSS, we should add/remove a class like 'active-player-box'
-        // But for safe immediate refactor keeping some inline style if simple, or better:
-        
         String activeStyle = "-fx-background-color: #3498db; -fx-background-radius: 10; -fx-padding: 10; -fx-effect: dropshadow(three-pass-box, rgba(52, 152, 219, 0.6), 15, 0, 0, 0);";
         String inactiveStyle = "-fx-background-color: #bdc3c7; -fx-background-radius: 10; -fx-padding: 10;";
         
@@ -218,8 +204,9 @@ public class StatsPanel extends HBox {
      * @param hearts The new hearts count
      */
     public void updateHearts(int hearts) {
-        heartsLabel.setText(createHeartsDisplay(hearts));
+        updateHeartsBar(hearts);
     }
+    
     /**
      * Show feedback for heart-to-score conversion.
      * Implements FR-UI-001 improvement.
@@ -239,4 +226,3 @@ public class StatsPanel extends HBox {
         st.setOnFinished(e -> scoreLabel.setStyle(originalStyle));
     }
 }
-
