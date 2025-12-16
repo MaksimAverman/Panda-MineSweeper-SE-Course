@@ -26,6 +26,7 @@ public class Main extends Application {
     private MainMenuView mainMenuView;
     private GameSetupView gameSetupView;
     private GameView gameView;
+    private com.minesweeper.view.GameHistoryView gameHistoryView;
     private GameManager gameManager;
     private GameController gameController;
     
@@ -165,14 +166,25 @@ public class Main extends Application {
     /**
      * Show the game history view (placeholder).
      */
+    /**
+     * Show the game history view.
+     * Implements FR-UI-009: Switch to history view.
+     */
     public void showHistory() {
-        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-            javafx.scene.control.Alert.AlertType.INFORMATION
-        );
-        alert.setTitle("Game History");
-        alert.setHeaderText("Coming Soon!");
-        alert.setContentText("Game History feature will be implemented in a future iteration.");
-        alert.showAndWait();
+        if (gameHistoryView == null) {
+            gameHistoryView = new com.minesweeper.view.GameHistoryView();
+            gameHistoryView.setOnBackAction(this::showMenu);
+        }
+        
+        gameHistoryView.refresh();
+        rootContainer.getChildren().clear();
+        rootContainer.getChildren().add(gameHistoryView);
+        primaryStage.setTitle("Panda Minesweeper - History");
+        
+        // Ensure nice size
+        if (primaryStage.getWidth() < 800) {
+            primaryStage.setWidth(800);
+        }
     }
     
     /**

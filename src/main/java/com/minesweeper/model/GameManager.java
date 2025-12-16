@@ -4,6 +4,7 @@ import com.minesweeper.model.board.GameBoard;
 import com.minesweeper.model.tile.Tile;
 import com.minesweeper.model.tile.TileType;
 import com.minesweeper.utils.Constants;
+import com.minesweeper.model.GameRecord;
 
 /**
  * GameManager orchestrates the overall game lifecycle and player management.
@@ -207,6 +208,7 @@ public class GameManager {
     public void modifyScore(int points) {
         if (scoreLifeManager != null) {
             scoreLifeManager.addPoints(points);
+            updateGameState();
         }
     }
 
@@ -224,6 +226,7 @@ public class GameManager {
             } else if (hearts < 0) {
                 scoreLifeManager.removeHearts(-hearts);
             }
+            updateGameState();
         }
     }
 
@@ -235,7 +238,11 @@ public class GameManager {
      * @return true if sufficient points and successfully spent, false otherwise
      */
     public boolean trySpendPoints(int amount) {
-        return scoreLifeManager != null && scoreLifeManager.trySpendPoints(amount);
+        boolean success = scoreLifeManager != null && scoreLifeManager.trySpendPoints(amount);
+        if (success) {
+            updateGameState();
+        }
+        return success;
     }
 
     /**
@@ -441,13 +448,36 @@ public class GameManager {
      * Should be called after each action to check if game has ended.
      * Implements FR-END-001, FR-END-002: Game termination detection.
      */
+    /**
+     * Update game state based on game conditions.
+     * Should be called after each action to check if game has ended.
+     * Implements FR-END-001, FR-END-002: Game termination detection.
+     * Implements FR-END-006: Save game results to history.
+     */
     public void updateGameState() {
-        if (isGameOver() && gameState == GameState.PLAYING) {
-            this.gameState = GameState.GAME_OVER;
-        } else if (isVictory() && gameState == GameState.PLAYING) {
-            this.gameState = GameState.GAME_OVER;
+        if (gameState != GameState.PLAYING) return;
 
+        boolean gameOver = isGameOver();
+        boolean victory = isVictory();
+        
+        if (gameOver || victory) {
+            this.gameState = GameState.GAME_OVER;
+            saveGameToHistory(victory ? "Victory" : "Defeat");
         }
+    }
+
+    /**
+     * Save the current game result to history.
+     */
+    private void saveGameToHistory(String outcome) {
+        GameRecord record = new GameRecord(
+            player1Name,
+            player2Name,
+            difficulty.toString(), // Assuming Difficulty has nice toString or use name()
+            getSharedScore(),
+            outcome
+        );
+        SysData.getInstance().saveGame(record);
     }
 
     /**
