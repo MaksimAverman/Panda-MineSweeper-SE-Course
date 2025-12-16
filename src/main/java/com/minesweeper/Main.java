@@ -53,8 +53,8 @@ public class Main extends Application {
         // Start with main menu
         showMenu();
         
-        // Scene setup
-        Scene scene = new Scene(rootContainer, 1000, 700);
+        // Scene setup - Start large enough for Hard board
+        Scene scene = new Scene(rootContainer, 1600, 1000);
         
         // Stage setup
         primaryStage.setTitle("Panda Minesweeper");
@@ -64,8 +64,8 @@ public class Main extends Application {
         // Load CSS
         scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
         
-        primaryStage.setMinWidth(800);
-        primaryStage.setMinHeight(600);
+        primaryStage.setMinWidth(1000); // Minimum capable size (Easy mode)
+        primaryStage.setMinHeight(700);
         primaryStage.show();
     }
     
@@ -127,21 +127,39 @@ public class Main extends Application {
      * Uses sizeToScene to ensure all content fits without cropping.
      */
     private void adjustWindowForGame() {
-        // Ensure the stage is showing so sizeToScene works correctly
-        if (!primaryStage.isShowing()) {
-            primaryStage.show();
-        }
-        
-        // Let JavaFX calculate the required size for the content
-        primaryStage.sizeToScene();
-        
-        // Enforce minimum dimensions to prevent tiny windows on small boards
-        // and ensure the window matches the newly calculated scene size
-        double calculatedWidth = primaryStage.getWidth();
-        double calculatedHeight = primaryStage.getHeight();
-        
-        primaryStage.setMinWidth(Math.max(calculatedWidth, 900));
-        primaryStage.setMinHeight(Math.max(calculatedHeight, 700));
+        // Wrap in runLater to ensure the scene graph has been laid out 
+        // before we attempt to resize the window to fit the content.
+        javafx.application.Platform.runLater(() -> {
+            // Reset constraints that might prevent shrinking/sizing
+            primaryStage.setMinWidth(0);
+            primaryStage.setMinHeight(0);
+            
+            // Ensure the stage is showing 
+            if (!primaryStage.isShowing()) {
+                primaryStage.show();
+            }
+            
+            // Force a layout pass to ensure preferred sizes are calculated
+            if (rootContainer.getScene() != null) {
+                rootContainer.applyCss();
+                rootContainer.layout();
+            }
+            
+            // Let JavaFX calculate the required size for the content
+            primaryStage.sizeToScene();
+            
+            // Now enforce minimums based on the calculated optimal size
+            double optimalWidth = primaryStage.getWidth();
+            double optimalHeight = primaryStage.getHeight();
+            
+            // Center on screen
+            primaryStage.centerOnScreen();
+
+            // Prevent shrinking below the optimal size or a safe minimum (e.g. 900x700 for small boards)
+            // Increased safe minimums to 1200x800 to prevent aggressive shrinking
+            primaryStage.setMinWidth(Math.max(optimalWidth, 1200));
+            primaryStage.setMinHeight(Math.max(optimalHeight, 800));
+        });
     }
     
     /**
