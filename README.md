@@ -65,6 +65,11 @@ The project follows structured design principles and includes testing, scoring l
 | FR-SURP-004 | Surprise Effect Application | [SurpriseTile.java](src/main/java/com/minesweeper/model/tile/SurpriseTile.java)<br>[GameController.java](src/main/java/com/minesweeper/controller/GameController.java) | - | - |
 | FR-SURP-005 | Surprise Outcome Message | - | [GameView.java](src/main/java/com/minesweeper/view/GameView.java) | - |
 | FR-SW-002 | Data Loading | [SysData.java](src/main/java/com/minesweeper/model/SysData.java) | - | [SysDataTest.java](unittests/com/minesweeper/model/SysDataTest.java) |
+| FR-HIST-001 | Game History Model | [GameRecord.java](src/main/java/com/minesweeper/model/GameRecord.java)<br>[SysData.java](src/main/java/com/minesweeper/model/SysData.java) | - | - |
+| FR-HIST-005 | Load/Save History | [SysData.java](src/main/java/com/minesweeper/model/SysData.java) | - | - |
+| FR-UI-009 | Game History View | - | [GameHistoryView.java](src/main/java/com/minesweeper/view/GameHistoryView.java) | - |
+| FR-END-006 | Auto-save Game Results | [GameManager.java](src/main/java/com/minesweeper/model/GameManager.java) | - | - |
+| FR-QBANK-006 | Admin Question Management | [AdminController.java](src/main/java/com/minesweeper/controller/AdminController.java) | [AdminDashboardView.java](src/main/java/com/minesweeper/view/AdminDashboardView.java)<br>[AdminLoginView.java](src/main/java/com/minesweeper/view/AdminLoginView.java) | - |
 | FR-TILE-001 | Tile Hierarchy | [Tile.java](src/main/java/com/minesweeper/model/tile/Tile.java)<br>[EmptyTile.java](src/main/java/com/minesweeper/model/tile/EmptyTile.java)<br>[MineTile.java](src/main/java/com/minesweeper/model/tile/MineTile.java)<br>[NumberTile.java](src/main/java/com/minesweeper/model/tile/NumberTile.java) | - | - |
 | FR-TILE-002 | Active Player Validation | [GameController.java](src/main/java/com/minesweeper/controller/GameController.java) | - | - |
 | FR-TILE-003 | Board Interaction Rules | [GameController.java](src/main/java/com/minesweeper/controller/GameController.java) | - | - |
