@@ -27,12 +27,16 @@ public class SysData {
     private static SysData instance;
     private static final Logger LOGGER = Logger.getLogger(SysData.class.getName());
     private static final String QUESTIONS_FILE = "/questions.csv"; // Path in resources
+    private static final String HISTORY_FILE = "history.csv"; // External file for persistence
     
     /** Question bank with proper Question objects */
     private QuestionBank questionBank;
     
     /** Raw questions for backward compatibility */
     private List<String[]> rawQuestions;
+    
+    /** History of games played */
+    private List<GameRecord> gameHistory;
     
     private boolean isLoaded;
     
@@ -45,6 +49,7 @@ public class SysData {
     private SysData() {
         this.questionBank = new QuestionBank();
         this.rawQuestions = new ArrayList<>();
+        this.gameHistory = new ArrayList<>();
         this.isLoaded = false;
         this.loadWarning = null;
     }
@@ -102,6 +107,9 @@ public class SysData {
         
         isLoaded = true;
         LOGGER.info("Loaded " + questionBank.getQuestionCount() + " questions into bank.");
+        
+        // Load history as well
+        loadGameHistory();
     }
     
     /**
@@ -255,5 +263,81 @@ public class SysData {
      */
     public static void reset() {
         instance = null;
+    }
+    
+    // ==================== GAME HISTORY MANAGEMENT ====================
+    
+    /**
+     * Load game history from the external CSV file.
+     * Implements FR-HIST-005: Load existing records.
+     */
+    public void loadGameHistory() {
+        gameHistory.clear();
+        java.io.File file = new java.io.File(HISTORY_FILE);
+        
+        if (!file.exists()) {
+            LOGGER.info("No history file found. Starting with empty history.");
+            return;
+        }
+        
+        try (BufferedReader reader = new BufferedReader(new java.io.FileReader(file))) {
+            String line;
+            boolean isHeader = true;
+            
+            while ((line = reader.readLine()) != null) {
+                if (isHeader) {
+                    isHeader = false;
+                    continue;
+                }
+                
+                if (line.trim().isEmpty()) continue;
+                
+                GameRecord record = GameRecord.fromCsvRow(line);
+                if (record != null) {
+                    gameHistory.add(record);
+                }
+            }
+            LOGGER.info("Loaded " + gameHistory.size() + " game history records.");
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error loading game history", e);
+        }
+    }
+    
+    /**
+     * Save a game record to history.
+     * Appends to file and updates in-memory list.
+     * Implements FR-HIST-001, FR-HIST-003.
+     * 
+     * @param record The game record to save
+     */
+    public void saveGame(GameRecord record) {
+        if (record == null) return;
+        
+        gameHistory.add(record);
+        
+        java.io.File file = new java.io.File(HISTORY_FILE);
+        boolean fileExists = file.exists();
+        
+        try (java.io.FileWriter writer = new java.io.FileWriter(file, true)) {
+            if (!fileExists) {
+                // Write header
+                writer.write("Timestamp,Player 1,Player 2,Difficulty,Final Score,Outcome\n");
+            }
+            writer.write(record.toCsvRow() + "\n");
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to save game history", e);
+            // Non-critical error, we don't crash app (FR-HIST-004)
+        }
+    }
+    
+    /**
+     * Get all game history records.
+     * 
+     * @return List of GameRecord objects
+     */
+    public List<GameRecord> getGameHistory() {
+        if (!isLoaded) loadQuestions(); // Ensure everything initial loaded
+        // Return defensive copy
+        return new ArrayList<>(gameHistory);
     }
 }
