@@ -221,10 +221,9 @@ public class GameView extends StackPane {
             }
         }
         
-        if (result != null && !result.isSuccess()) {
-            showActionFeedback(result.getMessage());
-        } else if (result != null && result.isSuccess()) {
-             showActionFeedback(result.getMessage());
+        // Updated to use strict types
+        if (result != null) {
+            showActionFeedback(result.getMessage(), result.getFeedbackType());
         }
         
         refreshAll();
@@ -235,12 +234,10 @@ public class GameView extends StackPane {
      * Check if the clicked tile is a special tile that needs activation.
      */
     private void checkForSpecialTileActivation(int playerNum, int row, int col) {
-        // Renamed to handleSpecialTileInteraction to avoid confusion, 
-        // but keeping method checks here for consistency if called from handleTileClick
         com.minesweeper.model.tile.Tile tile = gameManager.getBoard(playerNum).getTile(row, col);
         handleSpecialTileInteraction(playerNum, row, col, tile);
     }
-    
+
     /**
      * Handle interaction with a special tile (Activation flow).
      */
@@ -272,7 +269,7 @@ public class GameView extends StackPane {
             // Processing based on type
             if (tile instanceof com.minesweeper.model.tile.SurpriseTile) {
                 GameController.ActionResult res = gameController.activateSurprise(playerNum, row, col);
-                showActionFeedback(res.getMessage());
+                showActionFeedback(res.getMessage(), res.getFeedbackType());
                 if (res.isSuccess()) {
                     statsPanel.showHeartConversionFeedback(); 
                 }
@@ -286,39 +283,43 @@ public class GameView extends StackPane {
                     
                     if (answer.isPresent()) {
                          GameController.ActionResult res = gameController.activateQuestion(playerNum, row, col, answer.get(), question);
-                         showActionFeedback(res.getMessage());
+                         showActionFeedback(res.getMessage(), res.getFeedbackType());
                     } else {
-                        showActionFeedback("Cancelled question.");
+                        showActionFeedback("Cancelled question.", GameController.FeedbackType.NEUTRAL);
                     }
                 } else {
-                    showActionFeedback("No questions available in bank.");
+                    showActionFeedback("No questions available in bank.", GameController.FeedbackType.NEUTRAL);
                 }
             }
         }
     }
     
     /**
-     * Show brief feedback for actions.
+     * Show feedback with specific type.
      */
-    private void showActionFeedback(String message) {
+    private void showActionFeedback(String message, GameController.FeedbackType type) {
         if (messageLabel != null) {
             messageLabel.setText(message);
             
-            String lowerMsg = message.toLowerCase();
-            // Optional: text fade/color based on content (e.g. error vs success)
-            // Prioritize positive indicators first
-            if (lowerMsg.contains("found it") || lowerMsg.contains("correct") || lowerMsg.contains("success")) {
-                messageLabel.setStyle("-fx-text-fill: #2ecc71; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
-            } else if (lowerMsg.contains("fail") || 
-                lowerMsg.contains("incorrect") || 
-                lowerMsg.contains("no") || 
-                lowerMsg.contains("boom") || 
-                lowerMsg.contains("mine")) {
-                messageLabel.setStyle("-fx-text-fill: #e74c3c; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
-            } else {
-                messageLabel.setStyle("-fx-text-fill: #2ecc71; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+            switch (type) {
+                case POSITIVE:
+                    messageLabel.setStyle("-fx-text-fill: #2ecc71; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+                    break;
+                case NEGATIVE:
+                    messageLabel.setStyle("-fx-text-fill: #e74c3c; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+                    break;
+                case NEUTRAL:
+                default:
+                    messageLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+                    break;
             }
         }
+    }
+    
+    // Legacy support for simple strings (default neutral or infer if simple)
+    private void showActionFeedback(String message) {
+        // Fallback for direct string calls
+        showActionFeedback(message, GameController.FeedbackType.NEUTRAL);
     }
     
     /**

@@ -74,6 +74,8 @@ public class TileButton extends Button {
         
         // Set alignment
         setAlignment(Pos.CENTER);
+        setPadding(javafx.geometry.Insets.EMPTY); // Fix: Remove padding to max space
+        setTextOverrun(javafx.scene.control.OverrunStyle.CLIP); // Fix: Prevent "..." truncation
         
         // Initial style class
         getStyleClass().add("tile-button");
