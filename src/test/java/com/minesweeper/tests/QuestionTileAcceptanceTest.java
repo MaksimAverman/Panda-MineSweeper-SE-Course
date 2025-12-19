@@ -177,6 +177,10 @@ public class QuestionTileAcceptanceTest {
             return;
         }
         
+        // Get score before activation (after reveal, score may have changed)
+        int scoreBeforeActivation = gameManager.getSharedScore();
+        int cost = gameManager.getDifficulty().getActivationCost();
+        
         // Act - Activate with incorrect answer (FR-QUEST-005)
         GameController.ActionResult result = gameController.activateQuestion(
             1, questionRow, questionCol, 1, testQuestion // Answer index 1 (incorrect)
@@ -186,8 +190,12 @@ public class QuestionTileAcceptanceTest {
         assertTrue(result.isSuccess(), "Activation should succeed even with incorrect answer");
         
         // Verify cost was deducted
-        assertTrue(gameManager.getSharedScore() < initialScore, 
-                  "Score should be reduced by activation cost");
+        // Note: After cost deduction, penalty for incorrect answer may also change score
+        // So final score should be less than scoreBeforeActivation (cost + penalty deducted)
+        int finalScore = gameManager.getSharedScore();
+        assertTrue(finalScore < scoreBeforeActivation, 
+                  String.format("Score should be reduced by activation cost (and penalty). Before: %d, After: %d", 
+                               scoreBeforeActivation, finalScore));
         
         // Verify outcome message indicates incorrect answer
         assertTrue(result.getMessage().contains("Incorrect") || result.getMessage().contains("✗"),

@@ -310,23 +310,28 @@ public class GameBoardUnitTest {
         // Arrange
         GameBoard board = new GameBoard(easyDifficulty, testRandom);
         int initialCount = board.getUnrevealedMineCount();
+        // Verify initial count matches mine count
+        assertEquals(easyDifficulty.getMineCount(), initialCount,
+                    "Initial unrevealed mine count should equal total mine count");
         
-        // Find and reveal a mine
-        for (int row = 0; row < board.getRows(); row++) {
-            for (int col = 0; col < board.getCols(); col++) {
-                Tile tile = board.getTile(row, col);
-                if (tile.getType() == TileType.MINE && !tile.isRevealed()) {
-                    // Act
-                    board.updateUnrevealedMineCount(-1);
-                    board.decrementRemainingFlags();
-                    
-                    // Assert
-                    assertEquals(initialCount - 1, board.getUnrevealedMineCount(),
-                               "Unrevealed mine count should decrease");
-                    break;
-                }
-            }
-        }
+        // Act - Update mine count (simulating mine reveal)
+        // Call updateUnrevealedMineCount directly to test the method
+        board.updateUnrevealedMineCount(-1);
+        
+        // Assert - Count should decrease by exactly 1
+        int actualCount = board.getUnrevealedMineCount();
+        assertEquals(initialCount - 1, actualCount,
+                   String.format("Unrevealed mine count should decrease by 1 (was %d, expected %d, got %d)", 
+                               initialCount, initialCount - 1, actualCount));
+        
+        // Test that decrementRemainingFlags doesn't affect mine count
+        int countBeforeFlags = board.getUnrevealedMineCount();
+        int flagsBefore = board.getRemainingFlags();
+        board.decrementRemainingFlags();
+        assertEquals(countBeforeFlags, board.getUnrevealedMineCount(),
+                   "decrementRemainingFlags should not affect unrevealed mine count");
+        assertEquals(flagsBefore - 1, board.getRemainingFlags(),
+                   "Remaining flags should decrease by 1");
     }
     
     /**
