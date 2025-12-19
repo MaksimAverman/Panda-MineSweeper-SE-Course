@@ -219,6 +219,37 @@ public final class Question {
         );
     }
     
+    /**
+     * Convert this question to a CSV row string.
+     * Format: ID, Question, Difficulty, A, B, C, D, Correct Answer
+     * 
+     * @return The CSV row string
+     */
+    public String toCsvRow() {
+        // Correct answer is stored as index 1-4, convert back to string (we can stick to 1-4 for simplicity/consistency)
+        return String.format("%d,%s,%s,%s,%s,%s,%s,%d",
+            id,
+            escapeCsv(prompt),
+            difficulty.toString(),
+            escapeCsv(options.get(0)),
+            escapeCsv(options.get(1)),
+            escapeCsv(options.get(2)),
+            escapeCsv(options.get(3)),
+            correctIndex
+        );
+    }
+    
+    /**
+     * Helper to escape CSV fields if they contain commas.
+     * Minimal implementation: if contains comma, wrap in quotes.
+     */
+    private String escapeCsv(String field) {
+        if (field.contains(",")) {
+            return "\"" + field + "\"";
+        }
+        return field;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

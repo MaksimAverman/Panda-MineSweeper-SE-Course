@@ -190,14 +190,29 @@ public class Main extends Application {
     /**
      * Show the admin/question management view (placeholder).
      */
+    /**
+     * Show the admin/question management view.
+     * Initiates the Admin Controller flow (Login -> Dashboard).
+     */
     public void showAdmin() {
-        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-            javafx.scene.control.Alert.AlertType.INFORMATION
-        );
-        alert.setTitle("Question Management");
-        alert.setHeaderText("Coming Soon!");
-        alert.setContentText("Question Management feature will be implemented in a future iteration.");
-        alert.showAndWait();
+        com.minesweeper.controller.AdminController adminController = 
+            new com.minesweeper.controller.AdminController(primaryStage, this::showMenu);
+            
+        com.minesweeper.view.AdminDashboardView dashboard = adminController.authenticateAndGetView();
+        
+        if (dashboard != null) {
+            rootContainer.getChildren().clear();
+            rootContainer.getChildren().add(dashboard);
+            primaryStage.setTitle("Panda Minesweeper - Question Management");
+            
+            // Ensure good size for wizard
+            if (primaryStage.getWidth() < 900) {
+                primaryStage.setWidth(900);
+            }
+            if (primaryStage.getHeight() < 700) {
+                primaryStage.setHeight(700);
+            }
+        }
     }
     
     public static void main(String[] args) {
