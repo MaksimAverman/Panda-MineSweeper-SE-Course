@@ -27,6 +27,7 @@ public class SysData {
     private static SysData instance;
     private static final Logger LOGGER = Logger.getLogger(SysData.class.getName());
     private static final String QUESTIONS_FILE = "/questions.csv"; // Path in resources
+    private static final String EXTERNAL_QUESTIONS_FILE = "questions.csv"; // External file for Admin edits
     private static final String HISTORY_FILE = "history.csv"; // External file for persistence
     
     /** Question bank with proper Question objects */
@@ -71,29 +72,55 @@ public class SysData {
      * Parses into Question objects and validates per FR-QBANK-002.
      * Implements FR-INIT-008: Display warning if insufficient questions.
      */
+    /**
+     * Load questions.
+     * Priority:
+     * 1. External file (questions.csv) in working directory (Admin edits)
+     * 2. Internal resource (/questions.csv) in JAR (Factory defaults)
+     */
     public void loadQuestions() {
         if (isLoaded) {
             return;
         }
         
-        try (InputStream is = getClass().getResourceAsStream(QUESTIONS_FILE)) {
-            if (is == null) {
-                LOGGER.log(Level.WARNING, "Questions file not found: {0}. Using default questions.", QUESTIONS_FILE);
-                loadWarning = "Questions file not found. Using default questions.";
-                loadDefaultQuestions();
-            } else {
+        java.io.File externalFile = new java.io.File(EXTERNAL_QUESTIONS_FILE);
+        boolean loadedFromExternal = false;
+        
+        // Try external file first
+        if (externalFile.exists()) {
+            try (InputStream is = new java.io.FileInputStream(externalFile)) {
+                LOGGER.info("Loading questions from external file: " + EXTERNAL_QUESTIONS_FILE);
                 parseQuestionsFromStream(is);
-                
-                if (questionBank.isEmpty()) {
-                    LOGGER.log(Level.WARNING, "Questions file was empty. Using default questions.");
-                    loadWarning = "Questions file was empty. Using default questions.";
-                    loadDefaultQuestions();
+                if (!questionBank.isEmpty()) {
+                    loadedFromExternal = true;
                 }
+            } catch (Exception e) {
+                LOGGER.log(Level.INFO, "Failed to load external questions, falling back to internal", e);
             }
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Error loading questions file", e);
-            loadWarning = "Error loading questions: " + e.getMessage();
-            loadDefaultQuestions();
+        }
+        
+        // Fallback to internal resource if external failed or didn't exist
+        if (!loadedFromExternal) {
+            try (InputStream is = getClass().getResourceAsStream(QUESTIONS_FILE)) {
+                if (is == null) {
+                    LOGGER.log(Level.WARNING, "Internal questions file not found: {0}", QUESTIONS_FILE);
+                    loadWarning = "Questions file not found. Using default questions.";
+                    loadDefaultQuestions();
+                } else {
+                    LOGGER.info("Loading questions from internal resource: " + QUESTIONS_FILE);
+                    parseQuestionsFromStream(is);
+                }
+            } catch (Exception e) {
+                LOGGER.log(Level.SEVERE, "Error loading internal questions file", e);
+                loadWarning = "Error loading questions: " + e.getMessage();
+                loadDefaultQuestions();
+            }
+        }
+        
+        // Ensure not empty after both attempts
+        if (questionBank.isEmpty()) {
+             LOGGER.log(Level.WARNING, "Question bank empty after loading attempts. Using defaults.");
+             loadDefaultQuestions();
         }
         
         // Check minimum requirements per FR-INIT-008
@@ -110,6 +137,34 @@ public class SysData {
         
         // Load history as well
         loadGameHistory();
+    }
+    
+    /**
+     * Save questions to the external CSV file.
+     * Implements logic to persist Admin changes locally.
+     * Enforces strict validation before saving.
+     * 
+     * @throws IllegalStateException if the question bank is invalid
+     * @throws java.io.IOException if writing fails
+     */
+    public void saveQuestions() throws java.io.IOException {
+        if (!questionBank.isValid()) {
+            throw new IllegalStateException("Cannot save: " + questionBank.getValidationMessage());
+        }
+        
+        java.io.File file = new java.io.File(EXTERNAL_QUESTIONS_FILE);
+        
+        try (java.io.FileWriter writer = new java.io.FileWriter(file)) {
+            // Write Header
+            writer.write("ID,Question,Difficulty,A,B,C,D,Correct Answer\n");
+            
+            // Write all questions
+            for (Question q : questionBank.getAllQuestions()) {
+                writer.write(q.toCsvRow() + "\n");
+            }
+        }
+        
+        LOGGER.info("Saved " + questionBank.getQuestionCount() + " questions to " + EXTERNAL_QUESTIONS_FILE);
     }
     
     /**
