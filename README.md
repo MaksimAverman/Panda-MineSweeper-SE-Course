@@ -69,7 +69,7 @@ The project follows structured design principles and includes testing, scoring l
 | FR-HIST-005 | Load/Save History | [SysData.java](src/main/java/com/minesweeper/model/SysData.java) | - | - |
 | FR-UI-009 | Game History View | - | [GameHistoryView.java](src/main/java/com/minesweeper/view/GameHistoryView.java) | - |
 | FR-END-006 | Auto-save Game Results | [GameManager.java](src/main/java/com/minesweeper/model/GameManager.java) | - | - |
-| FR-QBANK-006 | Admin Question Management | [AdminController.java](src/main/java/com/minesweeper/controller/AdminController.java) | [AdminDashboardView.java](src/main/java/com/minesweeper/view/AdminDashboardView.java)<br>[AdminLoginView.java](src/main/java/com/minesweeper/view/AdminLoginView.java) | - |
+| FR-QBANK-006 | Admin Question Management (Beta Skeleton Mode - Needs Improvement) | [AdminController.java](src/main/java/com/minesweeper/controller/AdminController.java) | [AdminDashboardView.java](src/main/java/com/minesweeper/view/AdminDashboardView.java)<br>[AdminLoginView.java](src/main/java/com/minesweeper/view/AdminLoginView.java) | - |
 | FR-TILE-001 | Tile Hierarchy | [Tile.java](src/main/java/com/minesweeper/model/tile/Tile.java)<br>[EmptyTile.java](src/main/java/com/minesweeper/model/tile/EmptyTile.java)<br>[MineTile.java](src/main/java/com/minesweeper/model/tile/MineTile.java)<br>[NumberTile.java](src/main/java/com/minesweeper/model/tile/NumberTile.java) | - | - |
 | FR-TILE-002 | Active Player Validation | [GameController.java](src/main/java/com/minesweeper/controller/GameController.java) | - | - |
 | FR-TILE-003 | Board Interaction Rules | [GameController.java](src/main/java/com/minesweeper/controller/GameController.java) | - | - |
