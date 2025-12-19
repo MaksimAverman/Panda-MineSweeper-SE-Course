@@ -5,7 +5,7 @@
 **Developer:** Arbel Askayo  
 **Date:** Iteration 2  
 **Target Method:** `QuestionTile.activate()`  
-**Coverage Type:** Branch Coverage (כיסוי מעברים)
+**Coverage Type:** Path Coverage (כיסוי מסלולים)
 
 ---
 
@@ -27,10 +27,10 @@ Verifying the activation logic in `QuestionTile` which enforces once-only activa
 ```java
 public boolean activate() {              // Node 1: Entry
     if (!activated) {                    // Node 2: Decision
-        activated = true;                // Node 3: True Branch - Set state
+        activated = true;                // Node 3: Set state
         return true;                     // Node 4: Return true
     }
-    return false;                        // Node 5: False Branch - Return false
+    return false;                        // Node 5: Return false
 }                                        // Node 6: End
 ```
 
@@ -52,7 +52,7 @@ public boolean activate() {              // Node 1: Entry
                    │
          ┌─────────┴─────────┐
          │                   │
-    [True: !activated]  [False: activated]
+      [True]             [False]
          │                   │
          ▼                   ▼
 ┌─────────────────┐   ┌─────────────────┐
@@ -75,18 +75,20 @@ public boolean activate() {              // Node 1: Entry
 
 ---
 
-## 5. Branches Identified
+## 5. Paths Identified
 
-| Branch | Condition | Path |
-|--------|-----------|------|
-| TRUE Branch | `!activated` is TRUE | 1 → 2 → 3 → 4 → 6 |
-| FALSE Branch | `!activated` is FALSE | 1 → 2 → 5 → 6 |
+| Path | Nodes Traversed | Condition | Description |
+|------|-----------------|-----------|-------------|
+| **Path 1** | 1 → 2 → 3 → 4 → 6 | `!activated` = TRUE | First activation succeeds |
+| **Path 2** | 1 → 2 → 5 → 6 | `!activated` = FALSE | Already activated, fails |
+
+**Total Paths:** 2
 
 ---
 
 ## 6. Test Case Definition
 
-### Test Case: First Activation (TRUE Branch)
+### Test Case: First Activation (Path 1)
 
 | Attribute | Value |
 |-----------|-------|
@@ -95,8 +97,7 @@ public boolean activate() {              // Node 1: Entry
 | **Initial State** | `activated = false` |
 | **Expected Output** | `true` |
 | **Final State** | `activated = true` |
-| **Path in Graph** | 1 → 2 → 3 → 4 → 6 |
-| **Branch Covered** | TRUE branch |
+| **Path Covered** | Path 1: 1 → 2 → 3 → 4 → 6 |
 
 ---
 
@@ -106,7 +107,7 @@ public boolean activate() {              // Node 1: Entry
 @Test
 @DisplayName("First activation should succeed and return true")
 public void testFirstActivationSucceeds() {
-    // Path: Node 1 -> Node 2 (Decision: !activated = true) -> Node 3 -> Node 4
+    // Path 1: Node 1 -> Node 2 -> Node 3 -> Node 4 -> Node 6
     QuestionTile tile = new QuestionTile(0, 0);
     
     boolean result = tile.activate();
@@ -128,7 +129,7 @@ public void testFirstActivationSucceeds() {
 
 ## 9. Conclusion
 
-The test case covers the TRUE branch of `QuestionTile.activate()`:
+The test case covers Path 1 of `QuestionTile.activate()`:
 - ✅ First call on unactivated tile returns `true`
 - ✅ State changes from `activated = false` to `activated = true`
-- ✅ Path 1 → 2 → 3 → 4 → 6 successfully tested
+- ✅ Path 1 (1 → 2 → 3 → 4 → 6) successfully tested
