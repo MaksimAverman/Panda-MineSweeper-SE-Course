@@ -148,7 +148,13 @@ public class GameController {
         String effectMsg = gameManager.handleSurpriseActivation(sTile);
         gameManager.switchTurn();
         
-        return ActionResult.success(effectMsg);
+        // Check if effect was negative
+        FeedbackType type = FeedbackType.POSITIVE;
+        if (effectMsg.toLowerCase().contains("oh no") || effectMsg.toLowerCase().contains("lost")) {
+            type = FeedbackType.NEGATIVE;
+        }
+        
+        return ActionResult.success(effectMsg, type);
     }
 
     // ==================== QUESTION SYSTEM ====================
@@ -244,7 +250,9 @@ public class GameController {
         // Build result message
         String resultMessage = buildQuestionResultMessage(isCorrect, outcome, specialEffectMessage);
         
-        return ActionResult.success(resultMessage);
+        // Correct = POSITIVE, Incorrect = NEGATIVE
+        FeedbackType type = isCorrect ? FeedbackType.POSITIVE : FeedbackType.NEGATIVE;
+        return ActionResult.success(resultMessage, type);
     }
     
     /**
@@ -319,9 +327,9 @@ public class GameController {
             gameManager.switchTurn();
             
             if (isCorrect) {
-                return ActionResult.success("Correct! Gained " + points + " points.");
+                return ActionResult.success("Correct! Gained " + points + " points.", FeedbackType.POSITIVE);
             } else {
-                return ActionResult.success("Incorrect! Lost " + Math.abs(points) + " points.");
+                return ActionResult.success("Incorrect! Lost " + Math.abs(points) + " points.", FeedbackType.NEGATIVE);
             }
         }
     }
@@ -611,17 +619,21 @@ public class GameController {
         
         if (revealed) {
             String msg = "Tile revealed";
+            FeedbackType type = FeedbackType.NEUTRAL;
+
             if (tile.getType() == TileType.MINE) {
                 msg = "BOOM! You hit a mine! -1 Life";
+                type = FeedbackType.NEGATIVE;
             } else if (pointsEarned > 0) {
                 msg = "Tile revealed (+" + pointsEarned + " points)";
+                type = FeedbackType.POSITIVE;
             }
             
             if (pointsEarned != 0) {
                 gameManager.modifyScore(pointsEarned);
             }
             gameManager.switchTurn();
-            return ActionResult.success(msg);
+            return ActionResult.success(msg, type);
         }
         return ActionResult.failure("Unable to reveal tile");
     }
@@ -683,7 +695,7 @@ public class GameController {
                 board.decrementRemainingFlags();
                 
                 gameManager.switchTurn();
-                return ActionResult.success("Flagged Mine! (Found it! +3 Points)");
+                return ActionResult.success("Flagged Mine! (Found it! +3 Points)", FeedbackType.POSITIVE);
             } else {
                  return ActionResult.failure("Already revealed.");
             }
@@ -696,11 +708,11 @@ public class GameController {
                     // Applied flag incorrectly
                     gameManager.modifyScore(-3);
                     gameManager.switchTurn();
-                    return ActionResult.success("Not a mine! -3 Points");
+                    return ActionResult.success("Not a mine! -3 Points", FeedbackType.NEGATIVE);
                 } else {
                     // Removed flag - no penalty/reward
                     gameManager.switchTurn();
-                    return ActionResult.success("Tile unflagged");
+                    return ActionResult.success("Tile unflagged", FeedbackType.NEUTRAL);
                 }
             }
         }
@@ -726,56 +738,60 @@ public class GameController {
         return gameManager.getActivePlayer();
     }
     
+    // ==================== RESULT HANDLING ====================
+    
+    /**
+     * Enum corresponding to the visual feedback behavior.
+     */
+    public enum FeedbackType {
+        POSITIVE, // Green
+        NEGATIVE, // Red
+        NEUTRAL,  // Default/Grey
+        INFO      // Blue/Info 
+    }
+
     /**
      * Inner class representing the result of a controller action.
-     * Encapsulates success/failure status and a descriptive message.
+     * Encapsulates success/failure status, a message, and a feedback type.
      */
     public static class ActionResult {
         private final boolean success;
         private final String message;
+        private final FeedbackType feedbackType;
         
-        private ActionResult(boolean success, String message) {
+        private ActionResult(boolean success, String message, FeedbackType feedbackType) {
             this.success = success;
             this.message = message;
+            this.feedbackType = feedbackType;
         }
         
-        /**
-         * Create a successful action result.
-         * 
-         * @param message Success message
-         * @return ActionResult indicating success
-         */
+        // --- Factory Methods ---
+
         public static ActionResult success(String message) {
-            return new ActionResult(true, message);
+            return new ActionResult(true, message, FeedbackType.POSITIVE);
         }
         
-        /**
-         * Create a failed action result.
-         * 
-         * @param message Failure message
-         * @return ActionResult indicating failure
-         */
+        public static ActionResult success(String message, FeedbackType type) {
+            return new ActionResult(true, message, type);
+        }
+        
         public static ActionResult failure(String message) {
-            return new ActionResult(false, message);
+            // Failures are generally negative (errors, invalid moves)
+            return new ActionResult(false, message, FeedbackType.NEGATIVE);
         }
         
-        /**
-         * @return true if the action was successful, false otherwise
-         */
+        // --- Getters ---
+
         public boolean isSuccess() {
             return success;
         }
         
-        /**
-         * @return Descriptive message about the action result
-         */
         public String getMessage() {
             return message;
         }
         
-        @Override
-        public String toString() {
-            return (success ? "SUCCESS: " : "FAILURE: ") + message;
+        public FeedbackType getFeedbackType() {
+            return feedbackType;
         }
     }
 }

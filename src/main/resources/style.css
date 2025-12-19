@@ -268,15 +268,20 @@
 }
 
 .tile-mine {
-    -fx-background-color: #c0392b;
-    /* Red background for mines */
+    -fx-background-color: #c0392b !important;
+    /* Red background for mines - !important to override revealing styles */
     -fx-text-fill: white;
     -fx-border-color: #922b21;
+    -fx-opacity: 1.0;
 }
 
 
 .tile-flagged {
     -fx-text-fill: #e74c3c;
+    -fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Arial';
+    /* Ensure emoji support */
+    -fx-background-color: rgba(231, 76, 60, 0.2);
+    /* Light red tint to ensure visibility if emoji fails */
 }
 
 /* Defused Mine Tile (Green Background/Text for positive feedback) */
