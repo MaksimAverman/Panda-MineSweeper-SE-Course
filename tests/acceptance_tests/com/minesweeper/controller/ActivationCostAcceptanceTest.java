@@ -1,4 +1,4 @@
-package com.minesweeper.tests;
+package com.minesweeper.controller;
 
 import com.minesweeper.controller.GameController;
 import com.minesweeper.model.Difficulty;

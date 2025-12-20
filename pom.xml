@@ -57,7 +57,7 @@
 
     <build>
         <plugins>
-            <!-- Helper to add unittests folder -->
+            <!-- Helper to add test source folders -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
@@ -71,7 +71,8 @@
                         </goals>
                         <configuration>
                             <sources>
-                                <source>unittests</source>
+                                <source>tests/acceptance_tests</source>
+                                <source>tests/unit_tests</source>
                             </sources>
                         </configuration>
                     </execution>
