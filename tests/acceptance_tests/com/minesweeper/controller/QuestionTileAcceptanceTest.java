@@ -463,8 +463,8 @@ public class QuestionTileAcceptanceTest {
     @Test
     public void testQuestionTileActivation_InsufficientPoints() {
         // Arrange
-        gameManager.modifyScore(3); // Not enough for cost of 5
-        int initialScore = gameManager.getSharedScore();
+        // We initially set a score, but note that finding/revealing the tile might add more points
+        gameManager.modifyScore(3); 
         
         Question testQuestion = new Question(
             3,
@@ -498,6 +498,16 @@ public class QuestionTileAcceptanceTest {
         QuestionTile questionTile = (QuestionTile) gameManager.getBoard(1).getTile(questionRow, questionCol);
         assertFalse(questionTile.isActivated(), "Tile should not be activated");
         
+        // Ensure score is insufficient (reset to 3) as revealing the tile might have awarded points
+        // Easy activation cost is 5, so 3 is insufficient
+        int targetScore = 3;
+        gameManager.modifyScore(targetScore - gameManager.getSharedScore());
+        int scoreBeforeAttempt = gameManager.getSharedScore();
+        
+        assertTrue(scoreBeforeAttempt < Difficulty.EASY.getActivationCost(), 
+                  "Score must be insufficient for test (Score: " + scoreBeforeAttempt + 
+                  ", Cost: " + Difficulty.EASY.getActivationCost() + ")");
+        
         // Act - Attempt activation with insufficient points (FR-QUEST-002)
         GameController.ActionResult result = gameController.activateQuestion(
             1, questionRow, questionCol, 1, testQuestion
@@ -507,7 +517,7 @@ public class QuestionTileAcceptanceTest {
         assertFalse(result.isSuccess(), "Activation should fail with insufficient points");
         assertTrue(result.getMessage().contains("Insufficient") || result.getMessage().contains("Need"),
                   "Error message should indicate insufficient points");
-        assertEquals(initialScore, gameManager.getSharedScore(), 
+        assertEquals(scoreBeforeAttempt, gameManager.getSharedScore(), 
                    "Score should not change");
         assertFalse(questionTile.isActivated(), "Tile should remain unactivated");
     }
