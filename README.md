@@ -88,5 +88,3 @@ The project follows structured design principles and includes testing, scoring l
 | FR-UI-005 | Question Dialog | - | [QuestionDialog.java](src/main/java/com/minesweeper/view/QuestionDialog.java) | - |
 | FR-UI-006 | Activation Dialog | - | [ActivationDialog.java](src/main/java/com/minesweeper/view/ActivationDialog.java) | - |
 | FR-UI-010 | Insufficient Points Popup | - | [GameView.java](src/main/java/com/minesweeper/view/GameView.java) | - |
-| FR-TURN-005 | Turn Logic Refactor (Only Reveal Switches Turn) | [GameController.java](src/main/java/com/minesweeper/controller/GameController.java) | - | - |
-| FR-UI-011 | Flag Count UI | - | [BoardPanel.java](src/main/java/com/minesweeper/view/BoardPanel.java) | - |
