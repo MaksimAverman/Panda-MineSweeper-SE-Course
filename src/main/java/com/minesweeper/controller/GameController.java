@@ -146,7 +146,7 @@ public class GameController {
         
         sTile.activate();
         String effectMsg = gameManager.handleSurpriseActivation(sTile);
-        gameManager.switchTurn();
+        // gameManager.switchTurn(); // Turn does not switch on Surprise activation
         
         // Check if effect was negative
         FeedbackType type = FeedbackType.POSITIVE;
@@ -245,7 +245,7 @@ public class GameController {
         }
         
         // Switch turn
-        gameManager.switchTurn();
+        // gameManager.switchTurn(); // Turn does not switch on Question activation
         
         // Build result message
         String resultMessage = buildQuestionResultMessage(isCorrect, outcome, specialEffectMessage);
@@ -694,7 +694,7 @@ public class GameController {
                 board.updateUnrevealedMineCount(-1);
                 board.decrementRemainingFlags();
                 
-                gameManager.switchTurn();
+                // gameManager.switchTurn();
                 return ActionResult.success("Flagged Mine! (Found it! +3 Points)", FeedbackType.POSITIVE);
             } else {
                  return ActionResult.failure("Already revealed.");
@@ -707,11 +707,11 @@ public class GameController {
                 if (board.getTile(row, col).isFlagged()) {
                     // Applied flag incorrectly
                     gameManager.modifyScore(-3);
-                    gameManager.switchTurn();
+                    // gameManager.switchTurn();
                     return ActionResult.success("Not a mine! -3 Points", FeedbackType.NEGATIVE);
                 } else {
                     // Removed flag - no penalty/reward
-                    gameManager.switchTurn();
+                    // gameManager.switchTurn();
                     return ActionResult.success("Tile unflagged", FeedbackType.NEUTRAL);
                 }
             }
