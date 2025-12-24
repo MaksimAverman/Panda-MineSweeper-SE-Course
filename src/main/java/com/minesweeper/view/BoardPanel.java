@@ -8,6 +8,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -28,6 +29,7 @@ public class BoardPanel extends VBox {
     private final String playerName;
     private final Label titleLabel;
     private final Label mineCounterLabel;
+    private final Label flagCounterLabel;
     private final GridPane tileGrid;
     private TileButton[][] tileButtons;
     private GameBoard gameBoard;
@@ -63,9 +65,19 @@ public class BoardPanel extends VBox {
         titleLabel.getStyleClass().add("section-header");
         titleLabel.setStyle("-fx-font-size: 16px;"); // Slight override for size
         
+        // Counters container
+        HBox countersBox = new HBox(15);
+        countersBox.setAlignment(Pos.CENTER);
+        
         // Mine counter
         mineCounterLabel = new Label("💣 Mines: 0");
         mineCounterLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 14px;");
+        
+        // Flag counter
+        flagCounterLabel = new Label("🚩 Flags: 0");
+        flagCounterLabel.setStyle("-fx-text-fill: #f1c40f; -fx-font-weight: bold; -fx-font-size: 14px;");
+        
+        countersBox.getChildren().addAll(mineCounterLabel, flagCounterLabel);
         
         // Tile grid
         tileGrid = new GridPane();
@@ -76,7 +88,7 @@ public class BoardPanel extends VBox {
         tileGrid.setStyle("-fx-background-color: #34495e; -fx-background-radius: 5;");
         
         // Add components
-        getChildren().addAll(titleLabel, mineCounterLabel, tileGrid);
+        getChildren().addAll(titleLabel, countersBox, tileGrid);
         
         // Initial inactive style
         setActive(false);
@@ -158,11 +170,15 @@ public class BoardPanel extends VBox {
     public void updateMineCounter() {
         if (gameBoard == null) {
             mineCounterLabel.setText("💣 Mines: 0");
+            flagCounterLabel.setText("🚩 Flags: 0");
             return;
         }
         
+        int unrevealedMines = gameBoard.getUnrevealedMineCount();
         int remainingFlags = gameBoard.getRemainingFlags();
-        mineCounterLabel.setText("💣 Mines: " + remainingFlags);
+        
+        mineCounterLabel.setText("💣 Mines: " + unrevealedMines);
+        flagCounterLabel.setText("🚩 Flags: " + remainingFlags);
     }
 
      /**
