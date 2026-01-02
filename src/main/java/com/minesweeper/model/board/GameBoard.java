@@ -1,6 +1,7 @@
 package com.minesweeper.model.board;
 
 import com.minesweeper.model.Difficulty;
+import com.minesweeper.model.factory.TileFactory;
 import com.minesweeper.model.tile.*;
 import com.minesweeper.utils.Constants;
 
@@ -101,7 +102,7 @@ public class GameBoard {
             int[] pos = positions.get(i);
             // Only place if empty (should be always true for mines as it's first)
             if (tiles[pos[0]][pos[1]] == null) {
-                tiles[pos[0]][pos[1]] = new MineTile(pos[0], pos[1]);
+                tiles[pos[0]][pos[1]] = TileFactory.createTile(TileType.MINE, pos[0], pos[1]);
                 placed++;
             }
             i++;
@@ -134,9 +135,9 @@ public class GameBoard {
             // Alternate or random? Let's do roughly half-half.
             // Even indices -> Question, Odd -> Surprise
             if (i % 2 == 0) {
-                tiles[pos[0]][pos[1]] = new QuestionTile(pos[0], pos[1]);
+                tiles[pos[0]][pos[1]] = TileFactory.createTile(TileType.QUESTION, pos[0], pos[1]);
             } else {
-                tiles[pos[0]][pos[1]] = new SurpriseTile(pos[0], pos[1]);
+                tiles[pos[0]][pos[1]] = TileFactory.createTile(TileType.SURPRISE, pos[0], pos[1], random);
             }
         }
     }
@@ -157,9 +158,9 @@ public class GameBoard {
                 int adjacentMines = countAdjacentMines(row, col);
                 
                 if (adjacentMines > 0) {
-                    tiles[row][col] = new NumberTile(row, col, adjacentMines);
+                    tiles[row][col] = TileFactory.createNumberTile(row, col, adjacentMines);
                 } else {
-                    tiles[row][col] = new EmptyTile(row, col);
+                    tiles[row][col] = TileFactory.createTile(TileType.EMPTY, row, col);
                 }
             }
         }
