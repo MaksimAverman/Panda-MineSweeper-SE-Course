@@ -2,6 +2,7 @@ package com.minesweeper.view;
 
 import com.minesweeper.controller.GameController;
 import com.minesweeper.model.GameManager;
+import com.minesweeper.utils.SoundManager;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -123,6 +124,13 @@ public class GameView extends StackPane {
         // For now using hearts > 0 as heuristic or just generic "Game Over" title if unsure.
         // Actually, if mines are blown (hearts == 0) it's loss.
         
+        // Play appropriate sound based on win/loss
+        if (isWin) {
+            SoundManager.getInstance().playVictory();
+        } else {
+            SoundManager.getInstance().playGameOver();
+        }
+        
         GameOverView overlay = new GameOverView(
             gameManager.getSharedHearts() > 0,
             gameManager.getSharedScore(),
@@ -223,6 +231,10 @@ public class GameView extends StackPane {
         
         // Updated to use strict types
         if (result != null) {
+            // Play explosion sound when mine is hit
+            if (result.getMessage().contains("BOOM")) {
+                SoundManager.getInstance().playExplosion();
+            }
             showActionFeedback(result.getMessage(), result.getFeedbackType());
         }
         
@@ -269,10 +281,11 @@ public class GameView extends StackPane {
             // Processing based on type
             if (tile instanceof com.minesweeper.model.tile.SurpriseTile) {
                 GameController.ActionResult res = gameController.activateSurprise(playerNum, row, col);
-                showActionFeedback(res.getMessage(), res.getFeedbackType());
                 if (res.isSuccess()) {
+                    SoundManager.getInstance().playSurprise();
                     statsPanel.showHeartConversionFeedback(); 
                 }
+                showActionFeedback(res.getMessage(), res.getFeedbackType());
             } else if (tile instanceof com.minesweeper.model.tile.QuestionTile) {
                 // Use new Question system
                 java.util.Optional<com.minesweeper.model.question.Question> questionOpt = gameController.getRandomQuestionFromBank();
@@ -283,6 +296,12 @@ public class GameView extends StackPane {
                     
                     if (answer.isPresent()) {
                          GameController.ActionResult res = gameController.activateQuestion(playerNum, row, col, answer.get(), question);
+                         // Play sound based on whether answer was correct or incorrect
+                         if (res.getFeedbackType() == GameController.FeedbackType.POSITIVE) {
+                             SoundManager.getInstance().playCorrectAnswer();
+                         } else if (res.getFeedbackType() == GameController.FeedbackType.NEGATIVE) {
+                             SoundManager.getInstance().playIncorrectAnswer();
+                         }
                          showActionFeedback(res.getMessage(), res.getFeedbackType());
                     } else {
                         showActionFeedback("Cancelled question.", GameController.FeedbackType.NEUTRAL);
