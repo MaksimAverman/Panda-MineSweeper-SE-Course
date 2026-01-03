@@ -1,6 +1,8 @@
 package com.minesweeper.model;
 
 import com.minesweeper.model.board.GameBoard;
+import com.minesweeper.model.init.GameInitializer;
+import com.minesweeper.model.init.StandardGameInitializer;
 import com.minesweeper.model.tile.Tile;
 import com.minesweeper.model.tile.TileType;
 import com.minesweeper.utils.Constants;
@@ -28,6 +30,9 @@ public class GameManager {
     private Player player2Obj;
     private GameState gameState;
     
+    // Template Method Pattern: Game Initializer
+    private final GameInitializer gameInitializer;
+    
     /**
      * Enum representing the overall state of the game application.
      */
@@ -44,9 +49,26 @@ public class GameManager {
     
     /**
      * Constructor for GameManager.
-     * Initializes the manager in MENU state.
+     * Initializes the manager in MENU state with the standard game initializer.
      */
     public GameManager() {
+        this.gameInitializer = new StandardGameInitializer();
+        this.gameState = GameState.MENU;
+        clearGameState();
+    }
+    
+    /**
+     * Constructor for GameManager with a custom initializer.
+     * Allows for different game initialization strategies (Template Method pattern).
+     * 
+     * @param initializer The GameInitializer to use for game setup
+     * @throws IllegalArgumentException if initializer is null
+     */
+    public GameManager(GameInitializer initializer) {
+        if (initializer == null) {
+            throw new IllegalArgumentException("GameInitializer cannot be null");
+        }
+        this.gameInitializer = initializer;
         this.gameState = GameState.MENU;
         clearGameState();
     }
@@ -65,6 +87,7 @@ public class GameManager {
     
     /**
      * Start a new game with the specified difficulty and player names.
+     * Uses the Template Method pattern via GameInitializer to set up the game.
      * Implements FR-INIT-002: Accept two player names and difficulty selection,
      * then create new game with specified parameters.
      * 
@@ -74,36 +97,12 @@ public class GameManager {
      * @throws IllegalArgumentException if player names are null/empty or difficulty is null
      */
     public void startNewGame(Difficulty difficulty, String player1Name, String player2Name) {
-        if (difficulty == null) {
-            throw new IllegalArgumentException("Difficulty cannot be null");
-        }
-        if (player1Name == null || player1Name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Player 1 name cannot be null or empty");
-        }
-        if (player2Name == null || player2Name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Player 2 name cannot be null or empty");
-        }
-        
-        this.difficulty = difficulty;
+        // Store player names for later access
         this.player1Name = player1Name;
         this.player2Name = player2Name;
         
-        // Initialize shared resources according to FR-INIT-004
-        this.scoreLifeManager = new ScoreLifeManager(difficulty);
-        
-        // Create two independent boards with randomized mine placement (FR-INIT-003)
-        this.player1Board = new GameBoard(difficulty);
-        this.player2Board = new GameBoard(difficulty);
-        
-        // Create player objects for API compatibility
-        this.player1Obj = new Player(1, player1Name, player1Board);
-        this.player2Obj = new Player(2, player2Name, player2Board);
-        
-        // Player 1 starts
-        this.activePlayer = 1;
-        
-        // Set game state to PLAYING (FR-INIT-005, FR-INIT-006)
-        this.gameState = GameState.PLAYING;
+        // Delegate to the GameInitializer (Template Method pattern)
+        gameInitializer.initializeGame(this, difficulty, player1Name, player2Name);
     }
     
     /**
@@ -358,6 +357,72 @@ public class GameManager {
      */
     public Difficulty getDifficulty() {
         return difficulty;
+    }
+    
+    // --- Initialization Setters (Used by GameInitializer) ---
+    
+    /**
+     * Set the difficulty level.
+     * Package-private: Called by GameInitializer during game setup.
+     * 
+     * @param difficulty The difficulty level to set
+     */
+    public void setDifficulty(Difficulty difficulty) {
+        this.difficulty = difficulty;
+    }
+    
+    /**
+     * Set the ScoreLifeManager.
+     * Package-private: Called by GameInitializer during game setup.
+     * 
+     * @param scoreLifeManager The ScoreLifeManager to set
+     */
+    public void setScoreLifeManager(ScoreLifeManager scoreLifeManager) {
+        this.scoreLifeManager = scoreLifeManager;
+    }
+    
+    /**
+     * Set the game boards for both players.
+     * Package-private: Called by GameInitializer during game setup.
+     * 
+     * @param player1Board The board for player 1
+     * @param player2Board The board for player 2
+     */
+    public void setBoards(GameBoard player1Board, GameBoard player2Board) {
+        this.player1Board = player1Board;
+        this.player2Board = player2Board;
+    }
+    
+    /**
+     * Set the player objects for both players.
+     * Package-private: Called by GameInitializer during game setup.
+     * 
+     * @param player1 Player 1 object
+     * @param player2 Player 2 object
+     */
+    public void setPlayers(Player player1, Player player2) {
+        this.player1Obj = player1;
+        this.player2Obj = player2;
+    }
+    
+    /**
+     * Set the active player number.
+     * Package-private: Called by GameInitializer during game setup.
+     * 
+     * @param playerNum The active player number (1 or 2)
+     */
+    public void setActivePlayer(int playerNum) {
+        this.activePlayer = playerNum;
+    }
+    
+    /**
+     * Set the game state.
+     * Package-private: Called by GameInitializer during game setup.
+     * 
+     * @param state The new game state
+     */
+    public void setGameState(GameState state) {
+        this.gameState = state;
     }
 
     /**
