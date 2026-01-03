@@ -248,6 +248,15 @@ public class GameManager {
     }
 
     /**
+     * Get the ScoreLifeManager instance (for testing/internal use).
+     * 
+     * @return The ScoreLifeManager
+     */
+    public ScoreLifeManager getScoreLifeManager() {
+        return scoreLifeManager;
+    }
+
+    /**
      * Toggle a flag on the active player's board.
      *
      * @param row row index

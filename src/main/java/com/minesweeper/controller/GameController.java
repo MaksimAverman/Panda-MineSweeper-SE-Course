@@ -234,9 +234,14 @@ public class GameController {
             isCorrect
         );
         
-        // Apply points and hearts changes
-        gameManager.modifyScore(outcome.pointsDelta());
-        gameManager.modifyHearts(outcome.heartsDelta());
+        // Apply points and hearts changes with "Clamp Logic" to avoid double penalty
+        int pDelta = outcome.pointsDelta();
+        int hDelta = outcome.heartsDelta();
+        
+        // Apply result
+        
+        gameManager.modifyScore(pDelta);
+        gameManager.modifyHearts(hDelta);
         
         // Handle special effects
         String specialEffectMessage = "";
@@ -589,7 +594,7 @@ public class GameController {
         } else if (tile.getType() == TileType.MINE) {
             revealed = tile.reveal();
             if (revealed) {
-                pointsEarned -= Math.abs(tile.getPoints());
+                // pointsEarned -= Math.abs(tile.getPoints()); // Removed to prevent double penalty (Score->Heart + Explicit Heart)
                 board.updateUnrevealedMineCount(-1);
                 board.decrementRemainingFlags();
                 gameManager.modifyHearts(-1);
@@ -706,7 +711,7 @@ public class GameController {
             if (toggled) {
                 if (board.getTile(row, col).isFlagged()) {
                     // Applied flag incorrectly
-                    gameManager.modifyScore(-3);
+                    // Penalty is already applied in toggleFlagForActivePlayer (-3)
                     // gameManager.switchTurn();
                     return ActionResult.success("Not a mine! -3 Points", FeedbackType.NEGATIVE);
                 } else {

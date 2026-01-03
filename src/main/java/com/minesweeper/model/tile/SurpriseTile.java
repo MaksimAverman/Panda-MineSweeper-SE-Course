@@ -91,19 +91,11 @@ public class SurpriseTile extends Tile implements ActivatableTile {
             scoreManager.addPoints(points);
             return "Surprise! +1 Heart \u2764, +" + points + " Points!";
         } else {
-            // For negative effect: check if we have enough points
-            // If yes: remove 1 heart and subtract points
-            // If no: addPoints will convert deficit to heart loss, so don't remove heart separately
-            int currentScore = scoreManager.score();
-            if (currentScore >= points) {
-                // Enough points: remove 1 heart and subtract points
-                scoreManager.removeHearts(1);
-                scoreManager.addPoints(-points);
-            } else {
-                // Not enough points: addPoints will convert deficit to heart loss
-                // Don't remove heart separately to avoid double penalty
-                scoreManager.addPoints(-points);
-            }
+            // For negative effect:
+            //Deficit Heart Loss + Explicit Heart Loss.
+            scoreManager.addPoints(-points);
+            scoreManager.removeHearts(1);
+            
             return "Oh no! -1 Heart \uD83D\uDC94, -" + points + " Points!";
         }
     }
