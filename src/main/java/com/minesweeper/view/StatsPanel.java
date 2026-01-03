@@ -15,7 +15,7 @@ import javafx.scene.layout.VBox;
  * Implements FR-UI-001: Display player names, shared score, and hearts.
  * Implements FR-TURN-002: Display active player name in status area.
  */
-public class StatsPanel extends HBox {
+public class StatsPanel extends HBox implements com.minesweeper.model.observer.GameObserver {
     
     private final VBox player1Box;
     private final VBox player2Box;
@@ -224,5 +224,28 @@ public class StatsPanel extends HBox {
         String originalStyle = scoreLabel.getStyle();
         scoreLabel.setStyle("-fx-text-fill: #e67e22; -fx-font-weight: bold;"); // Orange flash
         st.setOnFinished(e -> scoreLabel.setStyle(originalStyle));
+    }
+    
+    // --- GameObserver Implementation ---
+    
+    @Override
+    public void onScoreChanged(int distinctScore, int sharedScore) {
+        javafx.application.Platform.runLater(() -> updateScore(sharedScore));
+    }
+
+    @Override
+    public void onLivesChanged(int currentHearts, int maxHearts) {
+        javafx.application.Platform.runLater(() -> updateHearts(currentHearts));
+    }
+
+    @Override
+    public void onTurnChanged(int activePlayer) {
+        javafx.application.Platform.runLater(() -> setActivePlayer(activePlayer));
+    }
+
+    @Override
+    public void onGameMessage(String message) {
+        // StatsPanel might not show messages directly, but we can log or ignore
+        // Or if we had a message area here. currently GameView handles messages via label.
     }
 }
