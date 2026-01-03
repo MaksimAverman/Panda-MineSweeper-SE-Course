@@ -44,9 +44,15 @@ public class GameView extends StackPane {
     private Runnable onBackToMenu;
     private Runnable onNewGame;
     
+    // Mute button (needs to be field for icon updates)
+    private Button muteButton;
+    
     public GameView(GameManager gameManager, GameController gameController) {
         this.gameManager = gameManager;
         this.gameController = gameController;
+        
+        // Pre-initialize SoundManager to load all clips early
+        SoundManager.getInstance();
         
         getStyleClass().add("root");
         
@@ -54,7 +60,6 @@ public class GameView extends StackPane {
         
         // Create components
         statsPanel = new StatsPanel();
-        gameManager.addObserver(statsPanel); // Register as observer
         
         // Message Label
         messageLabel = new Label("Welcome to Panda MineSweeper!");
@@ -156,6 +161,9 @@ public class GameView extends StackPane {
         panel.setPadding(new Insets(15));
         panel.setStyle("-fx-background-color: #1a252f;");
         
+        // Mute button
+        muteButton = createMuteButton();
+        
         Button menuButton = createControlButton("Main Menu", "#95a5a6");
         menuButton.setOnAction(e -> {
             if (onBackToMenu != null) {
@@ -179,9 +187,67 @@ public class GameView extends StackPane {
         HBox.setHgrow(leftSpacer, Priority.ALWAYS);
         HBox.setHgrow(rightSpacer, Priority.ALWAYS);
         
-        panel.getChildren().addAll(menuButton, leftSpacer, resetButton, rightSpacer, newGameButton);
+        panel.getChildren().addAll(muteButton, menuButton, leftSpacer, resetButton, rightSpacer, newGameButton);
         
         return panel;
+    }
+    
+    /**
+     * Create the mute toggle button.
+     */
+    private Button createMuteButton() {
+        // Initialize with current state from SoundManager
+        boolean currentlyMuted = SoundManager.getInstance().isMuted();
+        Button btn = new Button(currentlyMuted ? "Unmute" : "Mute");
+        btn.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        btn.setPrefHeight(35);
+        
+        // Style based on mute state
+        updateMuteButtonStyle(btn, currentlyMuted);
+        
+        // Toggle mute on click
+        btn.setOnAction(e -> {
+            SoundManager.getInstance().toggleMute();
+            boolean isMuted = SoundManager.getInstance().isMuted();
+            btn.setText(isMuted ? "Unmute" : "Mute");
+            updateMuteButtonStyle(btn, isMuted);
+            System.out.println("[DEBUG] Mute toggled. Now muted: " + isMuted);
+        });
+        
+        return btn;
+    }
+    
+    /**
+     * Update the mute button style based on mute state.
+     */
+    private void updateMuteButtonStyle(Button btn, boolean isMuted) {
+        String baseColor = isMuted ? "#e74c3c" : "#3498db";  // Red when muted, blue when unmuted
+        String hoverColor = isMuted ? "#ec7063" : "#5dade2";
+        
+        btn.setStyle(
+            "-fx-background-color: " + baseColor + ";" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 5;" +
+            "-fx-cursor: hand;"
+        );
+        
+        // Hover effect
+        btn.setOnMouseEntered(ev -> 
+            btn.setStyle(
+                "-fx-background-color: " + hoverColor + ";" +
+                "-fx-text-fill: white;" +
+                "-fx-background-radius: 5;" +
+                "-fx-cursor: hand;"
+            )
+        );
+        btn.setOnMouseExited(ev -> 
+            btn.setStyle(
+                "-fx-background-color: " + baseColor + ";" +
+                "-fx-text-fill: white;" +
+                "-fx-background-radius: 5;" +
+                "-fx-cursor: hand;"
+            )
+        );
     }
     
     /**

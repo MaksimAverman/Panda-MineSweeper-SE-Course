@@ -20,6 +20,9 @@ public class SoundManager {
     // Singleton instance
     private static SoundManager instance;
     
+    // Mute state
+    private boolean muted = false;
+    
     // Sound effect clips
     private AudioClip explosionClip;
     private AudioClip gameOverClip;
@@ -31,11 +34,11 @@ public class SoundManager {
     // Sound paths
     private static final String SOUNDS_PATH = "/sounds/";
     private static final String EXPLOSION_SOUND = "bomb.wav";
-    private static final String GAME_OVER_SOUND = "Arcade retro game over sound effect.wav";
-    private static final String VICTORY_SOUND = "Victory Music .wav";
-    private static final String CORRECT_ANSWER_SOUND = "correct answer.wav";
-    private static final String INCORRECT_ANSWER_SOUND = "incorrect  answer.wav";
-    private static final String SURPRISE_SOUND = "suporise.wav";
+    private static final String GAME_OVER_SOUND = "gameover.wav";
+    private static final String VICTORY_SOUND = "victory.wav";
+    private static final String CORRECT_ANSWER_SOUND = "correct.wav";
+    private static final String INCORRECT_ANSWER_SOUND = "incorrect.wav";
+    private static final String SURPRISE_SOUND = "surprise.wav";
     
     /**
      * Private constructor - loads all sound effects.
@@ -140,14 +143,43 @@ public class SoundManager {
     }
     
     /**
-     * Play an audio clip if it's available.
+     * Play an audio clip if it's available and not muted.
      * 
      * @param clip The AudioClip to play
      */
     private void playClip(AudioClip clip) {
-        if (clip != null) {
+        LOGGER.info("playClip called - clip: " + (clip != null ? "loaded" : "NULL") + ", muted: " + muted);
+        if (clip != null && !muted) {
             clip.play();
+            LOGGER.info("Sound played!");
         }
+    }
+    
+    // ==================== MUTE CONTROL ====================
+    
+    /**
+     * Check if sounds are muted.
+     * 
+     * @return true if muted, false otherwise
+     */
+    public boolean isMuted() {
+        return muted;
+    }
+    
+    /**
+     * Set the mute state.
+     * 
+     * @param muted true to mute, false to unmute
+     */
+    public void setMuted(boolean muted) {
+        this.muted = muted;
+    }
+    
+    /**
+     * Toggle the mute state.
+     */
+    public void toggleMute() {
+        this.muted = !this.muted;
     }
 }
 
