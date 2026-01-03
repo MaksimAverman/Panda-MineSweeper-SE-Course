@@ -68,10 +68,13 @@ public class GameView extends StackPane {
         messageLabel.setMaxWidth(Double.MAX_VALUE);
         messageLabel.setAlignment(Pos.CENTER);
         
+        // Create control panel (now at top)
+        HBox controlPanel = createControlPanel();
+
         // Container for Top area
         VBox topContainer = new VBox(5);
         topContainer.setAlignment(Pos.CENTER);
-        topContainer.getChildren().addAll(statsPanel, messageLabel);
+        topContainer.getChildren().addAll(controlPanel, statsPanel, messageLabel);
         
         player1Board = new BoardPanel(1, gameManager.getPlayer1Name());
         player2Board = new BoardPanel(2, gameManager.getPlayer2Name());
@@ -92,13 +95,10 @@ public class GameView extends StackPane {
         HBox.setHgrow(player1Board, Priority.NEVER);
         HBox.setHgrow(player2Board, Priority.NEVER);
         
-        // Create control panel (bottom)
-        HBox controlPanel = createControlPanel();
-        
         // Layout
         gameLayout.setTop(topContainer);
         gameLayout.setCenter(boardsContainer);
-        gameLayout.setBottom(controlPanel);
+        // gameLayout.setBottom(controlPanel); // Removed from bottom
         
         // Add layout to stack
         getChildren().add(gameLayout);
@@ -151,6 +151,18 @@ public class GameView extends StackPane {
         
         getChildren().add(overlay);
     }
+
+    /**
+     * Show help overlay.
+     */
+    private void showHelpOverlay() {
+        HelpOverlay overlay = new HelpOverlay(() -> {
+            // On Close: Remove overlay
+            getChildren().removeIf(node -> node instanceof HelpOverlay);
+        });
+        
+        getChildren().add(overlay);
+    }
     
     /**
      * Create the control panel with game buttons.
@@ -170,6 +182,9 @@ public class GameView extends StackPane {
                 confirmAndExit();
             }
         });
+
+        Button helpButton = createControlButton("Help", "#3498db");
+        helpButton.setOnAction(e -> showHelpOverlay());
         
         Button resetButton = createControlButton("Reset Game", "#e67e22");
         resetButton.setOnAction(e -> resetGame());
@@ -187,7 +202,7 @@ public class GameView extends StackPane {
         HBox.setHgrow(leftSpacer, Priority.ALWAYS);
         HBox.setHgrow(rightSpacer, Priority.ALWAYS);
         
-        panel.getChildren().addAll(muteButton, menuButton, leftSpacer, resetButton, rightSpacer, newGameButton);
+        panel.getChildren().addAll(muteButton, menuButton, leftSpacer, helpButton, new Region(), resetButton, rightSpacer, newGameButton);
         
         return panel;
     }
@@ -454,6 +469,7 @@ public class GameView extends StackPane {
     private String darkenColor(String color) {
         switch (color) {
             case "#95a5a6": return "#7f8c8d";
+            case "#3498db": return "#2980b9";
             case "#e67e22": return "#d35400";
             case "#27ae60": return "#1e8449";
             default: return color;
