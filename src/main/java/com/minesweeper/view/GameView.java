@@ -53,6 +53,7 @@ public class GameView extends StackPane {
         
         // Create components
         statsPanel = new StatsPanel();
+        gameManager.addObserver(statsPanel); // Register as observer
         
         // Message Label
         messageLabel = new Label("Welcome to Panda MineSweeper!");

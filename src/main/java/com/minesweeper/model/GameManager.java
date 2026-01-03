@@ -175,6 +175,7 @@ public class GameManager {
      */
     public void switchTurn() {
         activePlayer = (activePlayer == 1) ? 2 : 1;
+        notifyTurnChanged();
     }
 
     /**
@@ -208,6 +209,7 @@ public class GameManager {
     public void modifyScore(int points) {
         if (scoreLifeManager != null) {
             scoreLifeManager.addPoints(points);
+            notifyScoreChanged();
             updateGameState();
         }
     }
@@ -226,6 +228,7 @@ public class GameManager {
             } else if (hearts < 0) {
                 scoreLifeManager.removeHearts(-hearts);
             }
+            notifyLivesChanged();
             updateGameState();
         }
     }
@@ -508,6 +511,71 @@ public class GameManager {
         return result;
     }
     
+    // --- Observer Pattern Implementation ---
+    
+    private final java.util.List<com.minesweeper.model.observer.GameObserver> observers = new java.util.ArrayList<>();
+    
+    /**
+     * Add an observer to the list.
+     * 
+     * @param observer The observer to add
+     */
+    public void addObserver(com.minesweeper.model.observer.GameObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+    
+    /**
+     * Remove an observer from the list.
+     * 
+     * @param observer The observer to remove
+     */
+    public void removeObserver(com.minesweeper.model.observer.GameObserver observer) {
+        observers.remove(observer);
+    }
+    
+    /**
+     * Notify all observers that the score has changed.
+     */
+    private void notifyScoreChanged() {
+        int sharedScore = getSharedScore();
+        // Assuming shared score strategy for now, so distinctScore is same or unused (0)
+        // Adjust if we track individual scores later.
+        for (com.minesweeper.model.observer.GameObserver o : observers) {
+            o.onScoreChanged(sharedScore, sharedScore);
+        }
+    }
+    
+    /**
+     * Notify all observers that lives (hearts) have changed.
+     */
+    private void notifyLivesChanged() {
+        int hearts = getSharedHearts();
+        int max = getMaxHearts();
+        for (com.minesweeper.model.observer.GameObserver o : observers) {
+            o.onLivesChanged(hearts, max);
+        }
+    }
+    
+    /**
+     * Notify all observers that the turn has changed.
+     */
+    private void notifyTurnChanged() {
+        for (com.minesweeper.model.observer.GameObserver o : observers) {
+            o.onTurnChanged(activePlayer);
+        }
+    }
+    
+    /**
+     * Notify all observers of a game message.
+     */
+    public void notifyGameMessage(String message) {
+        for (com.minesweeper.model.observer.GameObserver o : observers) {
+            o.onGameMessage(message);
+        }
+    }
+
     /**
      * Handle question tile answer.
      * 
