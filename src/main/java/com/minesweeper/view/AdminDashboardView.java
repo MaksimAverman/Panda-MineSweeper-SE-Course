@@ -29,6 +29,9 @@ public class AdminDashboardView extends BorderPane {
     private final Label hardCountLabel;
     private final Button saveButton;
     private final Label warningLabel; // Promoted to field
+    private final Label mainTitle; // For unsaved changes indicator
+    
+    private static final String TITLE_BASE = "Admin: Question Management Wizard";
     
     private Consumer<Question> onDoubleClickHandler;
     private Consumer<Question> onEditHandler;
@@ -48,11 +51,9 @@ public class AdminDashboardView extends BorderPane {
         titleRow.setAlignment(Pos.CENTER_LEFT);
         
         VBox titleText = new VBox(5);
-        Label mainTitle = new Label("Admin: Question Management Wizard");
+        mainTitle = new Label(TITLE_BASE);
         mainTitle.setFont(Font.font("Segoe UI", FontWeight.BOLD, 24));
         mainTitle.setTextFill(Color.web("#d65db1")); // Pinkish purplish per design
-        // Make "Admin:" part distinct color if possible, but simple label for now ok. Let's try FlowPane for multi-color? 
-        // Simple label is safer for alignment.
         
         Label subTitle = new Label("Manage your question bank for surprise and question tiles");
         subTitle.setTextFill(Color.web("#8b9bb4"));
@@ -182,6 +183,22 @@ public class AdminDashboardView extends BorderPane {
     public void setOnBack(Runnable handler) { this.onBackHandler = handler; }
     public void setOnEdit(Consumer<Question> handler) { this.onEditHandler = handler; }
     public void setOnDelete(Consumer<Question> handler) { this.onDeleteHandler = handler; }
+    
+    /**
+     * Set visual indicator for unsaved changes.
+     * Shows asterisk (*) in title when there are pending changes.
+     * 
+     * @param hasChanges true if there are unsaved changes
+     */
+    public void setUnsavedChanges(boolean hasChanges) {
+        if (hasChanges) {
+            mainTitle.setText(TITLE_BASE + " *");
+            mainTitle.setTextFill(Color.web("#FFC107")); // Yellow to indicate unsaved
+        } else {
+            mainTitle.setText(TITLE_BASE);
+            mainTitle.setTextFill(Color.web("#d65db1")); // Original color
+        }
+    }
     
     // --- Helpers ---
     

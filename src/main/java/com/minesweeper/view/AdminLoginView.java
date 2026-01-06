@@ -1,5 +1,7 @@
 package com.minesweeper.view;
 
+import com.minesweeper.utils.Constants;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -34,8 +36,8 @@ public class AdminLoginView extends Stage {
         Label titleLabel = new Label("Admin Verification");
         titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;");
 
-        Label betaLabel = new Label("BETA SKELETON MODE, QUESTION WIZARD will be exposed soon...");
-        betaLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: #FF5252; -fx-font-style: italic;");
+        Label betaLabel = new Label("Manage questions for the game");
+        betaLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: #4CAF50; -fx-font-style: italic;");
         
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -68,7 +70,8 @@ public class AdminLoginView extends Stage {
         );
         
         loginButton.setOnAction(e -> {
-            boolean success = "admin".equals(usernameField.getText()) && "admin123".equals(passwordField.getText());
+            boolean success = Constants.ADMIN_USERNAME.equals(usernameField.getText()) 
+                && Constants.ADMIN_PASSWORD.equals(passwordField.getText());
             if (success) {
                 close();
                 onLoginResult.accept(true);

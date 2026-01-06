@@ -29,6 +29,9 @@ public class AdminController {
     private AdminDashboardView dashboardView;
     private final SysData sysData;
     
+    /** Track if there are unsaved changes */
+    private boolean hasUnsavedChanges = false;
+    
     private static final Logger LOGGER = Logger.getLogger(AdminController.class.getName());
 
     public AdminController(Stage primaryStage, Runnable onBackToMenu) {
@@ -87,14 +90,54 @@ public class AdminController {
     
     private void initController(AdminDashboardView view) {
         this.dashboardView = view;
+        this.hasUnsavedChanges = false;
         
-        view.setOnBack(onBackToMenu);
+        view.setOnBack(this::handleBack);
         view.setOnAdd(this::handleAddQuestion);
         view.setOnEdit(this::handleEditQuestion);
         view.setOnDelete(this::handleDeleteQuestion);
         view.setOnSave(this::handleSaveChanges);
         
         refreshDashboard();
+    }
+    
+    /**
+     * Handle back button with unsaved changes warning.
+     */
+    private void handleBack() {
+        if (hasUnsavedChanges) {
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+            confirm.setTitle("Unsaved Changes");
+            confirm.setHeaderText("You have unsaved changes");
+            confirm.setContentText("Are you sure you want to exit without saving?");
+            confirm.initOwner(primaryStage);
+            
+            Optional<ButtonType> result = confirm.showAndWait();
+            if (result.isEmpty() || result.get() != ButtonType.OK) {
+                return; // Don't exit
+            }
+        }
+        onBackToMenu.run();
+    }
+    
+    /**
+     * Mark that changes have been made and update UI.
+     */
+    private void markAsChanged() {
+        hasUnsavedChanges = true;
+        if (dashboardView != null) {
+            dashboardView.setUnsavedChanges(true);
+        }
+    }
+    
+    /**
+     * Mark that changes have been saved and update UI.
+     */
+    private void markAsSaved() {
+        hasUnsavedChanges = false;
+        if (dashboardView != null) {
+            dashboardView.setUnsavedChanges(false);
+        }
     }
 
     private void refreshDashboard() {
@@ -133,6 +176,7 @@ public class AdminController {
             );
             
             sysData.getQuestionBank().addQuestion(startQuestion);
+            markAsChanged();
             refreshDashboard();
             
         }).showAndWait();
@@ -144,6 +188,7 @@ public class AdminController {
             sysData.getQuestionBank().removeQuestion(q.id());
             // Add new (keep same ID)
             sysData.getQuestionBank().addQuestion(updatedQuestion);
+            markAsChanged();
             refreshDashboard();
         }).showAndWait();
     }
@@ -155,6 +200,7 @@ public class AdminController {
         
         if (result.isPresent() && result.get() == ButtonType.OK) {
             sysData.getQuestionBank().removeQuestion(q.id());
+            markAsChanged();
             refreshDashboard();
         }
     }
@@ -162,13 +208,23 @@ public class AdminController {
     private void handleSaveChanges() {
         try {
             sysData.saveQuestions();
-            Alert info = new Alert(Alert.AlertType.INFORMATION, "Changes saved successfully to questions.csv!");
+            markAsSaved();
+            
+            // Show success with file location
+            String filePath = sysData.getExternalQuestionsPath();
+            Alert info = new Alert(Alert.AlertType.INFORMATION);
+            info.setTitle("Save Successful");
+            info.setHeaderText("Questions saved successfully!");
+            info.setContentText("File saved to:\n" + filePath);
             info.initOwner(primaryStage);
             info.showAndWait();
         } catch (Exception e) {
             String msg = e.getMessage();
             LOGGER.log(Level.SEVERE, "Save failed", e);
-            Alert err = new Alert(Alert.AlertType.ERROR, "Failed to save: " + msg);
+            Alert err = new Alert(Alert.AlertType.ERROR);
+            err.setTitle("Save Failed");
+            err.setHeaderText("Could not save questions");
+            err.setContentText(msg);
             err.initOwner(primaryStage);
             err.showAndWait();
         }

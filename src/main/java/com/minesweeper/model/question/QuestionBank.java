@@ -239,30 +239,48 @@ public class QuestionBank {
     /**
      * Get validation status message.
      * Useful for displaying warnings to users.
+     * Shows detailed breakdown of all deficiencies.
      * 
      * @return A message describing validation status
      */
     public String getValidationMessage() {
         int total = getQuestionCount();
+        StringBuilder issues = new StringBuilder();
         
+        // Check total count
         if (total < MIN_TOTAL_QUESTIONS) {
-            return String.format(
-                "Question bank has only %d questions. Minimum %d required.",
-                total, MIN_TOTAL_QUESTIONS
-            );
+            issues.append(String.format("Total: %d/%d. ", total, MIN_TOTAL_QUESTIONS));
         }
         
+        // Check each difficulty
         for (QuestionDifficulty difficulty : QuestionDifficulty.values()) {
             int count = getQuestionCount(difficulty);
             if (count < MIN_QUESTIONS_PER_DIFFICULTY) {
-                return String.format(
-                    "Question bank has only %d %s questions. Minimum %d required per difficulty.",
-                    count, difficulty.name(), MIN_QUESTIONS_PER_DIFFICULTY
-                );
+                issues.append(String.format("%s: %d/%d. ", difficulty.name(), count, MIN_QUESTIONS_PER_DIFFICULTY));
             }
         }
         
-        return "Question bank is valid.";
+        if (issues.length() > 0) {
+            return "Missing questions - " + issues.toString().trim();
+        }
+        
+        return "Question bank is valid (" + total + " questions).";
+    }
+    
+    /**
+     * Get a summary of question counts per difficulty.
+     * Useful for displaying stats in the admin panel.
+     * 
+     * @return A formatted string showing counts per difficulty
+     */
+    public String getStatsSummary() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("Total: %d/%d", getQuestionCount(), MIN_TOTAL_QUESTIONS));
+        for (QuestionDifficulty difficulty : QuestionDifficulty.values()) {
+            int count = getQuestionCount(difficulty);
+            sb.append(String.format(" | %s: %d/%d", difficulty.name(), count, MIN_QUESTIONS_PER_DIFFICULTY));
+        }
+        return sb.toString();
     }
     
     /**

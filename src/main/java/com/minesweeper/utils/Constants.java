@@ -84,5 +84,10 @@ public class Constants {
     
     // Tile types that trigger flood reveal (tiles with 0 adjacent mines)
     public static final Set<TileType> FLOOD_TYPES = Set.of(TileType.EMPTY);
+    
+    // ==================== Admin Authentication (FR-UI-008) ====================
+    // Configurable admin credentials for Question Management access
+    public static final String ADMIN_USERNAME = "admin";
+    public static final String ADMIN_PASSWORD = "admin123";
 }
 

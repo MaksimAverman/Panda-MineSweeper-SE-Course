@@ -26,6 +26,32 @@ The project follows structured design principles and includes testing, scoring l
 - To Clone this repository  
   ```git clone https://github.com/amitalmiko/Panda-MineSweeper-SE-Course.git```
 
+## 🔐 Admin Question Management
+
+The game includes an admin panel for managing the question bank used in Question tiles.
+
+### How to Access
+1. From the main menu, click **"Admin"**
+2. Login with credentials:
+   - **Username:** `admin`
+   - **Password:** `admin123`
+   
+   (Credentials are configurable in `Constants.java`)
+
+### Features
+- **Add** new questions with difficulty levels (Easy, Intermediate, Hard, Expert)
+- **Edit** existing questions
+- **Delete** questions (with confirmation)
+- **Save** changes to persist to `questions.csv`
+
+### Important Notes
+- Changes are only saved when you click **"Save Changes"**
+- A visual indicator (*) shows when there are unsaved changes
+- Exiting without saving will prompt a warning dialog
+- **Minimum requirements:** 20 total questions, with at least 5 per difficulty level
+- The external `questions.csv` file is saved in the same directory as the JAR file
+- On next game start, the game will load questions from the external file if it exists
+
 ## Requirements Traceability Matrix
 
 | Req ID | Description | Model / Controller | View | Tests |
@@ -69,7 +95,7 @@ The project follows structured design principles and includes testing, scoring l
 | FR-HIST-005 | Load/Save History | [SysData.java](src/main/java/com/minesweeper/model/SysData.java) | - | - |
 | FR-UI-009 | Game History View | - | [GameHistoryView.java](src/main/java/com/minesweeper/view/GameHistoryView.java) | - |
 | FR-END-006 | Auto-save Game Results | [GameManager.java](src/main/java/com/minesweeper/model/GameManager.java) | - | - |
-| FR-QBANK-006 | Admin Question Management (Beta Skeleton Mode - Needs Improvement) | [AdminController.java](src/main/java/com/minesweeper/controller/AdminController.java) | [AdminDashboardView.java](src/main/java/com/minesweeper/view/AdminDashboardView.java)<br>[AdminLoginView.java](src/main/java/com/minesweeper/view/AdminLoginView.java) | - |
+| FR-QBANK-006 | Admin Question Management | [AdminController.java](src/main/java/com/minesweeper/controller/AdminController.java) | [AdminDashboardView.java](src/main/java/com/minesweeper/view/AdminDashboardView.java)<br>[AdminLoginView.java](src/main/java/com/minesweeper/view/AdminLoginView.java) | [SysDataTest.java](tests/unit_tests/com/minesweeper/model/SysDataTest.java) |
 | FR-TILE-001 | Tile Hierarchy | [Tile.java](src/main/java/com/minesweeper/model/tile/Tile.java)<br>[EmptyTile.java](src/main/java/com/minesweeper/model/tile/EmptyTile.java)<br>[MineTile.java](src/main/java/com/minesweeper/model/tile/MineTile.java)<br>[NumberTile.java](src/main/java/com/minesweeper/model/tile/NumberTile.java) | - | - |
 | FR-TILE-002 | Active Player Validation | [GameController.java](src/main/java/com/minesweeper/controller/GameController.java) | - | - |
 | FR-TILE-003 | Board Interaction Rules | [GameController.java](src/main/java/com/minesweeper/controller/GameController.java) | - | - |

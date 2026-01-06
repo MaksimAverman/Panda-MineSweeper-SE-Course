@@ -1,0 +1,555 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam backgroundColor #ffffff
+
+' ==========================================
+' HIGH-LEVEL ENTRY POINTS (JavaFX)
+' ==========================================
+class Main {
+    - primaryStage: Stage
+    - rootContainer: StackPane
+    - mainMenuView: MainMenuView
+    - gameSetupView: GameSetupView
+    - gameView: GameView
+    - gameManager: GameManager
+    - gameController: GameController
+    + start(primaryStage: Stage)
+    + showMenu()
+    + showSetup()
+    + showGame()
+    + showHistory()
+    + showAdmin()
+    - adjustWindowForGame()
+    + {static} main(args: String[])
+}
+
+class Launcher {
+    + {static} main(args: String[])
+}
+
+' ==========================================
+' CONTROLLER PACKAGE
+' ==========================================
+package "controller" {
+    class MainMenuController {
+        - view: MainMenuView
+        - onNewGame: Runnable
+        - onHistory: Runnable
+        - onAdmin: Runnable
+        + MainMenuController(view: MainMenuView, onNewGame: Runnable, onHistory: Runnable, onAdmin: Runnable)
+        - initController()
+    }
+
+    class SetupController {
+        - view: GameSetupView
+        - gameManager: GameManager
+        - onBack: Runnable
+        - onGameStart: Runnable
+        + SetupController(view: GameSetupView, gameManager: GameManager, onBack: Runnable, onGameStart: Runnable)
+        - initController()
+        - handleStartGame()
+    }
+
+    class GameController {
+        - gameManager: GameManager
+        + GameController(gameManager: GameManager)
+        + validateActivePlayer(playerNum: int): ActionResult
+        + validateTileInteraction(tile: Tile, action: String): ActionResult
+        + validateBoardAccess(playerNum: int, targetPlayerNum: int): ActionResult
+        + handleLeftClick(playerNum: int, row: int, col: int): ActionResult
+        + handleRightClick(playerNum: int, row: int, col: int): ActionResult
+        + getGameManager(): GameManager
+        + getActivePlayer(): Player
+        __
+        .. inner class ..
+        ActionResult
+    }
+
+    class AdminController {
+        - sysData: SysData
+        - loginView: AdminLoginView
+        - managementView: QuestionManagementView
+        + authenticate(username: String, password: String): boolean
+        + addQuestion(question: Question)
+        + editQuestion(question: Question)
+        + deleteQuestion(id: int)
+        + loadQuestions()
+    }
+}
+
+' ==========================================
+' VIEW PACKAGE (JavaFX)
+' ==========================================
+package "view" {
+    class MainMenuView << (V,#ADD8E6) VBox >> {
+        - newGameButton: Button
+        - historyButton: Button
+        - adminButton: Button
+        - exitButton: Button
+        + MainMenuView()
+        + setOnNewGame(action: Runnable)
+        + setOnHistory(action: Runnable)
+        + setOnAdmin(action: Runnable)
+        + setOnExit(action: Runnable)
+    }
+
+    class GameSetupView << (V,#ADD8E6) VBox >> {
+        - player1NameField: TextField
+        - player2NameField: TextField
+        - difficultyComboBox: ComboBox<Difficulty>
+        - startButton: Button
+        - backButton: Button
+        + GameSetupView()
+        + getPlayer1Name(): String
+        + getPlayer2Name(): String
+        + getSelectedDifficulty(): Difficulty
+        + setOnStart(action: Runnable)
+        + setOnBack(action: Runnable)
+        + displayError(message: String)
+        + clearFields()
+    }
+
+    class GameView << (V,#ADD8E6) BorderPane >> {
+        - gameManager: GameManager
+        - gameController: GameController
+        - statsPanel: StatsPanel
+        - player1Board: BoardPanel
+        - player2Board: BoardPanel
+        - onBackToMenu: Runnable
+        - onNewGame: Runnable
+        + GameView(gameManager: GameManager, gameController: GameController)
+        - setupClickHandlers()
+        - handleTileClick(playerNum: int, row: int, col: int, isRightClick: boolean)
+        - checkGameOver()
+        - showGameOverDialog()
+        - createControlPanel(): HBox
+        - resetGame()
+        + refreshAll()
+        + setOnBackToMenu(callback: Runnable)
+        + setOnNewGame(callback: Runnable)
+    }
+
+    class BoardPanel << (V,#ADD8E6) VBox >> {
+        - playerNumber: int
+        - playerName: String
+        - titleLabel: Label
+        - mineCounterLabel: Label
+        - tileGrid: GridPane
+        - tileButtons: TileButton[][]
+        - gameBoard: GameBoard
+        - onLeftClick: BiConsumer<Integer, Integer>
+        - onRightClick: BiConsumer<Integer, Integer>
+        + BoardPanel(playerNumber: int, playerName: String)
+        + initializeBoard(board: GameBoard)
+        + refreshBoard()
+        + updateMineCounter()
+        + setActive(active: boolean)
+        + setOnLeftClick(handler: BiConsumer<Integer, Integer>)
+        + setOnRightClick(handler: BiConsumer<Integer, Integer>)
+        + getPlayerNumber(): int
+        + getPlayerName(): String
+        + getGameBoard(): GameBoard
+    }
+
+    class StatsPanel << (V,#ADD8E6) HBox >> {
+        - player1Box: VBox
+        - player2Box: VBox
+        - player1NameLabel: Label
+        - player2NameLabel: Label
+        - scoreLabel: Label
+        - heartsLabel: Label
+        - turnIndicator: Label
+        + StatsPanel()
+        + updateStats(p1Name: String, p2Name: String, score: int, hearts: int, activePlayerNum: int)
+        + setActivePlayer(playerNum: int)
+        + updateScore(score: int)
+        + updateHearts(hearts: int)
+    }
+
+    class TileButton << (V,#ADD8E6) Button >> {
+        - row: int
+        - col: int
+        - tile: Tile
+        + TileButton(row: int, col: int, tile: Tile)
+        + updateVisual()
+        - setHiddenStyle()
+        - setFlaggedStyle()
+        - setRevealedStyle()
+        + setTile(tile: Tile)
+        + getRow(): int
+        + getCol(): int
+        + getTile(): Tile
+    }
+
+    class AdminLoginView {
+        + getUsername(): String
+        + getPassword(): String
+        + setLoginListener(listener: ActionListener)
+        + clearFields()
+    }
+
+    class QuestionManagementView {
+        + displayQuestions(questions: List<Question>)
+        + getSelectedQuestion(): Question
+        + setAddListener(listener: ActionListener)
+        + setEditListener(listener: ActionListener)
+        + setDeleteListener(listener: ActionListener)
+    }
+
+    class HistoryView {
+        + displayHistory(history: List<GameHistoryEntry>)
+        + setBackListener(listener: ActionListener)
+    }
+}
+
+' ==========================================
+' MODEL PACKAGE
+' ==========================================
+package "model" {
+    class GameManager {
+        - player1Board: GameBoard
+        - player2Board: GameBoard
+        - player1Name: String
+        - player2Name: String
+        - sharedScore: int
+        - sharedHearts: int
+        - difficulty: Difficulty
+        - activePlayer: int
+        - player1Obj: Player
+        - player2Obj: Player
+        - gameState: GameState
+        + GameManager()
+        - clearGameState()
+        + startNewGame(difficulty: Difficulty, player1Name: String, player2Name: String)
+        + resetCurrentGame()
+        + endGame()
+        + returnToMenu()
+        + enterSetup()
+        + getBoard(playerNum: int): GameBoard
+        + switchTurn()
+        + getSharedScore(): int
+        + getSharedHearts(): int
+        + modifyScore(points: int)
+        + modifyHearts(hearts: int)
+        + toggleFlagForActivePlayer(row: int, col: int): boolean
+        + getRemainingFlags(playerNum: int): int
+        + getUnrevealedMineCount(playerNum: int): int
+        + getPlayer1Name(): String
+        + getPlayer2Name(): String
+        + getPlayerName(playerNum: int): String
+        + getDifficulty(): Difficulty
+        + isGameOver(): boolean
+        + getPlayer1(): Player
+        + getPlayer2(): Player
+        + getPlayer(playerNumber: int): Player
+        + getActivePlayer(): Player
+        + getActivePlayerNum(): int
+        + getGameState(): GameState
+        + isGameActive(): boolean
+        + updateGameState()
+    }
+
+    enum "GameManager.GameState" as GameState {
+        MENU
+        SETUP
+        PLAYING
+        GAME_OVER
+    }
+
+    class SysData {
+        - questionsFile: Path
+        - historyFile: Path
+        - questionBank: QuestionBank
+        - historyEntries: List<GameHistoryEntry>
+        + load()
+        + saveQuestions()
+        + appendHistory(entry: GameHistoryEntry)
+        + questionBank(): QuestionBank
+        + historyEntries(): List<GameHistoryEntry>
+    }
+
+    package "board" {
+        class GameBoard {
+            - tiles: Tile[][]
+            - rows: int
+            - cols: int
+            - mineCount: int
+            - unrevealedMineCount: int
+            - difficulty: Difficulty
+            - random: Random
+            - remainingFlags: int
+            + GameBoard(difficulty: Difficulty)
+            + GameBoard(difficulty: Difficulty, random: Random)
+            - initializeBoard()
+            - placeMinesRandomly(count: int)
+            - calculateNumberedTiles()
+            - countAdjacentMines(row: int, col: int): int
+            + isValidPosition(row: int, col: int): boolean
+            + getTile(row: int, col: int): Tile
+            + tileAt(position: BoardPosition): Tile
+            + neighbors(position: BoardPosition): List<BoardPosition>
+            + getRows(): int
+            + getCols(): int
+            + getMineCount(): int
+            + getUnrevealedMineCount(): int
+            + getRemainingFlags(): int
+            + updateUnrevealedMineCount(delta: int)
+            + toggleFlag(row: int, col: int): boolean
+            + getDifficulty(): Difficulty
+            + floodReveal(startRow: int, startCol: int): List<Tile>
+        }
+
+        class BoardPosition {
+            - row: int
+            - column: int
+            + BoardPosition(row: int, column: int)
+            + row(): int
+            + column(): int
+            + equals(obj: Object): boolean
+            + hashCode(): int
+            + toString(): String
+        }
+    }
+
+    enum Difficulty {
+        EASY
+        MEDIUM
+        HARD
+        --
+        - boardSize: int
+        - mineCount: int
+        - specialTileCount: int
+        - startingHearts: int
+        - hintAddPoints: int
+        - correctHintPoints: int
+        - incorrectHintPoints: int
+        + getBoardSize(): int
+        + getMineCount(): int
+        + getSpecialTileCount(): int
+        + getStartingHearts(): int
+        + getHintAddPoints(): int
+        + getCorrectHintPoints(): int
+        + getIncorrectHintPoints(): int
+    }
+
+    class Player {
+        - playerNumber: int
+        - name: String
+        - board: GameBoard
+        + Player(playerNumber: int, name: String, board: GameBoard)
+        + getPlayerNumber(): int
+        + getName(): String
+        + getBoard(): GameBoard
+        + isPlayer1(): boolean
+        + isPlayer2(): boolean
+    }
+
+    package "history" {
+        class GameHistoryEntry {
+            + finishedAt(): LocalDateTime
+            + difficulty(): Difficulty
+            + playerOne(): String
+            + playerTwo(): String
+            + finalScore(): int
+            + remainingHearts(): int
+        }
+    }
+
+    package "score" {
+        class ScoreLifeManager {
+            - difficulty: Difficulty
+            - score: int
+            - hearts: int
+            + addPoints(delta: int)
+            + addHearts(delta: int)
+            + removeHearts(delta: int)
+            + trySpendPoints(amount: int): boolean
+            + isOutOfHearts(): boolean
+            + activationCost(): int
+        }
+    }
+
+    package "question" {
+        class Question {
+            - id: int
+            - difficulty: QuestionDifficulty
+            - prompt: String
+            - options: List<String>
+            - correctIndex: int
+            + id(): int
+            + difficulty(): QuestionDifficulty
+            + prompt(): String
+            + options(): List<String>
+            + correctIndex(): int
+        }
+
+        class QuestionBank {
+            - questionsByDifficulty: Map<QuestionDifficulty, List<Question>>
+            + addQuestion(question: Question)
+            + removeQuestionById(id: int): boolean
+            + randomQuestion(random: Random): Question
+            + randomQuestion(random: Random, difficulty: QuestionDifficulty): Question
+            + getAllQuestions(): List<Question>
+        }
+
+        enum QuestionDifficulty {
+            EASY
+            INTERMEDIATE
+            HARD
+            EXPERT
+        }
+    }
+
+    package "tile" {
+        abstract class Tile {
+            - row: int
+            - col: int
+            - state: TileState
+            - type: TileType
+            # Tile(row: int, col: int, type: TileType)
+            + getRow(): int
+            + getCol(): int
+            + getState(): TileState
+            + getType(): TileType
+            + isRevealed(): boolean
+            + isFlagged(): boolean
+            + isHidden(): boolean
+            + reveal(): boolean
+            + toggleFlag(): boolean
+            + {abstract} getPoints(): int
+        }
+
+        class EmptyTile {
+            + EmptyTile(row: int, col: int)
+            + getPoints(): int
+        }
+
+        class NumberTile {
+            - adjacentMineCount: int
+            + NumberTile(row: int, col: int, adjacentMineCount: int)
+            + getAdjacentMineCount(): int
+            + getPoints(): int
+        }
+
+        class MineTile {
+            + MineTile(row: int, col: int)
+            + getPoints(): int
+        }
+
+        interface ActivatableTile {
+            + activate(): boolean
+            + isActivated(): boolean
+        }
+
+        class QuestionTile {
+            - activated: boolean
+            + QuestionTile(row: int, col: int)
+            + activate(): boolean
+            + isActivated(): boolean
+            + getPoints(): int
+        }
+
+        class SurpriseTile {
+            - activated: boolean
+            + SurpriseTile(row: int, col: int)
+            + activate(): boolean
+            + isActivated(): boolean
+            + getPoints(): int
+        }
+
+        enum TileState {
+            HIDDEN
+            REVEALED
+            FLAGGED
+        }
+
+        enum TileType {
+            MINE
+            NUMBER
+            EMPTY
+            QUESTION
+            SURPRISE
+        }
+    }
+}
+
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+
+' Entry Points
+Launcher --> Main : delegates
+Main --> GameManager : creates
+Main --> GameController : creates
+Main --> MainMenuView : creates
+Main --> GameSetupView : creates
+Main --> GameView : creates
+Main --> MainMenuController : creates
+Main --> SetupController : creates
+
+' Controller Dependencies
+MainMenuController --> MainMenuView
+SetupController --> GameSetupView
+SetupController --> GameManager
+GameController --> GameManager
+AdminController --> SysData
+AdminController --> AdminLoginView
+AdminController --> QuestionManagementView
+
+' View Dependencies
+GameView --> GameManager
+GameView --> GameController
+GameView *-- BoardPanel : contains 2
+GameView *-- StatsPanel : contains
+BoardPanel *-- TileButton : contains grid
+BoardPanel --> GameBoard
+TileButton --> Tile
+
+' Model - GameManager
+GameManager --> Difficulty
+GameManager --> Player
+GameManager --> GameBoard
+GameManager +-- GameState : inner enum
+
+' Model - Player
+Player --> GameBoard
+
+' Model - GameBoard
+GameBoard --> Difficulty
+GameBoard --> Tile
+GameBoard --> BoardPosition
+
+' Tile Hierarchy
+Tile <|-- EmptyTile
+Tile <|-- NumberTile
+Tile <|-- MineTile
+Tile <|-- QuestionTile
+Tile <|-- SurpriseTile
+ActivatableTile <|.. QuestionTile : implements
+ActivatableTile <|.. SurpriseTile : implements
+Tile --> TileState
+Tile --> TileType
+
+' Data Dependencies (Future)
+SysData --> QuestionBank
+SysData --> GameHistoryEntry
+QuestionBank --> Question
+Question --> QuestionDifficulty
+GameManager ..> SysData : will use
+GameManager ..> ScoreLifeManager : may use
+
+' View-Controller Interaction (Events)
+BoardPanel ..> GameController : tile events
+MainMenuView ..> MainMenuController : button events
+GameSetupView ..> SetupController : button events
+AdminLoginView ..> AdminController : events
+QuestionManagementView ..> AdminController : events
+
+' HistoryView Dependencies
+Main --> HistoryView : creates
+HistoryView --> GameHistoryEntry : displays
+
+@enduml
