@@ -34,6 +34,24 @@ public class AdminController {
     
     private static final Logger LOGGER = Logger.getLogger(AdminController.class.getName());
 
+    /**
+     * Utility method to style Alert dialogs for readability on dark backgrounds.
+     */
+    private void styleAlert(Alert alert) {
+        alert.getDialogPane().setStyle(
+            "-fx-background-color: #2b2b2b;" +
+            "-fx-text-fill: white;"
+        );
+        // Style content label
+        if (alert.getDialogPane().lookup(".content.label") != null) {
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+        }
+        // Style header label
+        if (alert.getDialogPane().lookup(".header-panel .label") != null) {
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+        }
+    }
+
     public AdminController(Stage primaryStage, Runnable onBackToMenu) {
         this.primaryStage = primaryStage;
         this.onBackToMenu = onBackToMenu;
@@ -111,6 +129,7 @@ public class AdminController {
             confirm.setHeaderText("You have unsaved changes");
             confirm.setContentText("Are you sure you want to exit without saving?");
             confirm.initOwner(primaryStage);
+            styleAlert(confirm);
             
             Optional<ButtonType> result = confirm.showAndWait();
             if (result.isEmpty() || result.get() != ButtonType.OK) {
@@ -194,8 +213,66 @@ public class AdminController {
     }
 
     private void handleDeleteQuestion(Question q) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Delete question " + q.id() + "?");
+        // Check if deletion would violate minimum requirements
+        QuestionBank bank = sysData.getQuestionBank();
+        int currentTotal = bank.getQuestionCount();
+        int currentDifficultyCount = bank.getQuestionCount(q.difficulty());
+        
+        // Check if deletion would violate requirements
+        boolean violatesTotal = (currentTotal - 1) < QuestionBank.MIN_TOTAL_QUESTIONS;
+        boolean violatesDifficulty = (currentDifficultyCount - 1) < QuestionBank.MIN_QUESTIONS_PER_DIFFICULTY;
+        
+        // If there are violations, show simple clear error
+        if (violatesTotal || violatesDifficulty) {
+            Alert error = new Alert(Alert.AlertType.ERROR);
+            error.setTitle("Deletion Blocked");
+            error.setHeaderText(null); // Remove header for cleaner look
+            
+            StringBuilder message = new StringBuilder();
+            message.append("This question can't be deleted because the system requires:\n\n");
+            
+            if (violatesDifficulty) {
+                message.append(String.format("• A minimum of %d %s questions\n", 
+                    QuestionBank.MIN_QUESTIONS_PER_DIFFICULTY, 
+                    q.difficulty().name()));
+                message.append(String.format("  (Currently: %d, After deletion: %d)\n\n",
+                    currentDifficultyCount,
+                    currentDifficultyCount - 1));
+            }
+            
+            if (violatesTotal) {
+                message.append(String.format("• A minimum of %d total questions\n", 
+                    QuestionBank.MIN_TOTAL_QUESTIONS));
+                message.append(String.format("  (Currently: %d, After deletion: %d)\n\n",
+                    currentTotal,
+                    currentTotal - 1));
+            }
+            
+            message.append("To delete this question, first add more questions of this difficulty level.");
+            
+            error.setContentText(message.toString());
+            error.initOwner(primaryStage);
+            styleAlert(error);
+            error.showAndWait();
+            return; // Don't proceed with deletion
+        }
+        
+        // If no violations, ask for confirmation
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Delete Question");
+        confirm.setHeaderText("Delete question " + q.id() + "?");
+        confirm.setContentText(String.format(
+            "Difficulty: %s\n" +
+            "Question: %s\n\n" +
+            "After deletion: %d %s questions, %d total questions\n\n" +
+            "This cannot be undone unless you don't save changes.",
+            q.difficulty().name(), 
+            q.prompt().length() > 80 ? q.prompt().substring(0, 80) + "..." : q.prompt(),
+            currentDifficultyCount - 1,
+            q.difficulty().name(),
+            currentTotal - 1));
         confirm.initOwner(primaryStage);
+        styleAlert(confirm);
         Optional<ButtonType> result = confirm.showAndWait();
         
         if (result.isPresent() && result.get() == ButtonType.OK) {
@@ -217,6 +294,7 @@ public class AdminController {
             info.setHeaderText("Questions saved successfully!");
             info.setContentText("File saved to:\n" + filePath);
             info.initOwner(primaryStage);
+            styleAlert(info);
             info.showAndWait();
         } catch (Exception e) {
             String msg = e.getMessage();
@@ -226,6 +304,7 @@ public class AdminController {
             err.setHeaderText("Could not save questions");
             err.setContentText(msg);
             err.initOwner(primaryStage);
+            styleAlert(err);
             err.showAndWait();
         }
     }

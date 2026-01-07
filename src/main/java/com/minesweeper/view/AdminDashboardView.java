@@ -96,15 +96,18 @@ public class AdminDashboardView extends BorderPane {
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
         
-        // Validation Warning Label
-        warningLabel = new Label("ATTENTION: Min 20 Total, 5 per Difficulty required to Save.");
-        warningLabel.setTextFill(Color.web("#FF5252"));
-        warningLabel.setVisible(false); // Managed by controller/update
-        warningLabel.setManaged(false); // dynamic
-        
         actionBar.getChildren().addAll(addBtn, headerSpacer, saveButton);
         
-        headerBox.getChildren().addAll(titleRow, actionBar);
+        // Validation Warning Label - shown below action bar when bank is invalid
+        warningLabel = new Label("ATTENTION: Requirements not met.");
+        warningLabel.setTextFill(Color.web("#FF5252"));
+        warningLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 12));
+        warningLabel.setPadding(new Insets(5, 0, 0, 0));
+        warningLabel.setVisible(false); // Managed by controller/update
+        warningLabel.setManaged(false); // Don't take space when hidden
+        warningLabel.setWrapText(true);
+        
+        headerBox.getChildren().addAll(titleRow, actionBar, warningLabel);
         setTop(headerBox);
 
         // --- Center List ---
@@ -157,24 +160,24 @@ public class AdminDashboardView extends BorderPane {
     public void setSaveEnabled(boolean enabled, String warningText) {
         saveButton.setDisable(!enabled);
         
-        // Find warning label in header (hacky but avoids field refactoring if complex, 
-        // effectively we should have kept warningLabel as field. 
-        // Actually, let's fix it properly by finding it or storing it.
-        // I'll assume I can store it as field - adding field to class first).
+        // Show/hide warning label with validation message
         if (warningLabel != null) {
             warningLabel.setVisible(!enabled);
-            warningLabel.setManaged(!enabled);
+            warningLabel.setManaged(!enabled); // Don't take space when hidden
             if (!enabled && warningText != null) {
-                warningLabel.setText("ATTENTION: " + warningText);
+                warningLabel.setText("⚠ Cannot Save: " + warningText);
             }
         }
 
+        // Style save button based on validity
         if (enabled) {
             saveButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 8 20 8 20; -fx-cursor: hand;");
             saveButton.setTooltip(null);
         } else {
             saveButton.setStyle("-fx-background-color: #555555; -fx-text-fill: #aaaaaa; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 8 20 8 20;");
-            saveButton.setTooltip(new Tooltip(warningText));
+            if (warningText != null) {
+                saveButton.setTooltip(new Tooltip("Cannot save: " + warningText));
+            }
         }
     }
     
@@ -258,7 +261,7 @@ public class AdminDashboardView extends BorderPane {
     
     private void styleButton(Button btn, boolean primary) {
         btn.setStyle(
-            "-fx-background-color: transparent; -fx-text-fill: #B0B8C4; -fx-border-color: #646464; -fx-cursor: hand;"
+            "-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: #646464; -fx-cursor: hand;"
         );
     }
     
@@ -282,7 +285,7 @@ public class AdminDashboardView extends BorderPane {
         
         Label titleLabel = new Label(title);
         titleLabel.setFont(Font.font(10));
-        titleLabel.setTextFill(Color.web("#B0B8C4"));
+        titleLabel.setTextFill(Color.WHITE);
         
         box.getChildren().addAll(valLabel, titleLabel);
         parent.getChildren().add(box);

@@ -203,6 +203,13 @@ public class Main extends Application {
             warning.setContentText(sysData.getLoadWarning() + 
                 "\n\nYou can add more questions in the admin panel.");
             warning.initOwner(primaryStage);
+            warning.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+            if (warning.getDialogPane().lookup(".content.label") != null) {
+                warning.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+            }
+            if (warning.getDialogPane().lookup(".header-panel .label") != null) {
+                warning.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+            }
             warning.showAndWait();
         }
         

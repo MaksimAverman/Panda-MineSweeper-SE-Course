@@ -71,11 +71,24 @@ public class GameSetupView extends VBox {
         difficultyComboBox.setValue(Difficulty.EASY);
         difficultyComboBox.setPrefWidth(300);
         difficultyComboBox.getStyleClass().add("combo-box");
+        // Set button cell to show white text for selected value
+        difficultyComboBox.setButtonCell(new ListCell<Difficulty>() {
+            @Override
+            protected void updateItem(Difficulty item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.toString());
+                    setStyle("-fx-text-fill: white;");
+                }
+            }
+        });
         
         // Difficulty info label
         Label difficultyInfo = new Label();
         difficultyInfo.getStyleClass().add("text-content");
-        difficultyInfo.setStyle("-fx-font-size: 12px; -fx-text-fill: #95a5a6;"); // Slight override
+        difficultyInfo.setStyle("-fx-font-size: 12px; -fx-text-fill: white;"); // White text on dark background
         updateDifficultyInfo(difficultyInfo, Difficulty.EASY);
         
         difficultyComboBox.setOnAction(e -> 
@@ -226,6 +239,13 @@ public class GameSetupView extends VBox {
         alert.setTitle("Input Error");
         alert.setHeaderText("Invalid Input");
         alert.setContentText(message);
+        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        if (alert.getDialogPane().lookup(".content.label") != null) {
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+        }
+        if (alert.getDialogPane().lookup(".header-panel .label") != null) {
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+        }
         alert.showAndWait();
     }
     

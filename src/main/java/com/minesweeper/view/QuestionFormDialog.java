@@ -47,15 +47,32 @@ public class QuestionFormDialog extends Stage {
         grid.setHgap(10);
         grid.setVgap(15);
         
-        // Styling helpers
-        String labelStyle = "-fx-text-fill: #B0B8C4;";
+        // Styling helpers - white text on dark background
+        String labelStyle = "-fx-text-fill: white;";
         String inputStyle = "-fx-background-color: #1C2129; -fx-text-fill: white; -fx-border-color: #646464;";
+        // ComboBox needs special styling for the button cell (displayed value)
+        String comboBoxStyle = inputStyle + 
+            "-fx-prompt-text-fill: white;" +
+            "-fx-text-inner-color: white;";
         
         // Difficulty
         Label diffLabel = new Label("Difficulty:");
         diffLabel.setStyle(labelStyle);
         difficultyBox = new ComboBox<>(FXCollections.observableArrayList(QuestionDifficulty.values()));
-        difficultyBox.setStyle(inputStyle);
+        difficultyBox.setStyle(comboBoxStyle);
+        // Set button cell to show white text for selected value
+        difficultyBox.setButtonCell(new javafx.scene.control.ListCell<QuestionDifficulty>() {
+            @Override
+            protected void updateItem(QuestionDifficulty item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.toString());
+                    setStyle("-fx-text-fill: white;");
+                }
+            }
+        });
         difficultyBox.setValue(QuestionDifficulty.EASY);
         
         // Prompt
@@ -76,7 +93,20 @@ public class QuestionFormDialog extends Stage {
         Label correctLabel = new Label("Correct Answer:");
         correctLabel.setStyle(labelStyle);
         correctBox = new ComboBox<>(FXCollections.observableArrayList("A", "B", "C", "D"));
-        correctBox.setStyle(inputStyle);
+        correctBox.setStyle(comboBoxStyle);
+        // Set button cell to show white text for selected value
+        correctBox.setButtonCell(new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setStyle("-fx-text-fill: white;");
+                }
+            }
+        });
         correctBox.setValue("A");
         
         // Layout
@@ -91,10 +121,15 @@ public class QuestionFormDialog extends Stage {
         grid.add(promptLabel, 0, 1);
         grid.add(promptArea, 1, 1);
         
-        grid.add(new Label("Option A:"), 0, 2); grid.add(optA, 1, 2);
-        grid.add(new Label("Option B:"), 0, 3); grid.add(optB, 1, 3);
-        grid.add(new Label("Option C:"), 0, 4); grid.add(optC, 1, 4);
-        grid.add(new Label("Option D:"), 0, 5); grid.add(optD, 1, 5);
+        Label optALabel = new Label("Option A:"); optALabel.setStyle(labelStyle);
+        Label optBLabel = new Label("Option B:"); optBLabel.setStyle(labelStyle);
+        Label optCLabel = new Label("Option C:"); optCLabel.setStyle(labelStyle);
+        Label optDLabel = new Label("Option D:"); optDLabel.setStyle(labelStyle);
+        
+        grid.add(optALabel, 0, 2); grid.add(optA, 1, 2);
+        grid.add(optBLabel, 0, 3); grid.add(optB, 1, 3);
+        grid.add(optCLabel, 0, 4); grid.add(optC, 1, 4);
+        grid.add(optDLabel, 0, 5); grid.add(optD, 1, 5);
         
         grid.add(correctLabel, 0, 6);
         grid.add(correctBox, 1, 6);
@@ -132,7 +167,7 @@ public class QuestionFormDialog extends Stage {
         
         Button cancelBtn = new Button("Cancel");
         cancelBtn.setCancelButton(true);
-        cancelBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #B0B8C4; -fx-border-color: #646464;");
+        cancelBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: #646464;");
         
         saveBtn.setOnAction(e -> {
             if (validateInputs()) {
@@ -147,7 +182,11 @@ public class QuestionFormDialog extends Stage {
         HBox buttons = new HBox(10, cancelBtn, saveBtn);
         buttons.setAlignment(Pos.CENTER_RIGHT);
         
-        root.getChildren().addAll(new Label(getTitle()), grid, buttons);
+        // Title label with white text on dark background
+        Label titleLabel = new Label(getTitle());
+        titleLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        
+        root.getChildren().addAll(titleLabel, grid, buttons);
         
         Scene scene = new Scene(root, 500, 500);
         setScene(scene);
@@ -161,6 +200,10 @@ public class QuestionFormDialog extends Stage {
             optD.getText().trim().isEmpty()) {
             
             Alert alert = new Alert(Alert.AlertType.ERROR, "All fields are required.");
+            alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+            if (alert.getDialogPane().lookup(".content.label") != null) {
+                alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+            }
             alert.showAndWait();
             return false;
         }

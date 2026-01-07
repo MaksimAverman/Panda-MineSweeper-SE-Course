@@ -217,6 +217,7 @@ public class QuestionBank {
     /**
      * Validate that the bank meets minimum requirements.
      * Implements FR-QBANK-006: At least 20 total questions with 5 per difficulty level.
+     * All difficulty levels (EASY, INTERMEDIATE, HARD, EXPERT) must have at least 5 questions.
      * 
      * @return true if the bank is valid, false otherwise
      */
@@ -226,7 +227,7 @@ public class QuestionBank {
             return false;
         }
         
-        // Check each difficulty has minimum
+        // Check each difficulty has minimum (including EXPERT)
         for (QuestionDifficulty difficulty : QuestionDifficulty.values()) {
             if (getQuestionCount(difficulty) < MIN_QUESTIONS_PER_DIFFICULTY) {
                 return false;
@@ -239,9 +240,10 @@ public class QuestionBank {
     /**
      * Get validation status message.
      * Useful for displaying warnings to users.
-     * Shows detailed breakdown of all deficiencies.
+     * Shows detailed breakdown of all deficiencies with explanations.
+     * All difficulty levels must have at least 5 questions.
      * 
-     * @return A message describing validation status
+     * @return A message describing validation status with explanations
      */
     public String getValidationMessage() {
         int total = getQuestionCount();
@@ -249,19 +251,25 @@ public class QuestionBank {
         
         // Check total count
         if (total < MIN_TOTAL_QUESTIONS) {
-            issues.append(String.format("Total: %d/%d. ", total, MIN_TOTAL_QUESTIONS));
+            issues.append(String.format("• Need %d more questions to reach minimum of %d total (currently %d)\n", 
+                MIN_TOTAL_QUESTIONS - total, MIN_TOTAL_QUESTIONS, total));
         }
         
-        // Check each difficulty
+        // Check each difficulty (including EXPERT)
         for (QuestionDifficulty difficulty : QuestionDifficulty.values()) {
             int count = getQuestionCount(difficulty);
             if (count < MIN_QUESTIONS_PER_DIFFICULTY) {
-                issues.append(String.format("%s: %d/%d. ", difficulty.name(), count, MIN_QUESTIONS_PER_DIFFICULTY));
+                issues.append(String.format("• %s difficulty needs %d more question%s (currently %d, minimum %d required)\n", 
+                    difficulty.name(), 
+                    MIN_QUESTIONS_PER_DIFFICULTY - count,
+                    (MIN_QUESTIONS_PER_DIFFICULTY - count > 1 ? "s" : ""),
+                    count, 
+                    MIN_QUESTIONS_PER_DIFFICULTY));
             }
         }
         
         if (issues.length() > 0) {
-            return "Missing questions - " + issues.toString().trim();
+            return issues.toString().trim();
         }
         
         return "Question bank is valid (" + total + " questions).";

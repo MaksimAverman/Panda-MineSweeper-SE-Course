@@ -35,12 +35,20 @@ public class ActivationDialog {
         
         Label descLabel = new Label(description);
         descLabel.setWrapText(true);
+        descLabel.setStyle("-fx-text-fill: white;"); // White text on dark background
         
         Label costLabel = new Label("Cost: " + cost + " Points");
         costLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #e74c3c;");
         
         content.getChildren().addAll(descLabel, costLabel);
         alert.getDialogPane().setContent(content);
+        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        if (alert.getDialogPane().lookup(".content.label") != null) {
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+        }
+        if (alert.getDialogPane().lookup(".header-panel .label") != null) {
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+        }
         
         Optional<ButtonType> result = alert.showAndWait();
         return result.isPresent() && result.get() == ButtonType.OK;
@@ -58,6 +66,13 @@ public class ActivationDialog {
         alert.setTitle("Insufficient Points");
         alert.setHeaderText("Cannot Activate Tile");
         alert.setContentText(String.format("This action requires %d points.\nYou only have %d points.", cost, currentScore));
+        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        if (alert.getDialogPane().lookup(".content.label") != null) {
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+        }
+        if (alert.getDialogPane().lookup(".header-panel .label") != null) {
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+        }
         alert.showAndWait();
     }
 }

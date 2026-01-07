@@ -21,3 +21,5 @@ ID,Question,Difficulty,A,B,C,D,Correct Answer
 20,Which CMMI level represents 'Optimizing'?,4,Level 1,Level 3,Level 5,Level 2,C
 21,What is the purpose of the Product Owner in Scrum?,2,Write code,Manage the Product Backlog,Run daily standup,Test the software,B
 22,Acceptance Testing is usually performed by?,2,Developers,The Client/User,System Admins,Database Admins,B
+23,In software architecture what is the primary benefit of the Layered Architecture pattern?,4,Faster execution speed,Separation of concerns and independence between layers,Reduced memory usage,Automatic code generation,B
+24,What is the key difference between Preventive and Corrective maintenance in software?,4,Preventive is cheaper than Corrective,Preventive aims to prevent future problems while Corrective fixes existing defects,Preventive is done by developers Corrective by testers,Preventive uses automated tools Corrective is manual,B
