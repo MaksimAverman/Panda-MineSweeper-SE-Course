@@ -103,6 +103,7 @@ public class HelpOverlay extends StackPane {
         box.getChildren().add(createSectionHeader(header));
         Label bodyLabel = new Label(body);
         bodyLabel.getStyleClass().add("text-content");
+        bodyLabel.setStyle("-fx-text-fill: white;"); // White text on dark background
         bodyLabel.setWrapText(true);
         box.getChildren().add(bodyLabel);
         return box;
@@ -118,11 +119,12 @@ public class HelpOverlay extends StackPane {
     private HBox createCompactRow(String title, String value) {
         Label t = new Label(title + ": ");
         t.getStyleClass().add("text-content");
-        t.setStyle("-fx-font-weight: bold; -fx-text-fill: #bdc3c7;");
+        t.setStyle("-fx-font-weight: bold; -fx-text-fill: white;"); // Changed from gray to white
         t.setMinWidth(100); 
 
         Label v = new Label(value);
         v.getStyleClass().add("text-content");
+        v.setStyle("-fx-text-fill: white;"); // White text on dark background
         v.setWrapText(true);
         
         return new HBox(t, v);
@@ -131,13 +133,14 @@ public class HelpOverlay extends StackPane {
     private Label createNote(String text) {
         Label label = new Label(text);
         label.getStyleClass().add("text-content");
-        label.setStyle("-fx-font-style: italic; -fx-font-size: 12px; -fx-text-fill: #95a5a6;");
+        label.setStyle("-fx-font-style: italic; -fx-font-size: 12px; -fx-text-fill: white;"); // Changed from gray to white
         return label;
     }
     
     private Label createBullet(String text) {
         Label label = new Label("• " + text);
         label.getStyleClass().add("text-content");
+        label.setStyle("-fx-text-fill: white;"); // White text on dark background
         return label;
     }
 }

@@ -4,8 +4,14 @@ import com.minesweeper.model.question.Question;
 import com.minesweeper.model.question.QuestionBank;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -27,8 +33,14 @@ public class SysData {
     private static SysData instance;
     private static final Logger LOGGER = Logger.getLogger(SysData.class.getName());
     private static final String QUESTIONS_FILE = "/questions.csv"; // Path in resources
-    private static final String EXTERNAL_QUESTIONS_FILE = "questions.csv"; // External file for Admin edits
-    private static final String HISTORY_FILE = "history.csv"; // External file for persistence
+    private static final String QUESTIONS_FILENAME = "questions.csv"; // External file for Admin edits
+    private static final String HISTORY_FILENAME = "history.csv"; // External file for persistence
+    
+    /** Cached external file path for questions */
+    private String externalQuestionsPath;
+    
+    /** Cached external file path for history */
+    private String externalHistoryPath;
     
     /** Question bank with proper Question objects */
     private QuestionBank questionBank;
@@ -53,6 +65,64 @@ public class SysData {
         this.gameHistory = new ArrayList<>();
         this.isLoaded = false;
         this.loadWarning = null;
+        
+        // Initialize external file paths for JAR compatibility
+        String baseDir = getApplicationDirectory();
+        this.externalQuestionsPath = baseDir + File.separator + QUESTIONS_FILENAME;
+        this.externalHistoryPath = baseDir + File.separator + HISTORY_FILENAME;
+        
+        LOGGER.info("SysData initialized. External files location: " + baseDir);
+    }
+    
+    /**
+     * Get the directory where the application (JAR or classes) is located.
+     * This ensures external files are created/read from the same directory as the application.
+     * 
+     * @return The application directory path
+     */
+    private String getApplicationDirectory() {
+        try {
+            // Get the location of this class (works for both JAR and IDE)
+            File classLocation = new File(SysData.class.getProtectionDomain()
+                .getCodeSource().getLocation().toURI());
+            
+            // If it's a JAR file, get its parent directory
+            // If it's a directory (IDE mode), use current working directory
+            if (classLocation.isFile()) {
+                // Running from JAR - use JAR's directory
+                String jarDir = classLocation.getParent();
+                LOGGER.info("Running from JAR. Using directory: " + jarDir);
+                return jarDir;
+            } else {
+                // Running from IDE - use current working directory
+                String workingDir = System.getProperty("user.dir");
+                LOGGER.info("Running from IDE. Using working directory: " + workingDir);
+                return workingDir;
+            }
+        } catch (URISyntaxException e) {
+            // Fallback to current working directory
+            String fallback = System.getProperty("user.dir");
+            LOGGER.log(Level.WARNING, "Could not determine application directory, using: " + fallback, e);
+            return fallback;
+        }
+    }
+    
+    /**
+     * Get the path for external questions file.
+     * 
+     * @return Full path to questions.csv
+     */
+    public String getExternalQuestionsPath() {
+        return externalQuestionsPath;
+    }
+    
+    /**
+     * Get the path for external history file.
+     * 
+     * @return Full path to history.csv
+     */
+    public String getExternalHistoryPath() {
+        return externalHistoryPath;
     }
     
     /**
@@ -83,20 +153,23 @@ public class SysData {
             return;
         }
         
-        java.io.File externalFile = new java.io.File(EXTERNAL_QUESTIONS_FILE);
+        File externalFile = new File(externalQuestionsPath);
         boolean loadedFromExternal = false;
         
         // Try external file first
         if (externalFile.exists()) {
-            try (InputStream is = new java.io.FileInputStream(externalFile)) {
-                LOGGER.info("Loading questions from external file: " + EXTERNAL_QUESTIONS_FILE);
+            try (InputStream is = new FileInputStream(externalFile)) {
+                LOGGER.info("Loading questions from EXTERNAL file: " + externalFile.getAbsolutePath());
                 parseQuestionsFromStream(is);
                 if (!questionBank.isEmpty()) {
                     loadedFromExternal = true;
+                    LOGGER.info("Successfully loaded " + questionBank.getQuestionCount() + " questions from external file.");
                 }
             } catch (Exception e) {
                 LOGGER.log(Level.INFO, "Failed to load external questions, falling back to internal", e);
             }
+        } else {
+            LOGGER.info("No external questions file found at: " + externalFile.getAbsolutePath());
         }
         
         // Fallback to internal resource if external failed or didn't exist
@@ -145,16 +218,27 @@ public class SysData {
      * Enforces strict validation before saving.
      * 
      * @throws IllegalStateException if the question bank is invalid
-     * @throws java.io.IOException if writing fails
+     * @throws IOException if writing fails (e.g., no write permissions)
      */
-    public void saveQuestions() throws java.io.IOException {
+    public void saveQuestions() throws IOException {
         if (!questionBank.isValid()) {
             throw new IllegalStateException("Cannot save: " + questionBank.getValidationMessage());
         }
         
-        java.io.File file = new java.io.File(EXTERNAL_QUESTIONS_FILE);
+        File file = new File(externalQuestionsPath);
         
-        try (java.io.FileWriter writer = new java.io.FileWriter(file)) {
+        // Check if parent directory exists and is writable
+        File parentDir = file.getParentFile();
+        if (parentDir != null && !parentDir.exists()) {
+            throw new IOException("Directory does not exist: " + parentDir.getAbsolutePath());
+        }
+        
+        // Check if file exists and is writable, or if we can create it
+        if (file.exists() && !file.canWrite()) {
+            throw new IOException("Cannot write to file (permission denied): " + file.getAbsolutePath());
+        }
+        
+        try (FileWriter writer = new FileWriter(file)) {
             // Write Header
             writer.write("ID,Question,Difficulty,A,B,C,D,Correct Answer\n");
             
@@ -164,7 +248,7 @@ public class SysData {
             }
         }
         
-        LOGGER.info("Saved " + questionBank.getQuestionCount() + " questions to " + EXTERNAL_QUESTIONS_FILE);
+        LOGGER.info("Successfully saved " + questionBank.getQuestionCount() + " questions to: " + file.getAbsolutePath());
     }
     
     /**
@@ -328,14 +412,14 @@ public class SysData {
      */
     public void loadGameHistory() {
         gameHistory.clear();
-        java.io.File file = new java.io.File(HISTORY_FILE);
+        File file = new File(externalHistoryPath);
         
         if (!file.exists()) {
-            LOGGER.info("No history file found. Starting with empty history.");
+            LOGGER.info("No history file found at: " + file.getAbsolutePath() + ". Starting with empty history.");
             return;
         }
         
-        try (BufferedReader reader = new BufferedReader(new java.io.FileReader(file))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line;
             boolean isHeader = true;
             
@@ -352,9 +436,9 @@ public class SysData {
                     gameHistory.add(record);
                 }
             }
-            LOGGER.info("Loaded " + gameHistory.size() + " game history records.");
+            LOGGER.info("Loaded " + gameHistory.size() + " game history records from: " + file.getAbsolutePath());
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Error loading game history", e);
+            LOGGER.log(Level.SEVERE, "Error loading game history from: " + file.getAbsolutePath(), e);
         }
     }
     
@@ -370,17 +454,18 @@ public class SysData {
         
         gameHistory.add(record);
         
-        java.io.File file = new java.io.File(HISTORY_FILE);
+        File file = new File(externalHistoryPath);
         boolean fileExists = file.exists();
         
-        try (java.io.FileWriter writer = new java.io.FileWriter(file, true)) {
+        try (FileWriter writer = new FileWriter(file, true)) {
             if (!fileExists) {
                 // Write header
                 writer.write("Timestamp,Player 1,Player 2,Difficulty,Final Score,Outcome\n");
             }
             writer.write(record.toCsvRow() + "\n");
+            LOGGER.info("Game saved to history: " + file.getAbsolutePath());
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to save game history", e);
+            LOGGER.log(Level.SEVERE, "Failed to save game history to: " + file.getAbsolutePath(), e);
             // Non-critical error, we don't crash app (FR-HIST-004)
         }
     }

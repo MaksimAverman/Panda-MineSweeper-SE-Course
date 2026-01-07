@@ -188,13 +188,31 @@ public class Main extends Application {
     }
     
     /**
-     * Show the admin/question management view (placeholder).
-     */
-    /**
      * Show the admin/question management view.
      * Initiates the Admin Controller flow (Login -> Dashboard).
+     * Implements FR-INIT-008: Display warning if question bank is invalid.
      */
     public void showAdmin() {
+        // Check for question bank warnings before showing admin
+        com.minesweeper.model.SysData sysData = com.minesweeper.model.SysData.getInstance();
+        if (sysData.hasLoadWarning()) {
+            javafx.scene.control.Alert warning = new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.WARNING);
+            warning.setTitle("Question Bank Warning");
+            warning.setHeaderText("Question bank validation issue detected");
+            warning.setContentText(sysData.getLoadWarning() + 
+                "\n\nYou can add more questions in the admin panel.");
+            warning.initOwner(primaryStage);
+            warning.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+            if (warning.getDialogPane().lookup(".content.label") != null) {
+                warning.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+            }
+            if (warning.getDialogPane().lookup(".header-panel .label") != null) {
+                warning.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+            }
+            warning.showAndWait();
+        }
+        
         com.minesweeper.controller.AdminController adminController = 
             new com.minesweeper.controller.AdminController(primaryStage, this::showMenu);
             

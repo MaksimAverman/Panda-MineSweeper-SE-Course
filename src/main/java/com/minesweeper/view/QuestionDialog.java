@@ -36,7 +36,7 @@ public class QuestionDialog extends Dialog<Integer> {
         
         Label questionLabel = new Label(question);
         questionLabel.setWrapText(true);
-        questionLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+        questionLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: black;");
         
         VBox optionsBox = new VBox(10);
         ToggleGroup group = new ToggleGroup();
@@ -44,6 +44,7 @@ public class QuestionDialog extends Dialog<Integer> {
         for (int i = 0; i < options.length; i++) {
             RadioButton rb = new RadioButton(options[i]);
             rb.setWrapText(true);
+            rb.setStyle("-fx-text-fill: black;"); // Dark text on white background
             rb.setToggleGroup(group);
             rb.setUserData(i + 1); // 1-based index
             optionsBox.getChildren().add(rb);
@@ -51,6 +52,11 @@ public class QuestionDialog extends Dialog<Integer> {
         
         content.getChildren().addAll(questionLabel, optionsBox);
         getDialogPane().setContent(content);
+        
+        // The content area is white, so header should be dark
+        if (getDialogPane().lookup(".header-panel .label") != null) {
+            getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: black;");
+        }
         
         // Fix for cropping - Set a preferred minimum width
         getDialogPane().setMinWidth(600);

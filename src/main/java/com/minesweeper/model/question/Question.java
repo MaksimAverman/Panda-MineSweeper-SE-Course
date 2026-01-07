@@ -227,10 +227,10 @@ public final class Question {
      */
     public String toCsvRow() {
         // Correct answer is stored as index 1-4, convert back to string (we can stick to 1-4 for simplicity/consistency)
-        return String.format("%d,%s,%s,%s,%s,%s,%s,%d",
+        return String.format("%d,%s,%d,%s,%s,%s,%s,%d",
             id,
             escapeCsv(prompt),
-            difficulty.toString(),
+            difficulty.getCsvValue(),  // Use numeric value (1-4) instead of text name
             escapeCsv(options.get(0)),
             escapeCsv(options.get(1)),
             escapeCsv(options.get(2)),

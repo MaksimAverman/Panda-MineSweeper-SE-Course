@@ -1,5 +1,7 @@
 package com.minesweeper.view;
 
+import com.minesweeper.utils.Constants;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -34,8 +36,8 @@ public class AdminLoginView extends Stage {
         Label titleLabel = new Label("Admin Verification");
         titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;");
 
-        Label betaLabel = new Label("BETA SKELETON MODE, QUESTION WIZARD will be exposed soon...");
-        betaLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: #FF5252; -fx-font-style: italic;");
+        Label betaLabel = new Label("Manage questions for the game");
+        betaLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: #4CAF50; -fx-font-style: italic;");
         
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -43,11 +45,11 @@ public class AdminLoginView extends Stage {
         grid.setAlignment(Pos.CENTER);
         
         Label userLabel = new Label("Username:");
-        userLabel.setStyle("-fx-text-fill: #B0B8C4;");
+        userLabel.setStyle("-fx-text-fill: white;");
         usernameField = new TextField();
         
         Label passLabel = new Label("Password:");
-        passLabel.setStyle("-fx-text-fill: #B0B8C4;");
+        passLabel.setStyle("-fx-text-fill: white;");
         passwordField = new PasswordField();
         
         grid.add(userLabel, 0, 0);
@@ -64,11 +66,12 @@ public class AdminLoginView extends Stage {
         Button cancelButton = new Button("Cancel");
         cancelButton.setCancelButton(true);
         cancelButton.setStyle(
-            "-fx-background-color: transparent; -fx-text-fill: #B0B8C4; -fx-border-color: #646464; -fx-cursor: hand;"
+            "-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: #646464; -fx-cursor: hand;"
         );
         
         loginButton.setOnAction(e -> {
-            boolean success = "admin".equals(usernameField.getText()) && "admin123".equals(passwordField.getText());
+            boolean success = Constants.ADMIN_USERNAME.equals(usernameField.getText()) 
+                && Constants.ADMIN_PASSWORD.equals(passwordField.getText());
             if (success) {
                 close();
                 onLoginResult.accept(true);
@@ -77,6 +80,10 @@ public class AdminLoginView extends Stage {
                  alert.setTitle("Login Failed");
                  alert.setHeaderText(null);
                  alert.setContentText("Invalid credentials.");
+                 alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+                 if (alert.getDialogPane().lookup(".content.label") != null) {
+                     alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+                 }
                  alert.showAndWait();
             }
         });

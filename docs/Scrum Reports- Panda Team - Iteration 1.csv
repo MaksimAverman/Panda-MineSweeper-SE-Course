@@ -1,0 +1,41 @@
+,,,,,,,,
+Iteration,Task,Layer,FR,Priority,Assignee,Role,Status,Notes
+Iteration01,Milestone A: Game Infrastructure & Board Foundation,,,,,,,Dependencies: None - Foundation for all other work
+Iteration01,Prepare Scrum report for Iteration 1,-,-,P1,Nir Manor,Scrum master,✅ Completed,Scrum Master responsibility
+Iteration01,Model: Create GameManager with game initialization logic,Model,"FR-INIT-001, FR-INIT-002",P1,Averman Maksim,Developer,✅ Completed,Core game orchestration
+Iteration01,Model: Create Player class with name and board association,Model,FR-INIT-002,P1,Amit Malik,Developer,✅ Completed,Player management foundation
+Iteration01,Model: Develop Board class with tile grid management,Model,FR-INIT-003,P1,Averman Maksim,Developer,✅ Completed,Board structure complete
+Iteration01,Model: Implement board generation with random mine placement,Model,FR-INIT-003,P1,Averman Maksim,Developer,✅ Completed,Random generation working
+Iteration01,Utils: Create Constants class with game configuration values,Utils,,P1,Arbel Askayo,Developer,✅ Completed,"Board sizes, mine counts, scoring rules, neighbor offsets (for more correct code structure)"
+Iteration01,Model: Implement difficulty parameter configuration,Model,"FR-INIT-003, FR-INIT-004",P2,Arbel Askayo,Developer,✅ Completed,"Board size, mines, special tiles"
+Iteration01,Milestone B: Tile System & Interaction,,,,,,,Dependencies: Milestone A complete - requires Board foundation
+Iteration01,"Model: Create Tile hierarchy (Mine, Number, Empty base classes)",Model,FR-TILE-001,P1,Arbel Askayo,Developer,✅ Completed,Complete tile inheritance system
+Iteration01,Model: Calculate numbered tiles around mines during board setup,Model,FR-TILE-005,P1,Arbel Askayo,Developer,✅ Completed,Number calculation logic
+Iteration01,Model: Develop flood-fill algorithm for empty tile revelation,Model,FR-TILE-004,P3,Nir Manor,Developer,✅ Completed,Recursive reveal logic
+Iteration01,Controller: Create GameController,Controller,-,P1,Amit Malik,Developer,✅ Completed,Main controller foundation
+Iteration01,Controller: Implement active player validation and board interaction rules,Controller,"FR-TILE-002, FR-TILE-003",P1,Amit Malik,Developer,✅ Completed,Turn validation complete
+Iteration01,Controller: Handle tile click events and turn management,Controller,"FR-TURN-001, FR-TILE-006",P2,Nir Manor,Developer,✅ Completed,Left-click reveal logic
+Iteration01,Controller: Handle right-click events for flagging,Controller,FR-MINE-002,P2,Arbel Askayo,Developer,✅ Completed,Flag toggle implementation
+Iteration01, Milestone C: Flag Management & Scoring,,,,,,,Dependencies: Milestone B (Tile System) - requires tiles and interaction logic
+Iteration01,Model: Implement flag toggling functionality with state management,Model,FR-SCORE-005,P1,Averman Maksim,Developer,✅ Completed,Flag state tracking
+Iteration01,Model: Implement heart scoring with state management,Model,FR-SCORE-004,P1,Averman Maksim,Developer,✅ Completed,Heart state tracking
+Iteration01,"Model: Implement flag scoring logic (+1 for mine, -3 for non-mine)",Model,FR-MINE-005,P3,Averman Maksim,Developer,✅ Completed,Extends flag system
+Iteration01,View: Update tile visual representation for flagged state,View,FR-MINE-006,P2,Arbel Askayo,Developer,✅ Completed,Consolidated: Owned by Flag Controller
+Iteration01,View: Display mine counter updates based on flag changes,View,FR-MINE-003,P2,Arbel Askayo,Developer,✅ Completed,Consolidated: Flag sub-effect
+Iteration01, Milestone D: User Interface & Game Flow,,,,,,,Dependencies: Milestone B (Tile System) and C (Flags) - requires interaction logic
+Iteration01,Controller: Implement game setup dialog and input validation,Controller,FR-UI-004,P1,Nir Manor,Developer,✅ Completed,Player name & difficulty input
+Iteration01,View: Create main game screen layout with dual board display,View,FR-UI-001,P1,Arbel Askayo,Developer,✅ Completed,Consolidated: Full Board View ownership
+Iteration01,View: Implement board visualization with hidden tile states,View,FR-UI-001,P1,Arbel Askayo,Developer,✅ Completed,Tile state rendering
+Iteration01,Controller: Handle main menu navigation and game start triggers,Controller,"FR-UI-002, FR-MENU-001",P2,Amit Malik,Developer,✅ Completed,Menu flow control
+Iteration01,Controller: Implement game reset functionality,Controller,,P2,,Developer,✅ Completed,
+Iteration01,View: Create player information panels with names and status indicators,View,"FR-UI-001, FR-TURN-002",P2,Amit Malik,Developer,✅ Completed,Active player indicator
+Iteration01,Milestone E: Testing & Acceptance,,,,,,,Dependencies: All milestones - requires complete features to test
+Iteration01,Acceptance Test: Verify game starts with correct parameters and player assignment,Test,"FR-INIT-005, FR-INIT-006",P1,Amit Malik,Product owner,✅ Completed,Initial game state validation
+Iteration01,Acceptance Test: Verify both boards display correctly and player indicators work,Test,"FR-UI-001, FR-TURN-003",P2,Amit Malik,Product owner,✅ Completed,UI correctness validation
+Iteration01,"Acceptance Test: Verify tile revelation, flood-fill, and turn switching",Test,"FR-TILE-004, FR-TURN-004",P2,Amit Malik,Product owner,✅ Completed,Gameplay mechanics test
+Iteration01,"Acceptance Test: Verify flag placement/removal, scoring, and visual feedback",Test,"FR-MINE-005, FR-MINE-006",P2,Amit Malik,Product owner,✅ Completed,Flag system integration test
+Iteration01,Milestone F: Extra Preparation (Independent UI Flow),,,,,,,Dependencies: None - Can be started immediately
+Iteration01,View: Create MainMenuView with Start/Stats/Admin buttons,View,FR-UI-002,P1,Amit Malik,Developer,✅ Completed,Independent UI shell
+Iteration01,View: Create GameSetupView with Player Names & Difficulty inputs,View,FR-UI-004,P1,Amit Malik,Developer,✅ Completed,Independent setup form
+Iteration01,Controller: Implement MainMenuController logic,Controller,FR-MENU-001,P1,Amit Malik,Developer,✅ Completed,Wires Menu to Setup
+Iteration01,Controller: Implement SetupController logic,Controller,FR-INIT-002,P1,Amit Malik,Developer,✅ Completed,Wires Setup to Game Start

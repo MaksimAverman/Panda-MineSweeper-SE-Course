@@ -484,6 +484,13 @@ public class GameView extends StackPane {
         alert.setTitle("Confirm Exit");
         alert.setHeaderText("Return to Main Menu?");
         alert.setContentText("Your current game progress will be lost.");
+        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        if (alert.getDialogPane().lookup(".content.label") != null) {
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+        }
+        if (alert.getDialogPane().lookup(".header-panel .label") != null) {
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+        }
         
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
@@ -502,6 +509,13 @@ public class GameView extends StackPane {
         alert.setTitle("Reset Game");
         alert.setHeaderText("Reset the current game?");
         alert.setContentText("This will restart with the same players and difficulty.");
+        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        if (alert.getDialogPane().lookup(".content.label") != null) {
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+        }
+        if (alert.getDialogPane().lookup(".header-panel .label") != null) {
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+        }
         
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {

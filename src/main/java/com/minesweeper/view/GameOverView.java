@@ -52,7 +52,7 @@ public class GameOverView extends VBox {
         // Message
         Label msgLabel = new Label(isWin ? "Congratulations! Board Cleared!" : "Better luck next time!");
         msgLabel.getStyleClass().add("text-content");
-        msgLabel.setStyle("-fx-font-size: 16px;");
+        msgLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white;"); // White text on dark background
         
         // Score Box
         VBox scoreBox = new VBox(5);
@@ -60,7 +60,7 @@ public class GameOverView extends VBox {
         scoreBox.setStyle("-fx-background-color: #34495e; -fx-padding: 15; -fx-background-radius: 10;");
         
         Label scoreTitle = new Label("Final Score");
-        scoreTitle.setStyle("-fx-text-fill: #bdc3c7; -fx-font-size: 12px;");
+        scoreTitle.setStyle("-fx-text-fill: white; -fx-font-size: 12px;"); // Changed from gray to white
         
         Label scoreValue = new Label(String.valueOf(score));
         scoreValue.setStyle("-fx-text-fill: white; -fx-font-size: 32px; -fx-font-weight: bold;");

@@ -52,7 +52,7 @@ public class GameHistoryView extends VBox {
         
         Label subtitleLabel = new Label("View your past game results and high scores");
         subtitleLabel.setFont(Font.font("Segoe UI", 14));
-        subtitleLabel.setTextFill(Color.web("#B0B8C4")); // Light grey
+        subtitleLabel.setTextFill(Color.WHITE); // White text on dark background
         
         titleContainer.getChildren().addAll(titleLabel, subtitleLabel);
         
@@ -197,7 +197,7 @@ public class GameHistoryView extends VBox {
         
         Label titleLabel = new Label(title);
         titleLabel.setFont(Font.font("Segoe UI", 12));
-        titleLabel.setTextFill(Color.web("#B0B8C4"));
+        titleLabel.setTextFill(Color.WHITE);
         
         card.getChildren().addAll(valLabel, titleLabel);
         parent.getChildren().add(card);
