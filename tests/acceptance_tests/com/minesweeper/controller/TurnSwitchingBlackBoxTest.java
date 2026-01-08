@@ -91,9 +91,10 @@ public class TurnSwitchingBlackBoxTest {
         // Act - Player 1 flags a tile
         GameController.ActionResult result = gameController.handleRightClick(1, 1, 1);
         
-        // Assert
+        // Assert - Flagging does NOT switch turns (only tile reveals do)
         assertTrue(result.isSuccess(), "Flag action should succeed");
-        assertEquals(2, gameManager.getActivePlayerNum(), "Active player should switch to Player 2");
+        assertEquals(1, gameManager.getActivePlayerNum(), 
+            "Active player should remain Player 1 (flagging does not switch turns)");
     }
     
     /**
@@ -128,10 +129,10 @@ public class TurnSwitchingBlackBoxTest {
                     // Act - Activate special tile
                     GameController.ActionResult result = gameController.activateSurprise(1, row, col);
                     
-                    // Assert
+                    // Assert - Special tile activation does NOT switch turns (only reveals do)
                     if (result.isSuccess()) {
-                        assertEquals(2, gameManager.getActivePlayerNum(), 
-                                   "Active player should switch after activation");
+                        assertEquals(1, gameManager.getActivePlayerNum(), 
+                                   "Turn should NOT switch after special tile activation");
                         foundSpecialTile = true;
                     }
                 }

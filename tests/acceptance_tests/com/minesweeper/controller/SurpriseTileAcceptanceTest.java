@@ -115,9 +115,9 @@ public class SurpriseTileAcceptanceTest {
         // Verify tile is activated (FR-SURP-001)
         assertTrue(surpriseTile.isActivated(), "Tile should be marked as activated");
         
-        // Verify turn switched (FR-SURP-004)
-        assertEquals(2, gameManager.getActivePlayerNum(), 
-                   "Turn should switch to Player 2 after activation");
+        // Verify turn does NOT switch (only left-click reveals switch turns)
+        assertEquals(1, gameManager.getActivePlayerNum(), 
+                   "Turn should NOT switch after special tile activation");
         
         // Verify outcome message (FR-SURP-005)
         assertNotNull(result.getMessage(), "Should have outcome message");
@@ -453,8 +453,7 @@ public class SurpriseTileAcceptanceTest {
         SurpriseTile surpriseTile = (SurpriseTile) gameManager.getBoard(1).getTile(surpriseRow, surpriseCol);
         assertTrue(surpriseTile.isActivated(), "Tile should be activated after first attempt");
         
-        // Switch back to player 1
-        gameManager.switchTurn();
+        // Player 1 remains active (activations don't switch turns)
         int scoreBeforeSecond = gameManager.getSharedScore();
         int activePlayerBefore = gameManager.getActivePlayerNum();
         

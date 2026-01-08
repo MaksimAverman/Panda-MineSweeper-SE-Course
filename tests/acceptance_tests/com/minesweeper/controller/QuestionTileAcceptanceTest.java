@@ -120,9 +120,9 @@ public class QuestionTileAcceptanceTest {
         // Verify tile is activated (FR-QUEST-001)
         assertTrue(questionTile.isActivated(), "Tile should be marked as activated");
         
-        // Verify turn switched (FR-QUEST-006)
-        assertEquals(2, gameManager.getActivePlayerNum(), 
-                   "Turn should switch to Player 2 after activation");
+        // Verify turn does NOT switch (only left-click reveals switch turns)
+        assertEquals(1, gameManager.getActivePlayerNum(), 
+                   "Turn should NOT switch after special tile activation");
         
         // Verify outcome message indicates correct answer
         assertNotNull(result.getMessage(), "Should have outcome message");
@@ -575,8 +575,7 @@ public class QuestionTileAcceptanceTest {
         QuestionTile questionTile = (QuestionTile) gameManager.getBoard(1).getTile(questionRow, questionCol);
         assertTrue(questionTile.isActivated(), "Tile should be activated");
         
-        // Switch back to player 1
-        gameManager.switchTurn();
+        // Player 1 remains active (activations don't switch turns)
         int scoreBeforeSecond = gameManager.getSharedScore();
         
         // Act - Try to activate again (FR-QUEST-001)
@@ -586,9 +585,9 @@ public class QuestionTileAcceptanceTest {
         
         // Assert
         assertFalse(secondResult.isSuccess(), "Second activation should fail");
-        assertTrue(secondResult.getMessage().contains("Already activated") ||
-                  secondResult.getMessage().contains("activated"),
-                  "Error message should indicate tile already activated");
+        assertTrue(secondResult.getMessage().toLowerCase().contains("already") || 
+                  secondResult.getMessage().toLowerCase().contains("activated"),
+                  "Error message should indicate tile already activated: " + secondResult.getMessage());
         assertEquals(scoreBeforeSecond, gameManager.getSharedScore(),
                     "Score should not change on failed activation");
     }

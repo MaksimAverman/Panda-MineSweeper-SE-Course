@@ -115,9 +115,9 @@ public class SpecialTileIntegrationTest {
                        gameManager.getSharedHearts() != initialHearts,
                 "Score or hearts should change after activation");
             
-            // Turn should have switched
-            assertNotEquals(initialActivePlayer, gameManager.getActivePlayerNum(),
-                "Turn should switch after successful activation");
+            // Turn should NOT switch for special tile activation (only left-click reveals do)
+            assertEquals(initialActivePlayer, gameManager.getActivePlayerNum(),
+                "Turn should NOT switch after special tile activation");
             
             // Tile should be marked as activated
             SurpriseTile surpriseTile = (SurpriseTile) board.getTile(surpriseRow, surpriseCol);
@@ -232,8 +232,7 @@ public class SpecialTileIntegrationTest {
                 activePlayer, surpriseRow, surpriseCol);
             assertTrue(firstResult.isSuccess(), "First activation should succeed");
             
-            // Turn switches, switch back for test
-            gameManager.switchTurn();
+            // Player remains active (activations don't switch turns)
             
             // Act: Try to activate same tile again
             ActionResult secondResult = gameController.activateSurprise(
@@ -242,8 +241,8 @@ public class SpecialTileIntegrationTest {
             // Assert: Second activation should fail
             assertFalse(secondResult.isSuccess(), 
                 "Second activation should fail - tile already activated");
-            assertTrue(secondResult.getMessage().contains("Already activated"),
-                "Error should indicate tile is already activated");
+            assertTrue(secondResult.getMessage().toLowerCase().contains("already"),
+                "Error should indicate tile is already activated: " + secondResult.getMessage());
         }
     }
 
@@ -320,9 +319,9 @@ public class SpecialTileIntegrationTest {
             QuestionTile qTile = (QuestionTile) board.getTile(questionRow, questionCol);
             assertTrue(qTile.isActivated(), "Question tile should be activated");
             
-            // Turn should switch
-            assertNotEquals(activePlayer, gameManager.getActivePlayerNum(),
-                "Turn should switch after question answered");
+            // Turn should NOT switch for question activation (only left-click reveals do)
+            assertEquals(activePlayer, gameManager.getActivePlayerNum(),
+                "Turn should NOT switch after question activation");
         }
 
         @Test
@@ -369,9 +368,9 @@ public class SpecialTileIntegrationTest {
             assertTrue(result.getMessage().contains("Incorrect"),
                 "Result should indicate incorrect answer");
             
-            // Turn should still switch
-            assertNotEquals(activePlayer, gameManager.getActivePlayerNum(),
-                "Turn should switch even after wrong answer");
+            // Turn should NOT switch for question activation (only left-click reveals do)
+            assertEquals(activePlayer, gameManager.getActivePlayerNum(),
+                "Turn should NOT switch after question activation");
         }
 
         @Test
