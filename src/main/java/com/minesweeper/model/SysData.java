@@ -33,7 +33,7 @@ public class SysData {
     private static SysData instance;
     private static final Logger LOGGER = Logger.getLogger(SysData.class.getName());
     private static final String QUESTIONS_FILE = "/questions.csv"; // Path in resources
-    private static final String QUESTIONS_FILENAME = "questions.csv"; // External file for Admin edits
+    private static final String CUSTOM_QUESTIONS_FILENAME = "custom_questions.csv"; // External file for Admin edits
     private static final String HISTORY_FILENAME = "history.csv"; // External file for persistence
     
     /** Cached external file path for questions */
@@ -68,7 +68,7 @@ public class SysData {
         
         // Initialize external file paths for JAR compatibility
         String baseDir = getApplicationDirectory();
-        this.externalQuestionsPath = baseDir + File.separator + QUESTIONS_FILENAME;
+        this.externalQuestionsPath = baseDir + File.separator + CUSTOM_QUESTIONS_FILENAME;
         this.externalHistoryPath = baseDir + File.separator + HISTORY_FILENAME;
         
         LOGGER.info("SysData initialized. External files location: " + baseDir);

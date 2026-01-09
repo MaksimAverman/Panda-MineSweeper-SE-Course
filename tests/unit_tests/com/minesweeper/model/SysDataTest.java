@@ -161,7 +161,7 @@ public class SysDataTest {
         
         assertNotNull(questionsPath, "External questions path should not be null");
         assertNotNull(historyPath, "External history path should not be null");
-        assertTrue(questionsPath.endsWith("questions.csv"), "Path should end with questions.csv");
+        assertTrue(questionsPath.endsWith("custom_questions.csv"), "Path should end with custom_questions.csv");
         assertTrue(historyPath.endsWith("history.csv"), "Path should end with history.csv");
         
         System.out.println("External questions path: " + questionsPath);

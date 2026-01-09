@@ -50,4 +50,5 @@ history.csv
 # Private folders
 DELETE_AMIT/
 
-
+# Admin-editable questions (external file)
+custom_questions.csv
