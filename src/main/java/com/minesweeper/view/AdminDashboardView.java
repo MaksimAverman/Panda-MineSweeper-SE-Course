@@ -43,6 +43,12 @@ public class AdminDashboardView extends BorderPane {
     private Runnable onAddHandler;
     private Runnable onSaveHandler;
     private Runnable onBackHandler;
+    
+    // Filter components
+    private ObservableList<Question> allQuestions;
+    private ComboBox<String> difficultyFilter;
+    private TextField questionSearchField;
+    private TextField answerSearchField;
     private Runnable onResetHandler;
     
     // Filter components
