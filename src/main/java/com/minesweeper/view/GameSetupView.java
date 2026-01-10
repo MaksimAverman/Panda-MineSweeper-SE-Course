@@ -228,6 +228,11 @@ public class GameSetupView extends StackPane {
         field.setPrefWidth(300);
         field.setPrefHeight(40);
         field.getStyleClass().add("text-field");
+
+        // Limit input to 12 characters
+        field.setTextFormatter(new TextFormatter<>(change -> 
+            change.getControlNewText().length() > 12 ? null : change));
+            
         return field;
     }
     
