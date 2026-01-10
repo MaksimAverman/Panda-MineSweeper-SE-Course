@@ -75,18 +75,15 @@ public class QuestionDialog extends Dialog<Integer> {
         setOnShowing(event -> {
             javafx.stage.Window window = getDialogPane().getScene().getWindow();
             window.setOnCloseRequest(closeEvent -> {
-                // Only allow closing if an answer is selected
-                if (group.getSelectedToggle() == null) {
-                    closeEvent.consume(); // Prevent closing
-                }
+                // Always prevent closing - dialog can only be closed via Submit button
+                closeEvent.consume(); // Prevent closing
             });
             
             // Block ESC key from closing the dialog
             getDialogPane().getScene().getWindow().addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, keyEvent -> {
                 if (keyEvent.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
-                    if (group.getSelectedToggle() == null) {
-                        keyEvent.consume(); // Block ESC if no answer selected
-                    }
+                    // Always block ESC - dialog can only be closed via Submit button
+                    keyEvent.consume(); // Block ESC key
                 }
             });
             
