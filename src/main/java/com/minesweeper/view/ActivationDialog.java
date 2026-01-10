@@ -11,10 +11,16 @@ import java.util.Optional;
 
 /**
  * Dialog to confirming tile activation and showing cost.
+ * Uses Desert Theme styling.
  * 
  * Implements FR-UI-006: ActivationDialog component.
  */
 public class ActivationDialog {
+    
+    // Desert theme colors
+    private static final String DESERT_BG = "#C49A6C";
+    private static final String DESERT_DARK_TEXT = "#3D2914";
+    private static final String DESERT_ACCENT = "#8B5A2B";
     
     /**
      * Show activation confirmation dialog.
@@ -35,19 +41,24 @@ public class ActivationDialog {
         
         Label descLabel = new Label(description);
         descLabel.setWrapText(true);
-        descLabel.setStyle("-fx-text-fill: white;"); // White text on dark background
+        descLabel.setStyle("-fx-text-fill: " + DESERT_DARK_TEXT + ";");
         
         Label costLabel = new Label("Cost: " + cost + " Points");
-        costLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #e74c3c;");
+        costLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #B22222;"); // Dark red for cost warning
         
         content.getChildren().addAll(descLabel, costLabel);
         alert.getDialogPane().setContent(content);
-        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        
+        // Apply Desert Theme
+        alert.getDialogPane().setStyle("-fx-background-color: " + DESERT_BG + ";");
         if (alert.getDialogPane().lookup(".content.label") != null) {
-            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: " + DESERT_DARK_TEXT + ";");
         }
         if (alert.getDialogPane().lookup(".header-panel .label") != null) {
-            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: " + DESERT_DARK_TEXT + ";");
+        }
+        if (alert.getDialogPane().lookup(".header-panel") != null) {
+            alert.getDialogPane().lookup(".header-panel").setStyle("-fx-background-color: " + DESERT_BG + ";");
         }
         
         Optional<ButtonType> result = alert.showAndWait();
@@ -66,12 +77,17 @@ public class ActivationDialog {
         alert.setTitle("Insufficient Points");
         alert.setHeaderText("Cannot Activate Tile");
         alert.setContentText(String.format("This action requires %d points.\nYou only have %d points.", cost, currentScore));
-        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        
+        // Apply Desert Theme
+        alert.getDialogPane().setStyle("-fx-background-color: " + DESERT_BG + ";");
         if (alert.getDialogPane().lookup(".content.label") != null) {
-            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: " + DESERT_DARK_TEXT + ";");
         }
         if (alert.getDialogPane().lookup(".header-panel .label") != null) {
-            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: " + DESERT_DARK_TEXT + ";");
+        }
+        if (alert.getDialogPane().lookup(".header-panel") != null) {
+            alert.getDialogPane().lookup(".header-panel").setStyle("-fx-background-color: " + DESERT_BG + ";");
         }
         alert.showAndWait();
     }

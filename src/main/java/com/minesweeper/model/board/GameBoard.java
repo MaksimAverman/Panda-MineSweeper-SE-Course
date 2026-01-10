@@ -453,5 +453,21 @@ public class GameBoard {
         
         return revealed;
     }
+    
+    /**
+     * Reveal all tiles on the board.
+     * Used at game end to show the complete board state.
+     * Implements FR-END-003: Auto-reveal all tiles on game finish.
+     */
+    public void revealAllTiles() {
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                Tile tile = tiles[row][col];
+                if (tile != null && !tile.isRevealed()) {
+                    tile.reveal();
+                }
+            }
+        }
+    }
 }
 

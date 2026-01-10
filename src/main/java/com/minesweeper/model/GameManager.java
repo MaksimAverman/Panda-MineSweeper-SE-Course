@@ -122,12 +122,33 @@ public class GameManager {
     
     /**
      * End the current game and transition to GAME_OVER state.
+     * Implements FR-END-003: Auto-reveal all tiles on game finish.
+     * Implements FR-END-004: Convert remaining hearts to score (heart = activation cost).
      * 
      * @throws IllegalStateException if no game is currently active
      */
     public void endGame() {
         if (difficulty == null) {
             throw new IllegalStateException("No game is currently active");
+        }
+        
+        // 1. Reveal all tiles on both boards
+        if (player1Board != null) {
+            player1Board.revealAllTiles();
+        }
+        if (player2Board != null) {
+            player2Board.revealAllTiles();
+        }
+        
+        // 2. Convert remaining hearts to score (each heart = activation cost points)
+        if (scoreLifeManager != null && isVictory()) {
+            int remainingHearts = scoreLifeManager.hearts();
+            int pointsPerHeart = difficulty.getActivationCost();
+            int bonusPoints = remainingHearts * pointsPerHeart;
+            
+            if (bonusPoints > 0) {
+                scoreLifeManager.addPoints(bonusPoints);
+            }
         }
         
         this.gameState = GameState.GAME_OVER;
@@ -558,13 +579,15 @@ public class GameManager {
     }
 
     /**
-     * Check if the game is won (all mines neutralized).
+     * Check if the game is won (all mines revealed on at least ONE board).
+     * Victory occurs when either player clears all mines from their board.
      * 
      * @return true if victory condition met
      */
     public boolean isVictory() {
         if (player1Board == null || player2Board == null) return false;
-        return player1Board.getUnrevealedMineCount() == 0 && 
+        // Victory when ANY board has all mines revealed
+        return player1Board.getUnrevealedMineCount() == 0 || 
                player2Board.getUnrevealedMineCount() == 0;
     }
     /**

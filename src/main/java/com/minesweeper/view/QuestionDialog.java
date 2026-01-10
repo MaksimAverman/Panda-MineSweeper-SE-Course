@@ -12,10 +12,16 @@ import javafx.scene.control.ButtonBar.ButtonData;
 
 /**
  * Dialog for displaying question and options.
+ * Uses Desert Theme styling.
  * 
  * Implements FR-UI-005: QuestionDialog component.
  */
 public class QuestionDialog extends Dialog<Integer> {
+    
+    // Desert theme colors
+    private static final String DESERT_BG = "#C49A6C";
+    private static final String DESERT_DARK_TEXT = "#3D2914";
+    private static final String DESERT_ACCENT = "#8B5A2B";
     
     /**
      * Constructor for QuestionDialog.
@@ -36,7 +42,7 @@ public class QuestionDialog extends Dialog<Integer> {
         
         Label questionLabel = new Label(question);
         questionLabel.setWrapText(true);
-        questionLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: black;");
+        questionLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + DESERT_DARK_TEXT + ";");
         
         VBox optionsBox = new VBox(10);
         ToggleGroup group = new ToggleGroup();
@@ -44,7 +50,7 @@ public class QuestionDialog extends Dialog<Integer> {
         for (int i = 0; i < options.length; i++) {
             RadioButton rb = new RadioButton(options[i]);
             rb.setWrapText(true);
-            rb.setStyle("-fx-text-fill: black;"); // Dark text on white background
+            rb.setStyle("-fx-text-fill: " + DESERT_DARK_TEXT + ";");
             rb.setToggleGroup(group);
             rb.setUserData(i + 1); // 1-based index
             optionsBox.getChildren().add(rb);
@@ -52,6 +58,9 @@ public class QuestionDialog extends Dialog<Integer> {
         
         content.getChildren().addAll(questionLabel, optionsBox);
         getDialogPane().setContent(content);
+        
+        // Apply Desert Theme
+        getDialogPane().setStyle("-fx-background-color: " + DESERT_BG + ";");
         
         // Disable Submit button until an answer is selected
         javafx.scene.Node submitButton = getDialogPane().lookupButton(submitButtonType);
@@ -85,17 +94,23 @@ public class QuestionDialog extends Dialog<Integer> {
             javafx.application.Platform.runLater(() -> {
                 questionLabel.requestFocus();
             });
+            
+            // Look up the header text and style it with desert theme
+            javafx.scene.Node headerNode = getDialogPane().lookup(".header-panel");
+            if (headerNode != null) {
+                headerNode.setStyle("-fx-background-color: " + DESERT_BG + ";");
+                javafx.scene.Node labelNode = headerNode.lookup(".label");
+                if (labelNode != null) {
+                    labelNode.setStyle("-fx-text-fill: " + DESERT_DARK_TEXT + "; -fx-font-weight: bold;");
+                }
+            }
         });
         
-        // The content area is white, so header should be dark
+        // Fallback for header styling if needed
         if (getDialogPane().lookup(".header-panel .label") != null) {
-            getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: black;");
+            getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: " + DESERT_DARK_TEXT + ";");
         }
         
-        // Fix for cropping - Set a preferred minimum width
-        getDialogPane().setMinWidth(600);
-        getDialogPane().getScene().getWindow().sizeToScene();
-
         // Result converter
         setResultConverter(dialogButton -> {
             if (dialogButton == submitButtonType) {
@@ -107,7 +122,6 @@ public class QuestionDialog extends Dialog<Integer> {
         });
         
         // Fix for cropping - Set a preferred minimum width
-        getDialogPane().setMinWidth(400);
-        getDialogPane().getScene().getWindow().sizeToScene();
+        getDialogPane().setMinWidth(450);
     }
 }
