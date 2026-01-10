@@ -51,11 +51,6 @@ public class AdminDashboardView extends BorderPane {
     private TextField answerSearchField;
     private Runnable onResetHandler;
     
-    // Filter components
-    private ObservableList<Question> allQuestions;
-    private ComboBox<String> difficultyFilter;
-    private TextField questionSearchField;
-    private TextField answerSearchField;
 
     public AdminDashboardView() {
         setStyle("-fx-background-color: #C49A6C;"); // Desert brown theme
