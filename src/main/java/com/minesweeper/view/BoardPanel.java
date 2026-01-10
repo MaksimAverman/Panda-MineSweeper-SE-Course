@@ -73,9 +73,9 @@ public class BoardPanel extends VBox {
         mineCounterLabel = new Label("💣 Mines: 0");
         mineCounterLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 14px;");
         
-        // Flag counter
+        // Flag counter - white text for better visibility
         flagCounterLabel = new Label("🚩 Flags: 0");
-        flagCounterLabel.setStyle("-fx-text-fill: #f1c40f; -fx-font-weight: bold; -fx-font-size: 14px;");
+        flagCounterLabel.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 14px; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.7), 2, 0, 1, 1);");
         
         countersBox.getChildren().addAll(mineCounterLabel, flagCounterLabel);
         
