@@ -16,7 +16,9 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * View for displaying game history and statistics.
@@ -38,6 +40,10 @@ public class GameHistoryView extends StackPane {
     private ObservableList<GameRecordProxy> allData;
     private TextField searchField;
     private ComboBox<String> fieldSelector;
+    
+    // Multi-field search support
+    private Map<String, String> fieldSearchTerms = new HashMap<>();
+    private String previousField = "All Fields";
 
     public GameHistoryView() {
         // Setup background image
@@ -245,7 +251,23 @@ public class GameHistoryView extends StackPane {
             "-fx-font-size: 14px;"
         );
         // Re-filter when field selection changes
-        fieldSelector.setOnAction(e -> filterTable());
+        fieldSelector.setOnAction(e -> {
+            // Save current search text for the previous field
+            String currentText = searchField.getText().trim();
+            if (!currentText.isEmpty()) {
+                fieldSearchTerms.put(previousField, currentText);
+            }
+            
+            // Load search term for the new field (or empty if none)
+            String newField = fieldSelector.getValue();
+            String storedTerm = fieldSearchTerms.getOrDefault(newField, "");
+            searchField.setText(storedTerm);
+            
+            // Update previous field tracker
+            previousField = newField;
+            
+            filterTable();
+        });
         
         // Clear button
         Button clearButton = new Button("Clear");
@@ -280,8 +302,10 @@ public class GameHistoryView extends StackPane {
             "-fx-padding: 5 15;"
         ));
         clearButton.setOnAction(e -> {
+            fieldSearchTerms.clear();
             searchField.clear();
             fieldSelector.setValue("All Fields");
+            previousField = "All Fields";
             filterTable();
         });
         
@@ -290,32 +314,58 @@ public class GameHistoryView extends StackPane {
     }
     
     /**
-     * Filter the table based on search text and selected field.
+     * Filter the table based on all stored search terms (multi-field AND filtering).
      */
     private void filterTable() {
         if (allData == null) return;
         
-        String searchText = searchField.getText().toLowerCase().trim();
+        // Save current search text for the current field
+        String currentText = searchField.getText().trim();
         String selectedField = fieldSelector.getValue();
+        if (!currentText.isEmpty()) {
+            fieldSearchTerms.put(selectedField, currentText);
+        } else {
+            // Remove empty search terms
+            fieldSearchTerms.remove(selectedField);
+        }
         
-        if (searchText.isEmpty()) {
+        // If no filters are active, show all data
+        if (fieldSearchTerms.isEmpty()) {
             historyTable.setItems(allData);
             return;
         }
         
+        // Apply all stored filters with AND logic
         ObservableList<GameRecordProxy> filtered = FXCollections.observableArrayList();
         for (GameRecordProxy record : allData) {
-            if ("All Fields".equals(selectedField)) {
-                if (matchesAnyField(record, searchText)) {
-                    filtered.add(record);
-                }
-            } else {
-                if (matchesField(record, selectedField, searchText)) {
-                    filtered.add(record);
-                }
+            if (matchesAllFilters(record)) {
+                filtered.add(record);
             }
         }
         historyTable.setItems(filtered);
+    }
+    
+    /**
+     * Check if a record matches ALL stored filters (AND logic).
+     */
+    private boolean matchesAllFilters(GameRecordProxy record) {
+        for (Map.Entry<String, String> entry : fieldSearchTerms.entrySet()) {
+            String fieldName = entry.getKey();
+            String searchText = entry.getValue().toLowerCase();
+            
+            if (searchText.isEmpty()) continue;
+            
+            if ("All Fields".equals(fieldName)) {
+                if (!matchesAnyField(record, searchText)) {
+                    return false;
+                }
+            } else {
+                if (!matchesField(record, fieldName, searchText)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
     
     /**
