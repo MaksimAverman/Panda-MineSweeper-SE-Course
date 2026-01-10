@@ -43,6 +43,7 @@ public class AdminDashboardView extends BorderPane {
     private Runnable onAddHandler;
     private Runnable onSaveHandler;
     private Runnable onBackHandler;
+    private Runnable onResetHandler;
     
     // Filter components
     private ObservableList<Question> allQuestions;
@@ -193,16 +194,57 @@ public class AdminDashboardView extends BorderPane {
         setCenter(centerBox);
 
         // --- Footer Stats ---
-        HBox footerBox = new HBox(15);
-        footerBox.setAlignment(Pos.CENTER);
-        footerBox.setPadding(new Insets(10));
+        BorderPane footerPane = new BorderPane();
+        footerPane.setPadding(new Insets(10));
         
-        totalCountLabel = createStatBox("Total Questions", footerBox, null);
-        easyCountLabel = createStatBox("Easy", footerBox, Constants.COLOR_EASY);
-        mediumCountLabel = createStatBox("Medium", footerBox, Constants.COLOR_MEDIUM);
-        hardCountLabel = createStatBox("Hard/Expert", footerBox, Constants.COLOR_HARD);
+        // Stats in Center
+        HBox statsBox = new HBox(15);
+        statsBox.setAlignment(Pos.CENTER);
         
-        setBottom(footerBox);
+        totalCountLabel = createStatBox("Total Questions", statsBox, null);
+        easyCountLabel = createStatBox("Easy", statsBox, Constants.COLOR_EASY);
+        mediumCountLabel = createStatBox("Medium", statsBox, Constants.COLOR_MEDIUM);
+        hardCountLabel = createStatBox("Hard/Expert", statsBox, Constants.COLOR_HARD);
+        
+        // Box is added to parent inside createStatBox
+        footerPane.setCenter(statsBox);
+        
+        // Reset Button on Left
+        Button resetBtn = new Button();
+        try {
+            Image resetImg = new Image(getClass().getResourceAsStream("/buttons/reset_to_default.png"));
+            ImageView resetView = new ImageView(resetImg);
+            resetView.setPreserveRatio(true);
+            resetView.setFitHeight(50); 
+            resetBtn.setGraphic(resetView);
+            resetBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-padding: 0;");
+            
+            // Hover effects
+            resetBtn.setOnMouseEntered(e -> resetBtn.setOpacity(0.8));
+            resetBtn.setOnMouseExited(e -> resetBtn.setOpacity(1.0));
+        } catch (Exception e) {
+            // Fallback
+            resetBtn.setText("Reset to Defaults");
+            resetBtn.setStyle("-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        }
+        
+        resetBtn.setTooltip(new Tooltip("Delete custom edits and restore original questions"));
+        resetBtn.setOnAction(e -> {
+            if (onResetHandler != null) onResetHandler.run();
+        });
+        
+        // Add some margin to separate from edge
+        BorderPane.setMargin(resetBtn, new Insets(0, 20, 0, 0));
+        BorderPane.setAlignment(resetBtn, Pos.CENTER_LEFT);
+        
+        footerPane.setLeft(resetBtn);
+        
+        // Dummy spacer on right to balance center alignment (optional, but helps visual centering)
+        Region rightSpacer = new Region();
+        rightSpacer.setPrefWidth(100); // Approximate width of reset button
+        footerPane.setRight(rightSpacer);
+        
+        setBottom(footerPane);
     }
     
     // --- Public methods for Controller ---
@@ -259,6 +301,7 @@ public class AdminDashboardView extends BorderPane {
     public void setOnAdd(Runnable handler) { this.onAddHandler = handler; }
     public void setOnSave(Runnable handler) { this.onSaveHandler = handler; }
     public void setOnBack(Runnable handler) { this.onBackHandler = handler; }
+    public void setOnReset(Runnable handler) { this.onResetHandler = handler; }
     public void setOnEdit(Consumer<Question> handler) { this.onEditHandler = handler; }
     public void setOnDelete(Consumer<Question> handler) { this.onDeleteHandler = handler; }
     

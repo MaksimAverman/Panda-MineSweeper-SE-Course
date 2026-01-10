@@ -75,8 +75,8 @@ public class AdminLoginView extends Stage {
             boolean success = Constants.ADMIN_USERNAME.equals(usernameField.getText()) 
                 && Constants.ADMIN_PASSWORD.equals(passwordField.getText());
             if (success) {
-                close();
                 onLoginResult.accept(true);
+                close();
             } else {
                  Alert alert = new Alert(Alert.AlertType.ERROR);
                  alert.setTitle("Login Failed");
