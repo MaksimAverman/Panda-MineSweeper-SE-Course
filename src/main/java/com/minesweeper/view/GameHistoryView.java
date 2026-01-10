@@ -33,6 +33,11 @@ public class GameHistoryView extends StackPane {
     private Label victoriesLabel;
     private Label defeatsLabel;
     private Label highScoreLabel;
+    
+    // Search components
+    private ObservableList<GameRecordProxy> allData;
+    private TextField searchField;
+    private ComboBox<String> fieldSelector;
 
     public GameHistoryView() {
         // Setup background image
@@ -85,6 +90,10 @@ public class GameHistoryView extends StackPane {
         headerPane.setRight(backButton);
         
         contentBox.getChildren().add(headerPane);
+
+        // --- Search Section ---
+        HBox searchPanel = createSearchPanel();
+        contentBox.getChildren().add(searchPanel);
 
         // --- Table Section ---
         historyTable = new TableView<>();
@@ -183,11 +192,172 @@ public class GameHistoryView extends StackPane {
     }
     
     /**
+     * Create the search panel with search field, field selector, and clear button.
+     */
+    private HBox createSearchPanel() {
+        HBox searchPanel = new HBox(10);
+        searchPanel.setAlignment(Pos.CENTER_LEFT);
+        searchPanel.setPadding(new Insets(10, 0, 10, 0));
+        
+        // Search label
+        Label searchLabel = new Label("Search:");
+        searchLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+        searchLabel.setTextFill(Color.web("#FFF8E7"));
+        
+        // Search text field
+        searchField = new TextField();
+        searchField.setPromptText("Enter search term...");
+        searchField.setPrefWidth(200);
+        searchField.setStyle(
+            "-fx-background-color: #FFF8E7; " +
+            "-fx-border-color: #C9A86C; " +
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-font-size: 14px;"
+        );
+        // Filter as user types
+        searchField.textProperty().addListener((obs, oldVal, newVal) -> filterTable());
+        
+        // Field selector label
+        Label fieldLabel = new Label("Field:");
+        fieldLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+        fieldLabel.setTextFill(Color.web("#FFF8E7"));
+        
+        // Field selector combo box
+        fieldSelector = new ComboBox<>();
+        fieldSelector.getItems().addAll(
+            "All Fields",
+            "Timestamp",
+            "Player 1",
+            "Player 2",
+            "Difficulty",
+            "Final Score",
+            "Outcome"
+        );
+        fieldSelector.setValue("All Fields");
+        fieldSelector.setStyle(
+            "-fx-background-color: #FFF8E7; " +
+            "-fx-border-color: #C9A86C; " +
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-font-size: 14px;"
+        );
+        // Re-filter when field selection changes
+        fieldSelector.setOnAction(e -> filterTable());
+        
+        // Clear button
+        Button clearButton = new Button("Clear");
+        clearButton.setStyle(
+            "-fx-background-color: #C9A86C; " +
+            "-fx-text-fill: #3D2914; " +
+            "-fx-font-weight: bold; " +
+            "-fx-font-size: 14px; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-cursor: hand; " +
+            "-fx-padding: 5 15;"
+        );
+        clearButton.setOnMouseEntered(e -> clearButton.setStyle(
+            "-fx-background-color: #D4B896; " +
+            "-fx-text-fill: #3D2914; " +
+            "-fx-font-weight: bold; " +
+            "-fx-font-size: 14px; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-cursor: hand; " +
+            "-fx-padding: 5 15;"
+        ));
+        clearButton.setOnMouseExited(e -> clearButton.setStyle(
+            "-fx-background-color: #C9A86C; " +
+            "-fx-text-fill: #3D2914; " +
+            "-fx-font-weight: bold; " +
+            "-fx-font-size: 14px; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-cursor: hand; " +
+            "-fx-padding: 5 15;"
+        ));
+        clearButton.setOnAction(e -> {
+            searchField.clear();
+            fieldSelector.setValue("All Fields");
+            filterTable();
+        });
+        
+        searchPanel.getChildren().addAll(searchLabel, searchField, fieldLabel, fieldSelector, clearButton);
+        return searchPanel;
+    }
+    
+    /**
+     * Filter the table based on search text and selected field.
+     */
+    private void filterTable() {
+        if (allData == null) return;
+        
+        String searchText = searchField.getText().toLowerCase().trim();
+        String selectedField = fieldSelector.getValue();
+        
+        if (searchText.isEmpty()) {
+            historyTable.setItems(allData);
+            return;
+        }
+        
+        ObservableList<GameRecordProxy> filtered = FXCollections.observableArrayList();
+        for (GameRecordProxy record : allData) {
+            if ("All Fields".equals(selectedField)) {
+                if (matchesAnyField(record, searchText)) {
+                    filtered.add(record);
+                }
+            } else {
+                if (matchesField(record, selectedField, searchText)) {
+                    filtered.add(record);
+                }
+            }
+        }
+        historyTable.setItems(filtered);
+    }
+    
+    /**
+     * Check if any field in the record matches the search text.
+     */
+    private boolean matchesAnyField(GameRecordProxy record, String searchText) {
+        return record.getTimestamp().toLowerCase().contains(searchText) ||
+               record.getPlayer1().toLowerCase().contains(searchText) ||
+               record.getPlayer2().toLowerCase().contains(searchText) ||
+               record.getDifficulty().toLowerCase().contains(searchText) ||
+               record.getFinalScore().toLowerCase().contains(searchText) ||
+               record.getOutcome().toLowerCase().contains(searchText);
+    }
+    
+    /**
+     * Check if a specific field in the record matches the search text.
+     */
+    private boolean matchesField(GameRecordProxy record, String fieldName, String searchText) {
+        switch (fieldName) {
+            case "Timestamp":
+                return record.getTimestamp().toLowerCase().contains(searchText);
+            case "Player 1":
+                return record.getPlayer1().toLowerCase().contains(searchText);
+            case "Player 2":
+                return record.getPlayer2().toLowerCase().contains(searchText);
+            case "Difficulty":
+                return record.getDifficulty().toLowerCase().contains(searchText);
+            case "Final Score":
+                return record.getFinalScore().toLowerCase().contains(searchText);
+            case "Outcome":
+                return record.getOutcome().toLowerCase().contains(searchText);
+            default:
+                return false;
+        }
+    }
+    
+    /**
      * Refresh the data from SysData.
      */
     public void refresh() {
         List<GameRecord> history = SysData.getInstance().getGameHistory();
-        ObservableList<GameRecordProxy> data = FXCollections.observableArrayList();
+        allData = FXCollections.observableArrayList();
         
         int victories = 0;
         int defeats = 0;
@@ -196,7 +366,7 @@ public class GameHistoryView extends StackPane {
         // Populate (reverse order)
         for (int i = history.size() - 1; i >= 0; i--) {
             GameRecord rec = history.get(i);
-            data.add(new GameRecordProxy(rec));
+            allData.add(new GameRecordProxy(rec));
             
             if ("Victory".equalsIgnoreCase(rec.getOutcome())) {
                 victories++;
@@ -210,9 +380,10 @@ public class GameHistoryView extends StackPane {
             } catch (NumberFormatException ignored) {}
         }
         
-        historyTable.setItems(data);
+        // Apply current filter (or show all if no filter)
+        filterTable();
         
-        // Update stats
+        // Update stats (always shows stats for ALL games, not filtered)
         totalGamesLabel.setText(String.valueOf(history.size()));
         victoriesLabel.setText(String.valueOf(victories));
         defeatsLabel.setText(String.valueOf(defeats));
