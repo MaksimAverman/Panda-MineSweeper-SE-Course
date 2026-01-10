@@ -6,7 +6,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -16,6 +19,7 @@ import java.util.function.Consumer;
 /**
  * Dialog for Admin Login.
  * Simple username/password check.
+ * Uses Desert Theme styling.
  */
 public class AdminLoginView extends Stage {
 
@@ -31,7 +35,8 @@ public class AdminLoginView extends Stage {
         VBox root = new VBox(20);
         root.setPadding(new Insets(30));
         root.setAlignment(Pos.CENTER);
-        root.setStyle("-fx-background-color: #C49A6C;"); // Desert brown theme
+        // Desert theme - warm sandy background
+        root.setStyle("-fx-background-color: linear-gradient(to bottom, #D4A574, #C49A6C);");
         
         Label titleLabel = new Label("Admin Verification");
         titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3D2914;");
@@ -47,29 +52,21 @@ public class AdminLoginView extends Stage {
         Label userLabel = new Label("Username:");
         userLabel.setStyle("-fx-text-fill: #3D2914; -fx-font-weight: bold;");
         usernameField = new TextField();
-        usernameField.setStyle("-fx-background-color: #FFF8E7; -fx-text-fill: #3D2914;");
+        usernameField.setStyle("-fx-background-color: #FFF8E7; -fx-text-fill: #3D2914; -fx-border-color: #8B5A2B; -fx-border-radius: 3;");
         
         Label passLabel = new Label("Password:");
         passLabel.setStyle("-fx-text-fill: #3D2914; -fx-font-weight: bold;");
         passwordField = new PasswordField();
-        passwordField.setStyle("-fx-background-color: #FFF8E7; -fx-text-fill: #3D2914;");
+        passwordField.setStyle("-fx-background-color: #FFF8E7; -fx-text-fill: #3D2914; -fx-border-color: #8B5A2B; -fx-border-radius: 3;");
         
         grid.add(userLabel, 0, 0);
         grid.add(usernameField, 1, 0);
         grid.add(passLabel, 0, 1);
         grid.add(passwordField, 1, 1);
         
-        Button loginButton = new Button("Login");
-        loginButton.setDefaultButton(true);
-        loginButton.setStyle(
-            "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5;"
-        );
-        
-        Button cancelButton = new Button("Cancel");
-        cancelButton.setCancelButton(true);
-        cancelButton.setStyle(
-            "-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand;"
-        );
+        // Image Buttons
+        Button loginButton = createImageButton("/buttons/login.png", 50);
+        Button cancelButton = createImageButton("/buttons/Back.png", 50);
         
         loginButton.setOnAction(e -> {
             boolean success = Constants.ADMIN_USERNAME.equals(usernameField.getText()) 
@@ -82,9 +79,10 @@ public class AdminLoginView extends Stage {
                  alert.setTitle("Login Failed");
                  alert.setHeaderText(null);
                  alert.setContentText("Invalid credentials.");
-                 alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+                 // Desert theme for alert
+                 alert.getDialogPane().setStyle("-fx-background-color: #C49A6C;");
                  if (alert.getDialogPane().lookup(".content.label") != null) {
-                     alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+                     alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: #3D2914;");
                  }
                  alert.showAndWait();
             }
@@ -95,12 +93,47 @@ public class AdminLoginView extends Stage {
              onLoginResult.accept(false);
         });
         
-        javafx.scene.layout.HBox buttons = new javafx.scene.layout.HBox(10, cancelButton, loginButton);
+        HBox buttons = new HBox(15, cancelButton, loginButton);
         buttons.setAlignment(Pos.CENTER);
         
         root.getChildren().addAll(titleLabel, betaLabel, grid, buttons);
         
-        Scene scene = new Scene(root, 400, 300); // Slightly larger for text
+        Scene scene = new Scene(root, 400, 320);
         setScene(scene);
+    }
+    
+    /**
+     * Create an image-based button from a PNG file.
+     * @param imagePath Path to the button image
+     * @param height Height to scale the button to
+     */
+    private Button createImageButton(String imagePath, double height) {
+        Button button = new Button();
+        button.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-cursor: hand;" +
+            "-fx-padding: 0;"
+        );
+        
+        try {
+            Image img = new Image(getClass().getResourceAsStream(imagePath));
+            ImageView iv = new ImageView(img);
+            iv.setPreserveRatio(true);
+            iv.setFitHeight(height);
+            button.setGraphic(iv);
+        } catch (Exception e) {
+            // Fallback to text if image not found
+            String fallbackText = imagePath.contains("login") ? "Login" : "Back";
+            button.setText(fallbackText);
+            button.setStyle("-fx-background-color: #8B5A2B; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        }
+        
+        // Hover effects
+        button.setOnMouseEntered(e -> button.setOpacity(0.8));
+        button.setOnMouseExited(e -> button.setOpacity(1.0));
+        button.setOnMousePressed(e -> { button.setScaleX(0.95); button.setScaleY(0.95); });
+        button.setOnMouseReleased(e -> { button.setScaleX(1.0); button.setScaleY(1.0); });
+        
+        return button;
     }
 }

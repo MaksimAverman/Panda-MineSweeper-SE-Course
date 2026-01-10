@@ -41,19 +41,20 @@ public class QuestionFormDialog extends Stage {
         
         VBox root = new VBox(20);
         root.setPadding(new Insets(20));
-        root.setStyle("-fx-background-color: #242B36;"); // Dark theme
+        // Desert theme - warm sandy gradient
+        root.setStyle("-fx-background-color: linear-gradient(to bottom, #D4A574, #C49A6C);");
         
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(15);
         
-        // Styling helpers - white text on dark background
-        String labelStyle = "-fx-text-fill: white;";
-        String inputStyle = "-fx-background-color: #1C2129; -fx-text-fill: white; -fx-border-color: #646464;";
+        // Styling helpers - brown text on desert background
+        String labelStyle = "-fx-text-fill: #3D2914; -fx-font-weight: bold;";
+        String inputStyle = "-fx-background-color: #FFF8E7; -fx-text-fill: #3D2914; -fx-border-color: #8B5A2B; -fx-border-radius: 3;";
         // ComboBox needs special styling for the button cell (displayed value)
         String comboBoxStyle = inputStyle + 
-            "-fx-prompt-text-fill: white;" +
-            "-fx-text-inner-color: white;";
+            "-fx-prompt-text-fill: #5D4E37;" +
+            "-fx-text-inner-color: #3D2914;";
         
         // Difficulty
         Label diffLabel = new Label("Difficulty:");
@@ -69,7 +70,7 @@ public class QuestionFormDialog extends Stage {
                     setText(null);
                 } else {
                     setText(item.toString());
-                    setStyle("-fx-text-fill: white;");
+                    setStyle("-fx-text-fill: #3D2914;");
                 }
             }
         });
@@ -81,7 +82,7 @@ public class QuestionFormDialog extends Stage {
         promptArea = new TextArea();
         promptArea.setPrefRowCount(3);
         // Explicitly set control-inner-background for TextArea
-        promptArea.setStyle("-fx-control-inner-background: #1C2129; -fx-text-fill: white; -fx-prompt-text-fill: gray;"); 
+        promptArea.setStyle("-fx-control-inner-background: #FFF8E7; -fx-text-fill: #3D2914; -fx-prompt-text-fill: #8B5A2B;"); 
         
         // Options
         optA = new TextField(); optA.setStyle(inputStyle);
@@ -103,7 +104,7 @@ public class QuestionFormDialog extends Stage {
                     setText(null);
                 } else {
                     setText(item);
-                    setStyle("-fx-text-fill: white;");
+                    setStyle("-fx-text-fill: #3D2914;");
                 }
             }
         });
@@ -163,11 +164,11 @@ public class QuestionFormDialog extends Stage {
         // Buttons
         Button saveBtn = new Button("Save");
         saveBtn.setDefaultButton(true);
-        saveBtn.setStyle("-fx-background-color: #FFC107; -fx-text-fill: black; -fx-font-weight: bold;");
+        saveBtn.setStyle("-fx-background-color: #8B5A2B; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;");
         
         Button cancelBtn = new Button("Cancel");
         cancelBtn.setCancelButton(true);
-        cancelBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: #646464;");
+        cancelBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #3D2914; -fx-border-color: #8B5A2B; -fx-border-radius: 5; -fx-cursor: hand;");
         
         saveBtn.setOnAction(e -> {
             if (validateInputs()) {
@@ -182,9 +183,9 @@ public class QuestionFormDialog extends Stage {
         HBox buttons = new HBox(10, cancelBtn, saveBtn);
         buttons.setAlignment(Pos.CENTER_RIGHT);
         
-        // Title label with white text on dark background
+        // Title label with brown text on desert background
         Label titleLabel = new Label(getTitle());
-        titleLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+        titleLabel.setStyle("-fx-text-fill: #3D2914; -fx-font-size: 18px; -fx-font-weight: bold;");
         
         root.getChildren().addAll(titleLabel, grid, buttons);
         
@@ -200,9 +201,9 @@ public class QuestionFormDialog extends Stage {
             optD.getText().trim().isEmpty()) {
             
             Alert alert = new Alert(Alert.AlertType.ERROR, "All fields are required.");
-            alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+            alert.getDialogPane().setStyle("-fx-background-color: #C49A6C;");
             if (alert.getDialogPane().lookup(".content.label") != null) {
-                alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+                alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: #3D2914;");
             }
             alert.showAndWait();
             return false;

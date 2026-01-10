@@ -10,6 +10,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -137,12 +138,20 @@ public class GameView extends StackPane {
     }
     
     /**
-     * Check if the game is over and show appropriate dialog.
+     * Check if the game is over (defeat or victory) and show appropriate dialog.
      */
     private void checkGameOver() {
-        if (gameManager.isGameOver()) {
+        // Check for defeat (hearts == 0) OR victory (all mines revealed on either board)
+        if (gameManager.isGameOver() || gameManager.isVictory()) {
             gameManager.endGame();
-            showGameOverDialog();
+            
+            // Refresh boards to show all revealed tiles
+            refreshAll();
+            
+            // Add a delay so player can see the fully revealed board before popup
+            javafx.animation.PauseTransition delay = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));
+            delay.setOnFinished(event -> showGameOverDialog());
+            delay.play();
         }
     }
     
@@ -151,13 +160,8 @@ public class GameView extends StackPane {
      * Implements FR-UI-007: Game Termination Display.
      */
     private void showGameOverDialog() {
-        boolean isWin = (gameManager.getSharedHearts() > 0); // Simplified win logic, usually based on mines remaining or board cleared
-        // Check actual win condition from manager if available, or infer:
-        // If game over and hearts > 0 -> Win? Or did they clear all mines?
-        // Let's assume hearts > 0 is win for now, or check detailed state if updated.
-        // Actually GameManager usually has isGameWon() or similar?? verifying GameManager context involves reading another file.
-        // For now using hearts > 0 as heuristic or just generic "Game Over" title if unsure.
-        // Actually, if mines are blown (hearts == 0) it's loss.
+        // Use proper victory check: win if all mines revealed, lose if hearts depleted
+        boolean isWin = gameManager.isVictory();
         
         // Play appropriate sound based on win/loss
         if (isWin) {
@@ -167,7 +171,7 @@ public class GameView extends StackPane {
         }
         
         GameOverView overlay = new GameOverView(
-            gameManager.getSharedHearts() > 0,
+            isWin,
             gameManager.getSharedScore(),
             "",
             () -> {
@@ -197,41 +201,38 @@ public class GameView extends StackPane {
      * Create the control panel with game buttons.
      */
     private HBox createControlPanel() {
-        HBox panel = new HBox(15);
+        HBox panel = new HBox(20);
         panel.setAlignment(Pos.CENTER);
-        panel.setPadding(new Insets(15));
-        panel.setStyle("-fx-background-color: #1a252f;");
+        panel.setPadding(new Insets(8, 25, 8, 25));
+        // Desert theme toolbar - warm sandy gradient with subtle shadow
+        panel.setStyle("-fx-background-color: linear-gradient(to bottom, #D4A574, #C49A6C); " +
+                       "-fx-effect: dropshadow(three-pass-box, rgba(61,41,20,0.5), 8, 0, 0, 3); " +
+                       "-fx-border-color: #8B5A2B; -fx-border-width: 0 0 2 0;");
         
         // Mute button
         muteButton = createMuteButton();
         
-        Button menuButton = createControlButton("Main Menu", "#95a5a6");
+        // Back / Menu button
+        Button menuButton = createImageButton("/buttons/Back.png", 40);
         menuButton.setOnAction(e -> {
             if (onBackToMenu != null) {
                 confirmAndExit();
             }
         });
+        Tooltip.install(menuButton, new Tooltip("Main Menu"));
 
-        Button helpButton = createControlButton("Help", "#3498db");
+        // Help button
+        Button helpButton = createImageButton("/icons/help.png", 40);
         helpButton.setOnAction(e -> showHelpOverlay());
+        Tooltip.install(helpButton, new Tooltip("Help"));
         
-        Button resetButton = createControlButton("Reset Game", "#e67e22");
+        // Reset button
+        Button resetButton = createImageButton("/icons/reset_game.png", 40);
         resetButton.setOnAction(e -> resetGame());
+        Tooltip.install(resetButton, new Tooltip("Reset Game"));
         
-        Button newGameButton = createControlButton("New Game", "#27ae60");
-        newGameButton.setOnAction(e -> {
-            if (onNewGame != null) {
-                onNewGame.run();
-            }
-        });
-        
-        // Spacers
-        Region leftSpacer = new Region();
-        Region rightSpacer = new Region();
-        HBox.setHgrow(leftSpacer, Priority.ALWAYS);
-        HBox.setHgrow(rightSpacer, Priority.ALWAYS);
-        
-        panel.getChildren().addAll(muteButton, menuButton, leftSpacer, helpButton, new Region(), resetButton, rightSpacer, newGameButton);
+        // All buttons centered: [Mute] [Menu] [Help] [Reset]
+        panel.getChildren().addAll(muteButton, menuButton, helpButton, resetButton);
         
         return panel;
     }
@@ -241,12 +242,12 @@ public class GameView extends StackPane {
      */
     private Button createMuteButton() {
         Button btn = new Button();
-        btn.setPrefSize(40, 40);
-        btn.setMinSize(40, 40);
+        btn.setPrefSize(45, 45);
+        btn.setMinSize(45, 45);
         btn.setStyle(
             "-fx-background-color: transparent;" +
             "-fx-cursor: hand;" +
-            "-fx-padding: 5;"
+            "-fx-padding: 0;"
         );
         
         // Set initial icon based on current state
@@ -258,14 +259,51 @@ public class GameView extends StackPane {
             SoundManager.getInstance().toggleMute();
             boolean isMuted = SoundManager.getInstance().isMuted();
             updateMuteButtonIcon(btn, isMuted);
-            System.out.println("[DEBUG] Mute toggled. Now muted: " + isMuted);
         });
         
-        // Hover effect
-        btn.setOnMouseEntered(e -> btn.setOpacity(0.7));
-        btn.setOnMouseExited(e -> btn.setOpacity(1.0));
+        addButtonEffects(btn);
         
         return btn;
+    }
+    
+    /**
+     * Create an image-based button from a PNG file.
+     * @param imagePath Path to the button image
+     * @param height Height to scale the button to
+     */
+    private Button createImageButton(String imagePath, double height) {
+        Button button = new Button();
+        button.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-cursor: hand;" +
+            "-fx-padding: 0;"
+        );
+        
+        try {
+            javafx.scene.image.Image img = new javafx.scene.image.Image(getClass().getResourceAsStream(imagePath));
+            javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(img);
+            iv.setPreserveRatio(true);
+            iv.setFitHeight(height);
+            button.setGraphic(iv);
+        } catch (Exception e) {
+            // Fallback to text if image not found
+            button.setText("Button");
+            button.setStyle("-fx-base: #95a5a6;");
+        }
+        
+        addButtonEffects(button);
+        return button;
+    }
+
+    /**
+     * Add hover and press effects to buttons.
+     */
+    private void addButtonEffects(Button button) {
+        button.setOnMouseEntered(e -> button.setOpacity(0.8));
+        button.setOnMouseExited(e -> button.setOpacity(1.0));
+        button.setOnMousePressed(e -> button.setScaleX(0.95));
+        button.setOnMousePressed(e -> { button.setScaleX(0.95); button.setScaleY(0.95); });
+        button.setOnMouseReleased(e -> { button.setScaleX(1.0); button.setScaleY(1.0); });
     }
     
     /**

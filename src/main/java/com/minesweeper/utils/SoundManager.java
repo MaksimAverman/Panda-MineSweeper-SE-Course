@@ -101,7 +101,6 @@ public class SoundManager {
             URL resource = getClass().getResource(SOUNDS_PATH + filename);
             if (resource != null) {
                 AudioClip clip = new AudioClip(resource.toExternalForm());
-                LOGGER.info("Loaded sound: " + filename);
                 return clip;
             } else {
                 LOGGER.warning("Sound file not found: " + filename);
@@ -222,10 +221,8 @@ public class SoundManager {
      * @param clip The AudioClip to play
      */
     private void playClip(AudioClip clip) {
-        LOGGER.info("playClip called - clip: " + (clip != null ? "loaded" : "NULL") + ", muted: " + muted);
         if (clip != null && !muted) {
             clip.play();
-            LOGGER.info("Sound played!");
         }
     }
     
