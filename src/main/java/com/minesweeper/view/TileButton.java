@@ -8,6 +8,9 @@ import com.minesweeper.model.tile.NumberTile;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -21,8 +24,9 @@ import javafx.scene.text.FontWeight;
  */
 public class TileButton extends Button {
     
-    // Tile size constants
+    // Tile size constants - smaller to fit HARD mode (16x16) boards
     private static final int TILE_SIZE = 35;
+    private static final int ICON_SIZE = 22;
     
     // Color constants for different tile states and types
     private static final String COLOR_HIDDEN = "#7f8c8d";
@@ -45,11 +49,12 @@ public class TileButton extends Button {
         "#7f8c8d"  // 8 - gray
     };
     
-    // Unicode symbols for special tiles
-    private static final String SYMBOL_FLAG = "\uD83D\uDEA9"; // Flag
-    private static final String SYMBOL_MINE = "\uD83D\uDCA3"; // Bomb
-    private static final String SYMBOL_QUESTION = "Q";
-    private static final String SYMBOL_SURPRISE = "S";
+    // PNG image paths for special tiles (place these in src/main/resources/icons/)
+    private static final String ICON_FLAG = "/icons/icon_flag.png";
+    private static final String ICON_MINE = "/icons/icon_mine.png";
+    private static final String ICON_QUESTION = "/icons/icon_question.png";
+    private static final String ICON_SURPRISE = "/icons/icon_surprise.png";
+    private static final String ICON_DEFUSED = "/icons/icon_defused.png";
     
     private final int row;
     private final int col;
@@ -74,8 +79,9 @@ public class TileButton extends Button {
         
         // Set alignment
         setAlignment(Pos.CENTER);
-        setPadding(javafx.geometry.Insets.EMPTY); // Fix: Remove padding to max space
-        setTextOverrun(javafx.scene.control.OverrunStyle.CLIP); // Fix: Prevent "..." truncation
+        setContentDisplay(ContentDisplay.CENTER);
+        setPadding(javafx.geometry.Insets.EMPTY);
+        setTextOverrun(javafx.scene.control.OverrunStyle.CLIP);
         
         // Initial style class
         getStyleClass().add("tile-button");
@@ -85,17 +91,36 @@ public class TileButton extends Button {
     }
     
     /**
+     * Load an icon image from resources.
+     * Returns null if image not found (placeholder).
+     */
+    private ImageView loadIcon(String path) {
+        try {
+            Image img = new Image(getClass().getResourceAsStream(path));
+            ImageView iv = new ImageView(img);
+            iv.setFitWidth(ICON_SIZE);
+            iv.setFitHeight(ICON_SIZE);
+            iv.setPreserveRatio(true);
+            return iv;
+        } catch (Exception e) {
+            // Image not found - return placeholder text indicator
+            return null;
+        }
+    }
+    
+    /**
      * Update the visual appearance based on current tile state.
      * Called after any tile state change.
      */
     public void updateVisual() {
         setDisable(false); // Reset disabled state
-        getStyleClass().removeAll("tile-revealed", "tile-mine", "tile-flagged");
+        setGraphic(null);  // Clear any previous icon
+        setText("");       // Clear any previous text
+        getStyleClass().removeAll("tile-revealed", "tile-mine", "tile-flagged", "tile-question", "tile-surprise", "tile-mine-defused");
         // Remove number classes
         for(int i=1; i<=8; i++) getStyleClass().remove("tile-revealed-" + i);
 
         if (tile == null) {
-            setText("");
             return;
         }
         
@@ -103,10 +128,15 @@ public class TileButton extends Button {
         
         switch (state) {
             case HIDDEN:
-                setText("");
+                // Empty hidden tile
                 break;
             case FLAGGED:
-                setText(SYMBOL_FLAG);
+                ImageView flagIcon = loadIcon(ICON_FLAG);
+                if (flagIcon != null) {
+                    setGraphic(flagIcon);
+                } else {
+                    setText("F"); // Fallback text
+                }
                 getStyleClass().add("tile-flagged");
                 break;
             case REVEALED:
@@ -124,7 +154,7 @@ public class TileButton extends Button {
         
         switch (type) {
             case EMPTY:
-                setText("");
+                // Empty revealed tile - no content
                 break;
                 
             case NUMBER:
@@ -136,31 +166,44 @@ public class TileButton extends Button {
                 break;
                 
             case MINE:
-                setText(SYMBOL_MINE);
-                if (tile instanceof com.minesweeper.model.tile.MineTile && 
-                    ((com.minesweeper.model.tile.MineTile) tile).isDefused()) {
-                    getStyleClass().add("tile-mine-defused");
+                boolean isDefused = tile instanceof com.minesweeper.model.tile.MineTile && 
+                    ((com.minesweeper.model.tile.MineTile) tile).isDefused();
+                
+                ImageView mineIcon = loadIcon(isDefused ? ICON_DEFUSED : ICON_MINE);
+                if (mineIcon != null) {
+                    setGraphic(mineIcon);
                 } else {
-                    getStyleClass().add("tile-mine");
+                    setText(isDefused ? "OK" : "X"); // Fallback text
                 }
+                getStyleClass().add(isDefused ? "tile-mine-defused" : "tile-mine");
                 break;
                 
             case QUESTION:
-                setText(SYMBOL_QUESTION);
                 if (tile instanceof ActivatableTile && ((ActivatableTile) tile).isActivated()) {
-                    setText(SYMBOL_QUESTION + " \u2713");
+                    setText("Q+"); // Activated question
                     setDisable(true);
                 } else {
+                    ImageView qIcon = loadIcon(ICON_QUESTION);
+                    if (qIcon != null) {
+                        setGraphic(qIcon);
+                    } else {
+                        setText("Q"); // Fallback text
+                    }
                     getStyleClass().add("tile-question");
                 }
                 break;
                 
             case SURPRISE:
-                setText(SYMBOL_SURPRISE);
                 if (tile instanceof ActivatableTile && ((ActivatableTile) tile).isActivated()) {
-                    setText(SYMBOL_SURPRISE + " \u2713");
+                    setText("S+"); // Activated surprise
                     setDisable(true);
                 } else {
+                    ImageView sIcon = loadIcon(ICON_SURPRISE);
+                    if (sIcon != null) {
+                        setGraphic(sIcon);
+                    } else {
+                        setText("S"); // Fallback text
+                    }
                     getStyleClass().add("tile-surprise");
                 }
                 break;

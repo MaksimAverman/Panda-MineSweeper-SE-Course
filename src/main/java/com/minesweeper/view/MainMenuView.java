@@ -4,9 +4,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 /**
  * MainMenuView represents the main menu screen of the application.
@@ -14,9 +15,9 @@ import javafx.scene.text.FontWeight;
  * Implements FR-UI-002: Game Control options.
  * Implements FR-MENU-001: Main menu navigation.
  * 
- * JavaFX implementation using VBox layout.
+ * JavaFX implementation using StackPane with image background.
  */
-public class MainMenuView extends VBox {
+public class MainMenuView extends StackPane {
     
     private final Button newGameButton;
     private final Button historyButton;
@@ -24,85 +25,130 @@ public class MainMenuView extends VBox {
     private final Button exitButton;
 
     public MainMenuView() {
-        // Layout configuration
-        setAlignment(Pos.CENTER);
-        setSpacing(20);
-        setPadding(new Insets(40));
-        getStyleClass().add("root"); // Ensure root style is applied if used as root
+        // Setup image background
+        setupImageBackground();
         
-        // Logo
+        // Create content VBox
+        VBox contentBox = new VBox();
+        contentBox.setAlignment(Pos.CENTER);
+        contentBox.setSpacing(20);
+        contentBox.setPadding(new Insets(40));
+        
+        // Semi-transparent overlay for better readability
+        contentBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.4);");
+        
+        // Logo - large and prominent
         javafx.scene.image.ImageView logoView = new javafx.scene.image.ImageView(
             new javafx.scene.image.Image(getClass().getResourceAsStream("/panda_logo.png"))
         );
-        logoView.setFitHeight(150);
+        logoView.setFitHeight(350);
         logoView.setPreserveRatio(true);
-        
-        // Title
-        Label titleLabel = new Label("Panda Team\nMinesweeper");
-        titleLabel.getStyleClass().add("title-label");
-        titleLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
-        
-        // Subtitle
-        Label subtitleLabel = new Label("A cooperative minesweeper experience");
-        subtitleLabel.getStyleClass().add("subtitle-label");
         
         // Spacer
         javafx.scene.layout.Region spacer = new javafx.scene.layout.Region();
-        spacer.setPrefHeight(30);
+        spacer.setPrefHeight(20);
         
-        // Buttons
-        newGameButton = createMenuButton("Start New Game", "action-button");
-        newGameButton.setGraphic(createIcon("\u25B6")); // Play triangle
-        
-        historyButton = createMenuButton("View Stats", "menu-button");
-        historyButton.setGraphic(createIcon("\uD83D\uDCCA")); // Bar chart
-        
-        adminButton = createMenuButton("Admin Login", "admin-button");
-        adminButton.getStyleClass().add("menu-button"); // Add base class
-        adminButton.setGraphic(createIcon("\uD83D\uDEE1")); // Shield
-        
-        exitButton = createMenuButton("Exit", "exit-button");
-        exitButton.getStyleClass().add("menu-button"); // Add base class
-        exitButton.setGraphic(createIcon("\u2715")); // Cross
+        newGameButton = createImageButton("/buttons/mainmenu_start_game.png", 140);
+        historyButton = createImageButton("/buttons/mainmenu_view_stats.png", 120);
+        adminButton = createImageButton("/buttons/mainmenu_admin_login.png", 110);
+        exitButton = createImageButton("/buttons/mainmenu_exit.png", 110);
         
         // Add exit functionality
-        exitButton.setOnAction(e -> System.exit(0));
+        exitButton.setOnAction(e -> {
+            System.exit(0);
+        });
         
-        // Add all components
-        getChildren().addAll(
+        // Add all components to content box (tighter spacing)
+        contentBox.getChildren().addAll(
             logoView,
-            titleLabel,
-            subtitleLabel,
             spacer,
             newGameButton,
             historyButton,
             adminButton,
-            createSpacer(10),
+            createSpacer(8),
             exitButton
         );
+        
+        // Add content box on top of background
+        getChildren().add(contentBox);
+        getStyleClass().add("root");
     }
     
     /**
-     * Create a styled menu button.
+     * Create an image-based button from a PNG file.
+     * @param imagePath Path to the button image
+     * @param height Height to scale the button to
      */
-    /**
-     * Create a styled menu button.
-     */
-    private Button createMenuButton(String text, String styleClass) {
-        Button button = new Button(text);
-        if (styleClass.equals("action-button")) {
-             // Special handling for the main action button to inherit menu-button props but override colors
-             button.getStyleClass().addAll("menu-button", "action-button");
-        } else {
-             button.getStyleClass().add(styleClass);
+    private Button createImageButton(String imagePath, double height) {
+        Button button = new Button();
+        button.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-cursor: hand;" +
+            "-fx-padding: 0;"
+        );
+        
+        try {
+            Image img = new Image(getClass().getResourceAsStream(imagePath));
+            ImageView iv = new ImageView(img);
+            iv.setPreserveRatio(true);
+            iv.setFitHeight(height);
+            button.setGraphic(iv);
+        } catch (Exception e) {
+            // Fallback to text if image not found
+            String fallbackText = imagePath.contains("start") ? "Start Game" :
+                                  imagePath.contains("stats") ? "View Stats" :
+                                  imagePath.contains("admin") ? "Admin Login" : "Exit";
+            button.setText(fallbackText);
+            button.getStyleClass().add("menu-button");
         }
+        
+        // Hover effect
+        button.setOnMouseEntered(e -> button.setOpacity(0.8));
+        button.setOnMouseExited(e -> button.setOpacity(1.0));
+        
+        // Press effect
+        button.setOnMousePressed(e -> button.setScaleX(0.95));
+        button.setOnMousePressed(e -> { button.setScaleX(0.95); button.setScaleY(0.95); });
+        button.setOnMouseReleased(e -> { button.setScaleX(1.0); button.setScaleY(1.0); });
+        
         return button;
     }
     
-    private Label createIcon(String text) {
-        Label icon = new Label(text);
-        icon.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-padding: 0 10 0 0;");
-        return icon;
+    /**
+     * Setup the image background.
+     */
+    private void setupImageBackground() {
+        try {
+            Image bgImage = new Image(getClass().getResourceAsStream("/game_background.png"));
+            ImageView bgView = new ImageView(bgImage);
+            
+            // Fill the entire background
+            bgView.setPreserveRatio(false);
+            bgView.fitWidthProperty().bind(widthProperty());
+            bgView.fitHeightProperty().bind(heightProperty());
+            
+            // Add image as background (first child)
+            getChildren().add(bgView);
+            
+        } catch (Exception e) {
+            System.err.println("Could not load background image: " + e.getMessage());
+            // Fallback: use a dark background
+            setStyle("-fx-background-color: #1a1a2e;");
+        }
+    }
+    
+    /**
+     * Stop video - no-op, kept for compatibility.
+     */
+    public void stopVideo() {
+        // No-op - video removed
+    }
+    
+    /**
+     * Resume video - no-op, kept for compatibility.
+     */
+    public void resumeVideo() {
+        // No-op - video removed
     }
     
     /**

@@ -6,8 +6,11 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -18,9 +21,9 @@ import javafx.scene.text.FontWeight;
  * Implements FR-UI-004: Game Setup Input.
  * Implements FR-INIT-001A: Setup dialog display.
  * 
- * JavaFX implementation using VBox with GridPane for form layout.
+ * JavaFX implementation using StackPane with background image.
  */
-public class GameSetupView extends VBox {
+public class GameSetupView extends StackPane {
     
     private final TextField player1NameField;
     private final TextField player2NameField;
@@ -29,11 +32,15 @@ public class GameSetupView extends VBox {
     private final Button backButton;
 
     public GameSetupView() {
-        // Layout configuration
-        setAlignment(Pos.CENTER);
-        setSpacing(20);
-        setPadding(new Insets(40));
-        getStyleClass().add("root");
+        // Setup background image first
+        setupImageBackground();
+        
+        // Content container
+        VBox contentBox = new VBox();
+        contentBox.setAlignment(Pos.CENTER);
+        contentBox.setSpacing(20);
+        contentBox.setPadding(new Insets(40));
+        contentBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.4);");
         
         // Card Container
         VBox card = new VBox(20);
@@ -41,7 +48,18 @@ public class GameSetupView extends VBox {
         card.getStyleClass().add("setup-card");
         card.setAlignment(Pos.CENTER);
         
-        // Title
+        // Title Image Header
+        ImageView titleImage = null;
+        try {
+            Image headerImg = new Image(getClass().getResourceAsStream("/buttons/new_game_setup.png"));
+            titleImage = new ImageView(headerImg);
+            titleImage.setPreserveRatio(true);
+            titleImage.setFitWidth(400); // Fit within the card
+        } catch (Exception e) {
+            System.err.println("Could not load header image: " + e.getMessage());
+        }
+        
+        // Fallback title label if image fails
         Label titleLabel = new Label("New Game Setup");
         titleLabel.getStyleClass().add("section-header");
         
@@ -71,7 +89,7 @@ public class GameSetupView extends VBox {
         difficultyComboBox.setValue(Difficulty.EASY);
         difficultyComboBox.setPrefWidth(300);
         difficultyComboBox.getStyleClass().add("combo-box");
-        // Set button cell to show white text for selected value
+        // Set button cell to show dark text for visibility
         difficultyComboBox.setButtonCell(new ListCell<Difficulty>() {
             @Override
             protected void updateItem(Difficulty item, boolean empty) {
@@ -80,7 +98,7 @@ public class GameSetupView extends VBox {
                     setText(null);
                 } else {
                     setText(item.toString());
-                    setStyle("-fx-text-fill: white;");
+                    setStyle("-fx-text-fill: #3D2914; -fx-font-weight: bold;");
                 }
             }
         });
@@ -88,7 +106,7 @@ public class GameSetupView extends VBox {
         // Difficulty info label
         Label difficultyInfo = new Label();
         difficultyInfo.getStyleClass().add("text-content");
-        difficultyInfo.setStyle("-fx-font-size: 12px; -fx-text-fill: white;"); // White text on dark background
+        difficultyInfo.setStyle("-fx-font-size: 12px; -fx-text-fill: #3D2914; -fx-font-weight: bold;");
         updateDifficultyInfo(difficultyInfo, Difficulty.EASY);
         
         difficultyComboBox.setOnAction(e -> 
@@ -97,30 +115,99 @@ public class GameSetupView extends VBox {
         
         VBox diffBox = new VBox(5, difficultyLabel, difficultyComboBox, difficultyInfo);
         
-        // Add to card container
-        card.getChildren().addAll(
-            titleLabel,
-            subtitleLabel,
-            createSpacer(10),
-            p1Box,
-            p2Box,
-            diffBox,
-            createSpacer(20)
-        );
+        // Add to card container (use image header if available, else text)
+        if (titleImage != null) {
+            card.getChildren().addAll(
+                titleImage,
+                subtitleLabel,
+                createSpacer(10),
+                p1Box,
+                p2Box,
+                diffBox,
+                createSpacer(20)
+            );
+        } else {
+            card.getChildren().addAll(
+                titleLabel,
+                subtitleLabel,
+                createSpacer(10),
+                p1Box,
+                p2Box,
+                diffBox,
+                createSpacer(20)
+            );
+        }
         
-        // Buttons
-        HBox buttonBox = new HBox(15);
+        // Buttons (image-based)
+        HBox buttonBox = new HBox(20);
         buttonBox.setAlignment(Pos.CENTER);
         
-        backButton = createButton("Back", "secondary-button");
-        startButton = createButton("Start Game", "action-button");
-        startButton.setPrefWidth(200);
+        backButton = createImageButton("/buttons/Back.png", 50);
+        startButton = createImageButton("/buttons/start_game.png", 60);
         
         buttonBox.getChildren().addAll(backButton, startButton);
         card.getChildren().add(buttonBox);
         
-        // Add card to main view
-        getChildren().add(card);
+        // Add card to content
+        contentBox.getChildren().add(card);
+        
+        // Add content on top of background
+        getChildren().add(contentBox);
+        getStyleClass().add("root");
+    }
+    
+    /**
+     * Create an image-based button.
+     */
+    private Button createImageButton(String imagePath, double height) {
+        Button button = new Button();
+        button.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-cursor: hand;" +
+            "-fx-padding: 0;"
+        );
+        
+        try {
+            Image img = new Image(getClass().getResourceAsStream(imagePath));
+            ImageView iv = new ImageView(img);
+            iv.setPreserveRatio(true);
+            iv.setFitHeight(height);
+            button.setGraphic(iv);
+        } catch (Exception e) {
+            // Fallback to text
+            String fallbackText = imagePath.contains("start") ? "Start Game" : "Back";
+            button.setText(fallbackText);
+            button.getStyleClass().add("action-button");
+        }
+        
+        // Hover effect
+        button.setOnMouseEntered(e -> button.setOpacity(0.8));
+        button.setOnMouseExited(e -> button.setOpacity(1.0));
+        
+        // Press effect
+        button.setOnMousePressed(e -> { button.setScaleX(0.95); button.setScaleY(0.95); });
+        button.setOnMouseReleased(e -> { button.setScaleX(1.0); button.setScaleY(1.0); });
+        
+        return button;
+    }
+    
+    /**
+     * Setup the image background.
+     */
+    private void setupImageBackground() {
+        try {
+            Image bgImage = new Image(getClass().getResourceAsStream("/game_background.png"));
+            ImageView bgView = new ImageView(bgImage);
+            
+            bgView.setPreserveRatio(false);
+            bgView.fitWidthProperty().bind(widthProperty());
+            bgView.fitHeightProperty().bind(heightProperty());
+            
+            getChildren().add(bgView);
+        } catch (Exception e) {
+            System.err.println("Could not load background image: " + e.getMessage());
+            setStyle("-fx-background-color: #1a1a2e;");
+        }
     }
     
     /**

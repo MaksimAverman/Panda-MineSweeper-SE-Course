@@ -100,11 +100,40 @@ public class GameView extends StackPane {
         gameLayout.setCenter(boardsContainer);
         // gameLayout.setBottom(controlPanel); // Removed from bottom
         
-        // Add layout to stack
+        // Add background image first (behind everything)
+        setupBackgroundImage();
+        
+        // Add layout on top of background
         getChildren().add(gameLayout);
         
         // Initial update
         refreshAll();
+    }
+    
+    /**
+     * Setup background image for game view.
+     * Place game_background.png in src/main/resources/
+     */
+    private void setupBackgroundImage() {
+        try {
+            javafx.scene.image.Image bgImage = new javafx.scene.image.Image(
+                getClass().getResourceAsStream("/game_background.png")
+            );
+            javafx.scene.image.ImageView bgView = new javafx.scene.image.ImageView(bgImage);
+            
+            // Make it cover the entire area
+            bgView.setPreserveRatio(false);
+            bgView.fitWidthProperty().bind(widthProperty());
+            bgView.fitHeightProperty().bind(heightProperty());
+            
+            // Add slight transparency for better readability
+            bgView.setOpacity(0.85);
+            
+            getChildren().add(bgView);
+        } catch (Exception e) {
+            // Background image not found - use CSS gradient fallback
+            System.out.println("Game background image not found, using CSS fallback.");
+        }
     }
     
     /**
@@ -208,61 +237,56 @@ public class GameView extends StackPane {
     }
     
     /**
-     * Create the mute toggle button.
+     * Create the mute toggle button with icons.
      */
     private Button createMuteButton() {
-        // Initialize with current state from SoundManager
-        boolean currentlyMuted = SoundManager.getInstance().isMuted();
-        Button btn = new Button(currentlyMuted ? "Unmute" : "Mute");
-        btn.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
-        btn.setPrefHeight(35);
+        Button btn = new Button();
+        btn.setPrefSize(40, 40);
+        btn.setMinSize(40, 40);
+        btn.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-cursor: hand;" +
+            "-fx-padding: 5;"
+        );
         
-        // Style based on mute state
-        updateMuteButtonStyle(btn, currentlyMuted);
+        // Set initial icon based on current state
+        boolean currentlyMuted = SoundManager.getInstance().isMuted();
+        updateMuteButtonIcon(btn, currentlyMuted);
         
         // Toggle mute on click
         btn.setOnAction(e -> {
             SoundManager.getInstance().toggleMute();
             boolean isMuted = SoundManager.getInstance().isMuted();
-            btn.setText(isMuted ? "Unmute" : "Mute");
-            updateMuteButtonStyle(btn, isMuted);
+            updateMuteButtonIcon(btn, isMuted);
             System.out.println("[DEBUG] Mute toggled. Now muted: " + isMuted);
         });
+        
+        // Hover effect
+        btn.setOnMouseEntered(e -> btn.setOpacity(0.7));
+        btn.setOnMouseExited(e -> btn.setOpacity(1.0));
         
         return btn;
     }
     
     /**
-     * Update the mute button style based on mute state.
+     * Update the mute button icon based on mute state.
      */
-    private void updateMuteButtonStyle(Button btn, boolean isMuted) {
-        String baseColor = isMuted ? "#e74c3c" : "#3498db";  // Red when muted, blue when unmuted
-        String hoverColor = isMuted ? "#ec7063" : "#5dade2";
-        
-        btn.setStyle(
-            "-fx-background-color: " + baseColor + ";" +
-            "-fx-text-fill: white;" +
-            "-fx-background-radius: 5;" +
-            "-fx-cursor: hand;"
-        );
-        
-        // Hover effect
-        btn.setOnMouseEntered(ev -> 
-            btn.setStyle(
-                "-fx-background-color: " + hoverColor + ";" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 5;" +
-                "-fx-cursor: hand;"
-            )
-        );
-        btn.setOnMouseExited(ev -> 
-            btn.setStyle(
-                "-fx-background-color: " + baseColor + ";" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 5;" +
-                "-fx-cursor: hand;"
-            )
-        );
+    private void updateMuteButtonIcon(Button btn, boolean isMuted) {
+        try {
+            String iconPath = isMuted ? "/icons/muted.png" : "/icons/unmuted.png";
+            javafx.scene.image.Image img = new javafx.scene.image.Image(
+                getClass().getResourceAsStream(iconPath)
+            );
+            javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(img);
+            iv.setFitWidth(28);
+            iv.setFitHeight(28);
+            iv.setPreserveRatio(true);
+            btn.setGraphic(iv);
+        } catch (Exception e) {
+            // Fallback to text if icons not found
+            btn.setText(isMuted ? "🔇" : "🔊");
+            btn.setGraphic(null);
+        }
     }
     
     /**
@@ -296,7 +320,29 @@ public class GameView extends StackPane {
         GameController.ActionResult result = null;
         
         if (isRightClick) {
+            // Check if tile was flagged BEFORE action to detect unflagging
+            com.minesweeper.model.tile.Tile tileBefore = gameManager.getBoard(playerNum).getTile(row, col);
+            boolean wasFlagged = tileBefore.getState() == com.minesweeper.model.tile.TileState.FLAGGED;
+            
             result = gameController.handleRightClick(playerNum, row, col);
+            
+            // Play flagging/unflagging sounds based on result
+            if (result != null && result.isSuccess()) {
+                com.minesweeper.model.tile.Tile tileAfter = gameManager.getBoard(playerNum).getTile(row, col);
+                boolean isFlaggedNow = tileAfter.getState() == com.minesweeper.model.tile.TileState.FLAGGED;
+                
+                if (wasFlagged && !isFlaggedNow) {
+                    // Tile was unflagged
+                    SoundManager.getInstance().playUnflag();
+                } else if (!wasFlagged && isFlaggedNow) {
+                    // Tile was flagged - check if correct or wrong
+                    if (tileAfter.getType() == com.minesweeper.model.tile.TileType.MINE) {
+                        SoundManager.getInstance().playMineDefuse();
+                    } else {
+                        SoundManager.getInstance().playBadFlagging();
+                    }
+                }
+            }
         } else {
             // Check state before action
             com.minesweeper.model.tile.Tile tile = gameManager.getBoard(playerNum).getTile(row, col);
@@ -308,15 +354,22 @@ public class GameView extends StackPane {
             } else {
                 // Reveal (Standard Move)
                 result = gameController.handleLeftClick(playerNum, row, col);
+                
+                // Play appropriate sound
+                if (result != null && result.isSuccess()) {
+                    if (result.getMessage().contains("BOOM")) {
+                        SoundManager.getInstance().playExplosion();
+                    } else {
+                        // Successful tile reveal (not a mine)
+                        SoundManager.getInstance().playTileReveal();
+                    }
+                }
             }
         }
         
         // Updated to use strict types
         if (result != null) {
-            // Play explosion sound when mine is hit
-            if (result.getMessage().contains("BOOM")) {
-                SoundManager.getInstance().playExplosion();
-            }
+            // Moved explosion sound into the reveal block above
             showActionFeedback(result.getMessage(), result.getFeedbackType());
         }
         
@@ -364,7 +417,14 @@ public class GameView extends StackPane {
             if (tile instanceof com.minesweeper.model.tile.SurpriseTile) {
                 GameController.ActionResult res = gameController.activateSurprise(playerNum, row, col);
                 if (res.isSuccess()) {
-                    SoundManager.getInstance().playSurprise();
+                    // Play appropriate sound based on surprise outcome
+                    if (res.getFeedbackType() == GameController.FeedbackType.POSITIVE) {
+                        SoundManager.getInstance().playGoodSurprise();
+                    } else if (res.getFeedbackType() == GameController.FeedbackType.NEGATIVE) {
+                        SoundManager.getInstance().playBadSurprise();
+                    } else {
+                        SoundManager.getInstance().playSurprise(); // Neutral fallback
+                    }
                     statsPanel.showHeartConversionFeedback(); 
                 }
                 showActionFeedback(res.getMessage(), res.getFeedbackType());

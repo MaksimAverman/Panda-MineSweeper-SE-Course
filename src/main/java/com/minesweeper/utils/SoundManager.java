@@ -30,6 +30,12 @@ public class SoundManager {
     private AudioClip correctAnswerClip;
     private AudioClip incorrectAnswerClip;
     private AudioClip surpriseClip;
+    private AudioClip goodSurpriseClip;
+    private AudioClip badSurpriseClip;
+    private AudioClip tileRevealClip;
+    private AudioClip mineDefuseClip;
+    private AudioClip badFlaggingClip;
+    private AudioClip unflagClip;
     
     // Sound paths
     private static final String SOUNDS_PATH = "/sounds/";
@@ -39,6 +45,12 @@ public class SoundManager {
     private static final String CORRECT_ANSWER_SOUND = "correct.wav";
     private static final String INCORRECT_ANSWER_SOUND = "incorrect.wav";
     private static final String SURPRISE_SOUND = "surprise.wav";
+    private static final String GOOD_SURPRISE_SOUND = "Good_Surprise.wav";
+    private static final String BAD_SURPRISE_SOUND = "Bad_Surprise.wav";
+    private static final String TILE_REVEAL_SOUND = "tile_Reveal.wav";
+    private static final String MINE_DEFUSE_SOUND = "Mine_defuse.wav";
+    private static final String BAD_FLAGGING_SOUND = "bad_Flagging.wav";
+    private static final String UNFLAG_SOUND = "unflag.wav";
     
     /**
      * Private constructor - loads all sound effects.
@@ -70,6 +82,12 @@ public class SoundManager {
         correctAnswerClip = loadClip(CORRECT_ANSWER_SOUND);
         incorrectAnswerClip = loadClip(INCORRECT_ANSWER_SOUND);
         surpriseClip = loadClip(SURPRISE_SOUND);
+        goodSurpriseClip = loadClip(GOOD_SURPRISE_SOUND);
+        badSurpriseClip = loadClip(BAD_SURPRISE_SOUND);
+        tileRevealClip = loadClip(TILE_REVEAL_SOUND);
+        mineDefuseClip = loadClip(MINE_DEFUSE_SOUND);
+        badFlaggingClip = loadClip(BAD_FLAGGING_SOUND);
+        unflagClip = loadClip(UNFLAG_SOUND);
     }
     
     /**
@@ -135,11 +153,67 @@ public class SoundManager {
     }
     
     /**
-     * Play the surprise sound effect.
+     * Play the surprise sound effect (generic).
      * Used when a surprise tile is activated.
      */
     public void playSurprise() {
         playClip(surpriseClip);
+    }
+    
+    /**
+     * Play the good surprise sound effect.
+     * Used when a positive surprise is received (hearts gained).
+     */
+    public void playGoodSurprise() {
+        if (goodSurpriseClip != null) {
+            playClip(goodSurpriseClip);
+        } else {
+            playSurprise(); // Fallback
+        }
+    }
+    
+    /**
+     * Play the bad surprise sound effect.
+     * Used when a negative surprise is received (hearts lost).
+     */
+    public void playBadSurprise() {
+        if (badSurpriseClip != null) {
+            playClip(badSurpriseClip);
+        } else {
+            playSurprise(); // Fallback
+        }
+    }
+    
+    /**
+     * Play the tile reveal sound effect.
+     * Used when a non-mine tile is revealed.
+     */
+    public void playTileReveal() {
+        playClip(tileRevealClip);
+    }
+    
+    /**
+     * Play the mine defuse sound effect.
+     * Used when correctly flagging a mine.
+     */
+    public void playMineDefuse() {
+        playClip(mineDefuseClip);
+    }
+    
+    /**
+     * Play the bad flagging sound effect.
+     * Used when incorrectly flagging a non-mine tile.
+     */
+    public void playBadFlagging() {
+        playClip(badFlaggingClip);
+    }
+    
+    /**
+     * Play the unflag sound effect.
+     * Used when removing a flag from a tile.
+     */
+    public void playUnflag() {
+        playClip(unflagClip);
     }
     
     /**

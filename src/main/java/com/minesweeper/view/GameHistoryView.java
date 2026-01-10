@@ -8,6 +8,8 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -18,10 +20,10 @@ import java.util.List;
 
 /**
  * View for displaying game history and statistics.
- * JavaFX implementation matching the dark theme design.
+ * JavaFX implementation with desert theme and background image.
  * Implements FR-UI-009: Game History View.
  */
-public class GameHistoryView extends VBox {
+public class GameHistoryView extends StackPane {
 
     private TableView<GameRecordProxy> historyTable;
     private Runnable onBackAction;
@@ -33,50 +35,67 @@ public class GameHistoryView extends VBox {
     private Label highScoreLabel;
 
     public GameHistoryView() {
-        // Layout configuration
-        setSpacing(20);
-        setPadding(new Insets(30));
-        setAlignment(Pos.TOP_CENTER);
+        // Setup background image
+        setupImageBackground();
         
-        // CSS Style classes (assuming style.css exists or inline styles)
-        setStyle("-fx-background-color: #1c2129;"); // Dark blue-grey BG
+        // Content container with semi-transparent overlay
+        VBox contentBox = new VBox();
+        contentBox.setSpacing(20);
+        contentBox.setPadding(new Insets(30));
+        contentBox.setAlignment(Pos.TOP_CENTER);
+        contentBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.5);");
 
         // --- Header Section ---
         BorderPane headerPane = new BorderPane();
         headerPane.setPadding(new Insets(0, 0, 20, 0));
         
-        VBox titleContainer = new VBox(5);
-        Label titleLabel = new Label("Game History & Stats");
-        titleLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 28));
-        titleLabel.setTextFill(Color.web("#FFC107")); // Amber/Gold
+        // Banner image instead of text header
+        ImageView titleBanner = null;
+        try {
+            Image bannerImg = new Image(getClass().getResourceAsStream("/buttons/game_hisory.png"));
+            titleBanner = new ImageView(bannerImg);
+            titleBanner.setPreserveRatio(true);
+            titleBanner.setFitHeight(80);
+        } catch (Exception e) {
+            System.err.println("Could not load banner: " + e.getMessage());
+        }
         
-        Label subtitleLabel = new Label("View your past game results and high scores");
-        subtitleLabel.setFont(Font.font("Segoe UI", 14));
-        subtitleLabel.setTextFill(Color.WHITE); // White text on dark background
-        
-        titleContainer.getChildren().addAll(titleLabel, subtitleLabel);
-        
-        Button backButton = new Button("← Back");
-        backButton.setStyle(
-            "-fx-background-color: #242B36; " +
-            "-fx-text-fill: #E6E6E6; " +
-            "-fx-border-color: #646464; " +
-            "-fx-font-size: 14px; " +
-            "-fx-cursor: hand;"
-        );
+        // Image back button
+        Button backButton = new Button();
+        backButton.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-padding: 0;");
+        try {
+            Image backImg = new Image(getClass().getResourceAsStream("/buttons/Back.png"));
+            ImageView backIv = new ImageView(backImg);
+            backIv.setPreserveRatio(true);
+            backIv.setFitHeight(45);
+            backButton.setGraphic(backIv);
+        } catch (Exception e) {
+            backButton.setText("← Back");
+            backButton.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white;");
+        }
+        backButton.setOnMouseEntered(e -> backButton.setOpacity(0.8));
+        backButton.setOnMouseExited(e -> backButton.setOpacity(1.0));
         backButton.setOnAction(e -> {
             if (onBackAction != null) onBackAction.run();
         });
         
-        headerPane.setLeft(titleContainer);
+        if (titleBanner != null) {
+            headerPane.setLeft(titleBanner);
+        }
         headerPane.setRight(backButton);
         
-        getChildren().add(headerPane);
+        contentBox.getChildren().add(headerPane);
 
         // --- Table Section ---
         historyTable = new TableView<>();
         historyTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        historyTable.setStyle("-fx-base: #242B36; -fx-control-inner-background: #242B36; -fx-background-color: #242B36;");
+        historyTable.setStyle(
+            "-fx-base: #FFF8E7; " +
+            "-fx-control-inner-background: #FFF8E7; " +
+            "-fx-background-color: #FFF8E7; " +
+            "-fx-font-size: 14px; " +
+            "-fx-font-weight: bold;"
+        );
         
         TableColumn<GameRecordProxy, String> timestampCol = new TableColumn<>("Timestamp");
         timestampCol.setCellValueFactory(new PropertyValueFactory<>("timestamp"));
@@ -122,7 +141,7 @@ public class GameHistoryView extends VBox {
         
         // Make table grow
         VBox.setVgrow(historyTable, Priority.ALWAYS);
-        getChildren().add(historyTable);
+        contentBox.getChildren().add(historyTable);
 
         // --- Stats Section ---
         HBox statsPanel = new HBox(20);
@@ -134,7 +153,29 @@ public class GameHistoryView extends VBox {
         defeatsLabel = createStatCard("Defeats", "0", statsPanel, Color.web("#F44336"));
         highScoreLabel = createStatCard("High Score", "0", statsPanel, Color.web("#FFC107"));
         
-        getChildren().add(statsPanel);
+        contentBox.getChildren().add(statsPanel);
+        
+        // Add content on top of background
+        getChildren().add(contentBox);
+    }
+    
+    /**
+     * Setup the image background.
+     */
+    private void setupImageBackground() {
+        try {
+            Image bgImage = new Image(getClass().getResourceAsStream("/game_background.png"));
+            ImageView bgView = new ImageView(bgImage);
+            
+            bgView.setPreserveRatio(false);
+            bgView.fitWidthProperty().bind(widthProperty());
+            bgView.fitHeightProperty().bind(heightProperty());
+            
+            getChildren().add(bgView);
+        } catch (Exception e) {
+            System.err.println("Could not load background image: " + e.getMessage());
+            setStyle("-fx-background-color: #C49A6C;");
+        }
     }
     
     public void setOnBackAction(Runnable action) {
@@ -184,20 +225,21 @@ public class GameHistoryView extends VBox {
         card.setPadding(new Insets(15));
         card.setPrefWidth(200);
         card.setStyle(
-            "-fx-background-color: #242B36; " +
-            "-fx-border-color: #3C3C3C; " +
-            "-fx-border-width: 1; " +
-            "-fx-border-radius: 5; " +
-            "-fx-background-radius: 5;"
+            "-fx-background-color: #FFF8E7; " +
+            "-fx-border-color: #C9A86C; " +
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 8; " +
+            "-fx-background-radius: 8;"
         );
         
         Label valLabel = new Label(initialValue);
-        valLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 24));
-        valLabel.setTextFill(valueColor != null ? valueColor : Color.WHITE);
+        valLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 28));
+        // Use dark color for "Games Played" (null valueColor), otherwise use provided color
+        valLabel.setTextFill(valueColor != null ? valueColor : Color.web("#3D2914"));
         
         Label titleLabel = new Label(title);
-        titleLabel.setFont(Font.font("Segoe UI", 12));
-        titleLabel.setTextFill(Color.WHITE);
+        titleLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+        titleLabel.setTextFill(Color.web("#3D2914")); // Dark brown text
         
         card.getChildren().addAll(valLabel, titleLabel);
         parent.getChildren().add(card);

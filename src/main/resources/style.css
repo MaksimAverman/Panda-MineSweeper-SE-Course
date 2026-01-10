@@ -1,384 +1,621 @@
-/* Main Application Background */
+/* ============================================
+   🐼 PANDA MINESWEEPER - 3D CARTOON DESERT THEME
+   ============================================ */
+
+/* === MAIN BACKGROUND - Desert Canyon Gradient === */
 .root {
-    -fx-background-color: linear-gradient(to bottom, #1e1e1e, #2c3e50);
-    -fx-font-family: 'Arial';
+    -fx-background-color: linear-gradient(to bottom, 
+        #87CEEB 0%,      /* Sky blue */
+        #F4A460 40%,     /* Sandy brown */
+        #CD853F 70%,     /* Peru/canyon */
+        #8B4513 100%);   /* Saddle brown */
+    -fx-font-family: 'Segoe UI', 'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif;
 }
 
-/* --- Labels --- */
+/* === LABELS - Cartoon Style === */
 
 .title-label {
-    -fx-text-fill: #f1c40f;
-    /* Gold */
-    -fx-font-size: 36px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 42px;
     -fx-font-weight: bold;
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.6), 10, 0, 0, 0);
+    -fx-effect: dropshadow(three-pass-box, #8B4513, 4, 0, 2, 2),
+                dropshadow(gaussian, #F39C12, 20, 0.5, 0, 0);
 }
 
 .subtitle-label {
-    -fx-text-fill: #ecf0f1;
-    -fx-font-size: 16px;
+    -fx-text-fill: #FFF8DC;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 3, 0, 1, 1);
 }
 
 .section-header {
-    -fx-text-fill: #f1c40f;
-    -fx-font-size: 24px;
+    -fx-text-fill: #F39C12;
+    -fx-font-size: 26px;
     -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, #8B4513, 3, 0, 1, 1);
 }
 
 .text-content {
-    -fx-text-fill: white;
-    -fx-font-size: 14px;
+    -fx-text-fill: #FFF8DC;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
 }
 
 .input-label {
-    -fx-text-fill: #f1c40f;
-    -fx-font-size: 14px;
+    -fx-text-fill: #F39C12;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 2, 0, 1, 1);
 }
 
-/* --- Buttons --- */
+/* === BUTTONS - 3D Cartoon Style === */
 
 .menu-button {
-    -fx-background-color: linear-gradient(to bottom, #3498db, #2980b9);
+    -fx-background-color: 
+        linear-gradient(to bottom, #5DADE2, #3498DB 50%, #2980B9);
     -fx-text-fill: white;
-    -fx-font-size: 16px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-background-radius: 8;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+    -fx-border-color: #1A5276;
+    -fx-border-width: 3;
     -fx-cursor: hand;
-    -fx-pref-height: 50;
-    -fx-pref-width: 300;
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);
+    -fx-pref-height: 55;
+    -fx-pref-width: 320;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 3, 4),
+                innershadow(three-pass-box, rgba(255,255,255,0.3), 2, 0, 0, 1);
 }
 
 .menu-button:hover {
-    -fx-background-color: linear-gradient(to bottom, #5dade2, #3498db);
-    -fx-scale-x: 1.02;
-    -fx-scale-y: 1.02;
+    -fx-background-color: 
+        linear-gradient(to bottom, #85C1E9, #5DADE2 50%, #3498DB);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(three-pass-box, #3498DB, 15, 0.5, 0, 0),
+                dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 3, 4);
 }
 
 .menu-button:pressed {
-    -fx-background-color: #2980b9;
-    -fx-scale-x: 0.98;
-    -fx-scale-y: 0.98;
+    -fx-background-color: 
+        linear-gradient(to bottom, #2980B9, #1A5276);
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+    -fx-effect: innershadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 2, 2);
 }
 
 .action-button {
-    -fx-background-color: #27ae60;
+    -fx-background-color: 
+        linear-gradient(to bottom, #58D68D, #2ECC71 50%, #27AE60);
     -fx-text-fill: white;
     -fx-font-weight: bold;
-    -fx-background-radius: 5;
+    -fx-font-size: 18px;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+    -fx-border-color: #1E8449;
+    -fx-border-width: 3;
     -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 3, 4);
 }
 
 .action-button:hover {
-    -fx-background-color: #2ecc71;
+    -fx-background-color: 
+        linear-gradient(to bottom, #82E0AA, #58D68D 50%, #2ECC71);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(three-pass-box, #2ECC71, 15, 0.5, 0, 0);
 }
 
 .secondary-button {
-    -fx-background-color: #7f8c8d;
+    -fx-background-color: 
+        linear-gradient(to bottom, #ABB2B9, #7F8C8D 50%, #566573);
     -fx-text-fill: white;
-    -fx-background-radius: 5;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: #34495E;
+    -fx-border-width: 2;
     -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 2, 2);
 }
 
 .secondary-button:hover {
-    -fx-background-color: #95a5a6;
+    -fx-background-color: 
+        linear-gradient(to bottom, #D5D8DC, #ABB2B9 50%, #7F8C8D);
+    -fx-scale-x: 1.03;
+    -fx-scale-y: 1.03;
 }
 
 .admin-button {
-    -fx-background-color: linear-gradient(to bottom, #9b59b6, #8e44ad);
+    -fx-background-color: 
+        linear-gradient(to bottom, #BB8FCE, #9B59B6 50%, #7D3C98);
+    -fx-border-color: #5B2C6F;
 }
 
 .exit-button {
-    -fx-background-color: #34495e;
-    -fx-border-color: #7f8c8d;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
+    -fx-background-color: 
+        linear-gradient(to bottom, #F1948A, #E74C3C 50%, #C0392B);
+    -fx-border-color: #922B21;
+    -fx-border-width: 3;
+    -fx-border-radius: 25;
+    -fx-background-radius: 25;
 }
 
 .exit-button:hover {
-    -fx-background-color: #2c3e50;
+    -fx-background-color: 
+        linear-gradient(to bottom, #F5B7B1, #F1948A 50%, #E74C3C);
+    -fx-effect: dropshadow(three-pass-box, #E74C3C, 12, 0.5, 0, 0);
 }
 
-
-/* --- Containers/Panels --- */
+/* === CONTAINERS/PANELS - Desert Theme === */
 
 .setup-card {
-    -fx-background-color: #2c3e50;
-    -fx-background-radius: 15;
-    -fx-border-color: #f1c40f;
-    -fx-border-width: 2;
-    -fx-border-radius: 15;
-    -fx-padding: 30;
-    -fx-effect: dropshadow(three-pass-box, rgba(241, 196, 15, 0.2), 20, 0, 0, 0);
+    -fx-background-color: 
+        linear-gradient(to bottom, rgba(205,133,63,0.9), rgba(139,69,19,0.9));
+    -fx-background-radius: 25;
+    -fx-border-color: #F39C12;
+    -fx-border-width: 4;
+    -fx-border-radius: 25;
+    -fx-padding: 35;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 25, 0, 5, 8),
+                innershadow(three-pass-box, rgba(255,255,255,0.15), 5, 0, 0, 2);
 }
 
 .stats-panel {
-    -fx-background-color: #2c3e50;
-    -fx-background-radius: 0 0 15 15;
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.4), 10, 0, 0, 5);
+    -fx-background-color: 
+        linear-gradient(to right, rgba(139,69,19,0.95), rgba(160,82,45,0.95), rgba(139,69,19,0.95));
+    -fx-background-radius: 0 0 20 20;
+    -fx-border-color: #F39C12;
+    -fx-border-width: 0 3 3 3;
+    -fx-border-radius: 0 0 20 20;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 15, 0, 0, 8);
 }
 
 .board-area {
-    -fx-padding: 20;
+    -fx-padding: 25;
+    -fx-background-color: transparent;
 }
 
 .board-container {
-    -fx-background-color: rgba(255, 255, 255, 0.05);
-    -fx-background-radius: 10;
-    -fx-padding: 10;
+    -fx-background-color: 
+        linear-gradient(to bottom, rgba(244,164,96,0.4), rgba(210,105,30,0.4));
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(139,69,19,0.6);
+    -fx-border-width: 3;
+    -fx-border-radius: 20;
+    -fx-padding: 15;
+    -fx-effect: innershadow(three-pass-box, rgba(0,0,0,0.2), 10, 0, 3, 3);
 }
 
 .active-board {
-    -fx-border-color: #f1c40f;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
-    -fx-effect: dropshadow(three-pass-box, rgba(241, 196, 15, 0.3), 15, 0, 0, 0);
+    -fx-border-color: #F39C12;
+    -fx-border-width: 4;
+    -fx-border-radius: 20;
+    -fx-effect: dropshadow(three-pass-box, #F39C12, 25, 0.6, 0, 0),
+                innershadow(three-pass-box, rgba(243,156,18,0.3), 15, 0, 0, 0);
 }
 
-/* --- Controls Inputs --- */
+/* === FORM INPUTS - Cartoon Style === */
 
 .text-field {
-    -fx-background-color: #34495e;
-    -fx-text-fill: white;
-    -fx-prompt-text-fill: #7f8c8d;
-    -fx-background-radius: 5;
-    -fx-border-color: #7f8c8d;
-    -fx-border-radius: 5;
+    -fx-background-color: 
+        linear-gradient(to bottom, #FFF8DC, #FAEBD7);
+    -fx-text-fill: #8B4513;
+    -fx-prompt-text-fill: #A0522D;
+    -fx-background-radius: 15;
+    -fx-border-color: #D2691E;
+    -fx-border-radius: 15;
+    -fx-border-width: 2;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-effect: innershadow(three-pass-box, rgba(0,0,0,0.1), 3, 0, 1, 1);
 }
 
 .text-field:focused {
-    -fx-border-color: #f1c40f;
+    -fx-border-color: #F39C12;
+    -fx-border-width: 3;
+    -fx-effect: dropshadow(three-pass-box, #F39C12, 10, 0.3, 0, 0);
 }
 
 .combo-box {
-    -fx-background-color: #34495e;
-    -fx-text-fill: white;
-    -fx-background-radius: 5;
-    -fx-border-color: #7f8c8d;
-    -fx-border-radius: 5;
+    -fx-background-color: 
+        linear-gradient(to bottom, #FFF8DC, #FAEBD7);
+    -fx-background-radius: 15;
+    -fx-border-color: #D2691E;
+    -fx-border-radius: 15;
+    -fx-border-width: 2;
 }
 
 .combo-box .list-cell {
-    -fx-text-fill: white;
+    -fx-text-fill: #8B4513;
+    -fx-font-weight: bold;
     -fx-background-color: transparent;
 }
 
-/* --- ComboBox Popup --- */
+/* === ComboBox Popup === */
 
 .combo-box-popup .list-view {
-    -fx-background-color: #34495e;
-    -fx-background-radius: 5;
-    -fx-border-color: #7f8c8d;
-    -fx-border-radius: 5;
+    -fx-background-color: #FFF8DC;
+    -fx-background-radius: 10;
+    -fx-border-color: #D2691E;
+    -fx-border-radius: 10;
+    -fx-border-width: 2;
 }
 
 .combo-box-popup .list-view .list-cell {
-    -fx-text-fill: white;
+    -fx-text-fill: #8B4513;
+    -fx-font-weight: bold;
     -fx-background-color: transparent;
-    -fx-padding: 5 10 5 10;
-}
-
-.combo-box-popup .list-view .list-cell:even,
-.combo-box-popup .list-view .list-cell:odd {
-    -fx-text-fill: white;
-    -fx-background-color: transparent;
+    -fx-padding: 8 12;
 }
 
 .combo-box-popup .list-view .list-cell:filled:selected,
 .combo-box-popup .list-view .list-cell:filled:hover {
-    -fx-background-color: #2980b9;
+    -fx-background-color: #F39C12;
     -fx-text-fill: white;
+    -fx-background-radius: 8;
 }
 
-/* --- Tile Buttons --- */
+/* === 3D TILE BUTTONS - The Star of the Show === */
 
 .tile-button {
-    -fx-background-color: linear-gradient(to bottom, #34495e, #2c3e50);
-    -fx-background-radius: 3;
-    -fx-border-color: #1a252f;
-    /* Darker border for contrast */
-    -fx-border-width: 1.5;
+    -fx-background-color: 
+        linear-gradient(to bottom, 
+            #A0522D 0%,      /* Top edge highlight */
+            #8B4513 15%,     /* Main color */
+            #6B3410 85%,     /* Darker bottom */
+            #4A2308 100%);   /* Bottom shadow */
+    -fx-background-radius: 8;
+    -fx-border-color: #3D1F0D;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
     -fx-font-weight: bold;
-    -fx-font-size: 14px;
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.3), 3, 0, 0, 1);
+    -fx-font-size: 16px;
+    -fx-text-fill: #FFF8DC;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.6), 6, 0, 2, 3),
+                innershadow(three-pass-box, rgba(255,255,255,0.2), 2, 0, 0, 1);
 }
 
 .tile-button:hover {
-    -fx-background-color: #465f75;
-    -fx-border-color: #f1c40f;
-    /* Highlight on hover */
+    -fx-background-color: 
+        linear-gradient(to bottom, 
+            #CD853F 0%,
+            #A0522D 15%,
+            #8B4513 85%,
+            #6B3410 100%);
+    -fx-border-color: #F39C12;
+    -fx-border-width: 3;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(three-pass-box, #F39C12, 12, 0.5, 0, 0),
+                dropshadow(three-pass-box, rgba(0,0,0,0.5), 8, 0, 3, 4);
 }
 
+.tile-button:pressed {
+    -fx-background-color: 
+        linear-gradient(to bottom, 
+            #5D3A1A 0%,
+            #4A2308 50%,
+            #3D1F0D 100%);
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+    -fx-effect: innershadow(three-pass-box, rgba(0,0,0,0.7), 5, 0, 2, 2);
+}
+
+/* Revealed Tile - Sandy/Light */
 .tile-revealed {
-    -fx-background-color: #ecf0f1;
-    -fx-border-color: #bdc3c7;
-    -fx-effect: none;
-    /* remove shadow for flat look */
+    -fx-background-color: 
+        linear-gradient(to bottom, #FFF8DC, #FAEBD7, #F5DEB3);
+    -fx-border-color: #D2B48C;
+    -fx-border-width: 1;
+    -fx-effect: innershadow(three-pass-box, rgba(0,0,0,0.15), 3, 0, 1, 1);
 }
 
-/* Question Tile */
+/* Question Tile - Vibrant Purple 3D Cube */
 .tile-question {
-    -fx-background-color: #8e44ad;
-    /* Purple Background */
+    -fx-background-color: 
+        linear-gradient(to bottom, 
+            #BB8FCE 0%,
+            #9B59B6 15%,
+            #7D3C98 85%,
+            #5B2C6F 100%);
     -fx-text-fill: white;
     -fx-font-weight: bold;
-    -fx-border-color: #6c3483;
-}
-
-/* Surprise Tile */
-.tile-surprise {
-    -fx-background-color: #d35400;
-    /* Orange Background */
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-border-color: #a04000;
-}
-
-.tile-revealed-1 {
-    -fx-text-fill: #2980b9;
-}
-
-.tile-revealed-2 {
-    -fx-text-fill: #27ae60;
-}
-
-.tile-revealed-3 {
-    -fx-text-fill: #e74c3c;
-}
-
-.tile-revealed-4 {
-    -fx-text-fill: #8e44ad;
-}
-
-.tile-revealed-5 {
-    -fx-text-fill: #d35400;
-}
-
-.tile-revealed-6 {
-    -fx-text-fill: #1abc9c;
-}
-
-.tile-revealed-7 {
-    -fx-text-fill: #2c3e50;
-}
-
-.tile-revealed-8 {
-    -fx-text-fill: #7f8c8d;
-}
-
-.tile-mine {
-    -fx-background-color: #c0392b !important;
-    /* Red background for mines - !important to override revealing styles */
-    -fx-text-fill: white;
-    -fx-border-color: #922b21;
-    -fx-opacity: 1.0;
-}
-
-
-.tile-flagged {
-    -fx-text-fill: #e74c3c;
-    -fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Arial';
-    /* Ensure emoji support */
-    -fx-background-color: rgba(231, 76, 60, 0.2);
-    /* Light red tint to ensure visibility if emoji fails */
-}
-
-/* Defused Mine Tile (Green Background/Text for positive feedback) */
-/* Defused Mine Tile (Green Background/Text for positive feedback) */
-.tile-mine-defused {
-    -fx-background-color: rgba(46, 204, 113, 0.2);
-    -fx-text-fill: #2ecc71;
-    -fx-font-size: 12px;
-    /* Slightly smaller to fit */
-    -fx-padding: 0;
-    /* Remove padding to maximize space */
-    -fx-border-color: #2ecc71;
-    -fx-border-width: 2;
-    -fx-effect: dropshadow(three-pass-box, rgba(46, 204, 113, 0.4), 10, 0, 0, 0);
-}
-
-/* --- Heart Bar --- */
-.heart-filled {
-    -fx-text-fill: #e74c3c;
     -fx-font-size: 18px;
-    -fx-effect: dropshadow(three-pass-box, rgba(231, 76, 60, 0.6), 5, 0, 0, 0);
+    -fx-border-color: #4A235A;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(three-pass-box, #9B59B6, 10, 0.4, 0, 0),
+                dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 2, 3);
+}
+
+.tile-question:hover {
+    -fx-scale-x: 1.08;
+    -fx-scale-y: 1.08;
+    -fx-effect: dropshadow(three-pass-box, #9B59B6, 20, 0.6, 0, 0);
+}
+
+/* Surprise Tile - Golden Yellow 3D Cube (Like Reference) */
+.tile-surprise {
+    -fx-background-color: 
+        linear-gradient(to bottom, 
+            #F7DC6F 0%,
+            #F1C40F 15%,
+            #D4AC0D 85%,
+            #B7950B 100%);
+    -fx-text-fill: #8B4513;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-border-color: #9A7D0A;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(three-pass-box, #F1C40F, 10, 0.4, 0, 0),
+                dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 2, 3);
+}
+
+.tile-surprise:hover {
+    -fx-scale-x: 1.08;
+    -fx-scale-y: 1.08;
+    -fx-effect: dropshadow(three-pass-box, #F1C40F, 20, 0.6, 0, 0);
+}
+
+/* Number Colors - Bold Cartoon Style */
+.tile-revealed-1 { -fx-text-fill: #2980B9; -fx-font-size: 20px; -fx-font-weight: bold; }
+.tile-revealed-2 { -fx-text-fill: #27AE60; -fx-font-size: 20px; -fx-font-weight: bold; }
+.tile-revealed-3 { -fx-text-fill: #E74C3C; -fx-font-size: 20px; -fx-font-weight: bold; }
+.tile-revealed-4 { -fx-text-fill: #8E44AD; -fx-font-size: 20px; -fx-font-weight: bold; }
+.tile-revealed-5 { -fx-text-fill: #D35400; -fx-font-size: 20px; -fx-font-weight: bold; }
+.tile-revealed-6 { -fx-text-fill: #1ABC9C; -fx-font-size: 20px; -fx-font-weight: bold; }
+.tile-revealed-7 { -fx-text-fill: #2C3E50; -fx-font-size: 20px; -fx-font-weight: bold; }
+.tile-revealed-8 { -fx-text-fill: #7F8C8D; -fx-font-size: 20px; -fx-font-weight: bold; }
+
+/* Mine Tile - Red Danger Robot Device */
+.tile-mine {
+    -fx-background-color: 
+        linear-gradient(to bottom, 
+            #F1948A 0%,
+            #E74C3C 15%,
+            #C0392B 85%,
+            #922B21 100%) !important;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-border-color: #641E16;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(three-pass-box, #E74C3C, 15, 0.5, 0, 0),
+                dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 2, 3);
+}
+
+/* Flagged Tile */
+.tile-flagged {
+    -fx-text-fill: #E74C3C;
+    -fx-font-size: 20px;
+    -fx-font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Arial';
+    -fx-background-color: 
+        linear-gradient(to bottom, 
+            rgba(231,76,60,0.3) 0%,
+            rgba(192,57,43,0.3) 100%);
+    -fx-border-color: #C0392B;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(three-pass-box, rgba(231,76,60,0.5), 8, 0, 0, 0);
+}
+
+/* Defused Mine - Green Success */
+.tile-mine-defused {
+    -fx-background-color: 
+        linear-gradient(to bottom, 
+            rgba(88,214,141,0.4) 0%,
+            rgba(46,204,113,0.4) 50%,
+            rgba(39,174,96,0.4) 100%);
+    -fx-text-fill: #27AE60;
+    -fx-font-size: 16px;
+    -fx-border-color: #27AE60;
+    -fx-border-width: 3;
+    -fx-effect: dropshadow(three-pass-box, #2ECC71, 15, 0.5, 0, 0);
+}
+
+/* === HEART BAR - Cartoon Style === */
+.heart-filled {
+    -fx-text-fill: #E74C3C;
+    -fx-font-size: 22px;
+    -fx-effect: dropshadow(three-pass-box, #E74C3C, 8, 0.5, 0, 0),
+                dropshadow(three-pass-box, rgba(0,0,0,0.3), 3, 0, 1, 1);
 }
 
 .heart-empty {
-    -fx-text-fill: #555;
-    -fx-font-size: 18px;
-    -fx-opacity: 0.5;
+    -fx-text-fill: #7F8C8D;
+    -fx-font-size: 22px;
+    -fx-opacity: 0.4;
 }
 
-/* --- Futuristic Menu (Glassmorphism) --- */
-.menu-glass-panel {
-    -fx-background-color: rgba(255, 255, 255, 0.1);
+/* === SCORE DISPLAY - Coin Style === */
+.score-display {
+    -fx-text-fill: #F1C40F;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, #B7950B, 3, 0, 1, 1),
+                dropshadow(three-pass-box, rgba(241,196,15,0.5), 10, 0.3, 0, 0);
+}
+
+/* === PLAYER LABELS - Panda Style === */
+.player-label {
+    -fx-text-fill: #FFF8DC;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 3, 0, 1, 1);
+}
+
+.player-label-active {
+    -fx-text-fill: #F1C40F;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, #F39C12, 10, 0.5, 0, 0),
+                dropshadow(three-pass-box, rgba(0,0,0,0.5), 3, 0, 1, 1);
+}
+
+/* === CONTROL BUTTONS (In-Game) === */
+.control-button {
+    -fx-background-color: 
+        linear-gradient(to bottom, #5DADE2, #3498DB 50%, #2980B9);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 15;
+    -fx-border-radius: 15;
+    -fx-border-color: #1A5276;
+    -fx-border-width: 2;
+    -fx-padding: 8 20;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 5, 0, 2, 2);
+}
+
+.control-button:hover {
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(three-pass-box, #3498DB, 12, 0.5, 0, 0);
+}
+
+/* === FEEDBACK MESSAGES === */
+.feedback-positive {
+    -fx-text-fill: #2ECC71;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, #27AE60, 8, 0.4, 0, 0);
+}
+
+.feedback-negative {
+    -fx-text-fill: #E74C3C;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, #C0392B, 8, 0.4, 0, 0);
+}
+
+.feedback-neutral {
+    -fx-text-fill: #F39C12;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, #D68910, 8, 0.4, 0, 0);
+}
+
+/* === DIALOGS - Cartoon Popup Style === */
+.dialog-pane {
+    -fx-background-color: 
+        linear-gradient(to bottom, #FFF8DC, #FAEBD7);
     -fx-background-radius: 20;
-    -fx-border-color: rgba(255, 255, 255, 0.2);
-    -fx-border-width: 1;
+    -fx-border-color: #D2691E;
+    -fx-border-width: 4;
     -fx-border-radius: 20;
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.4), 20, 0, 0, 10);
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 20, 0, 5, 8);
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: 
+        linear-gradient(to right, #8B4513, #A0522D, #8B4513);
+    -fx-background-radius: 16 16 0 0;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: #F1C40F;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+/* === GLASSMORPHISM MENU (Keep for compatibility) === */
+.menu-glass-panel {
+    -fx-background-color: rgba(139,69,19,0.7);
+    -fx-background-radius: 25;
+    -fx-border-color: #F39C12;
+    -fx-border-width: 3;
+    -fx-border-radius: 25;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 25, 0, 5, 8);
 }
 
 .menu-title-neon {
-    -fx-text-fill: #00ffff;
-    -fx-font-family: 'Segoe UI', sans-serif;
-    -fx-font-size: 48px;
+    -fx-text-fill: #F1C40F;
+    -fx-font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+    -fx-font-size: 52px;
     -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, #00ffff, 15, 0.5, 0, 0);
+    -fx-effect: dropshadow(three-pass-box, #8B4513, 5, 0, 2, 2),
+                dropshadow(gaussian, #F39C12, 20, 0.5, 0, 0);
 }
 
 .menu-subtitle-neon {
-    -fx-text-fill: #ff00ff;
+    -fx-text-fill: #FFF8DC;
     -fx-font-family: 'Segoe UI', sans-serif;
-    -fx-font-size: 18px;
-    -fx-effect: dropshadow(gaussian, #ff00ff, 10, 0.5, 0, 0);
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 3, 0, 1, 1);
 }
 
 .menu-button-neon {
-    -fx-background-color: rgba(0, 0, 0, 0.6);
-    -fx-text-fill: #00ffff;
-    -fx-font-size: 16px;
+    -fx-background-color: 
+        linear-gradient(to bottom, #5DADE2, #3498DB 50%, #2980B9);
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-border-color: #00ffff;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
+    -fx-border-color: #1A5276;
+    -fx-border-width: 3;
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
     -fx-cursor: hand;
-    -fx-pref-height: 50;
-    -fx-pref-width: 300;
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 255, 255, 0.3), 10, 0, 0, 0);
+    -fx-pref-height: 55;
+    -fx-pref-width: 320;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0, 3, 4);
 }
 
 .menu-button-neon:hover {
-    -fx-background-color: rgba(0, 255, 255, 0.2);
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 255, 255, 0.8), 15, 0, 0, 0);
+    -fx-background-color: 
+        linear-gradient(to bottom, #85C1E9, #5DADE2 50%, #3498DB);
+    -fx-effect: dropshadow(three-pass-box, #3498DB, 20, 0.5, 0, 0);
     -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
 }
 
 .menu-button-neon:pressed {
-    -fx-background-color: rgba(0, 255, 255, 0.4);
+    -fx-background-color: #2980B9;
     -fx-scale-x: 0.95;
     -fx-scale-y: 0.95;
 }
 
 .menu-button-neon-exit {
-    -fx-background-color: rgba(0, 0, 0, 0.6);
-    -fx-text-fill: #ff3333;
-    -fx-font-size: 16px;
+    -fx-background-color: 
+        linear-gradient(to bottom, #F1948A, #E74C3C 50%, #C0392B);
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-border-color: #ff3333;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
+    -fx-border-color: #922B21;
+    -fx-border-width: 3;
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
     -fx-cursor: hand;
-    -fx-pref-height: 50;
-    -fx-pref-width: 300;
+    -fx-pref-height: 55;
+    -fx-pref-width: 320;
 }
 
 .menu-button-neon-exit:hover {
-    -fx-background-color: rgba(255, 51, 51, 0.2);
-    -fx-effect: dropshadow(three-pass-box, rgba(255, 51, 51, 0.8), 15, 0, 0, 0);
+    -fx-background-color: 
+        linear-gradient(to bottom, #F5B7B1, #F1948A 50%, #E74C3C);
+    -fx-effect: dropshadow(three-pass-box, #E74C3C, 15, 0.5, 0, 0);
+}
+
+/* === SCROLLBAR - Desert Theme === */
+.scroll-bar {
+    -fx-background-color: rgba(139,69,19,0.3);
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: 
+        linear-gradient(to right, #D2691E, #CD853F, #D2691E);
+    -fx-background-radius: 10;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #F39C12;
+}
+
+/* === MINE COUNTER LABEL === */
+.mine-counter {
+    -fx-text-fill: #E74C3C;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 3, 0, 1, 1);
 }
