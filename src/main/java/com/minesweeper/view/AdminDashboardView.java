@@ -16,7 +16,9 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Main dashboard for Admin Question Management.
@@ -41,7 +43,14 @@ public class AdminDashboardView extends BorderPane {
     private Runnable onAddHandler;
     private Runnable onSaveHandler;
     private Runnable onBackHandler;
+    
+    // Filter components
+    private ObservableList<Question> allQuestions;
+    private ComboBox<String> difficultyFilter;
+    private TextField questionSearchField;
+    private TextField answerSearchField;
     private Runnable onResetHandler;
+    
 
     public AdminDashboardView() {
         setStyle("-fx-background-color: #C49A6C;"); // Desert brown theme
@@ -161,7 +170,10 @@ public class AdminDashboardView extends BorderPane {
         warningLabel.setManaged(false); // Don't take space when hidden
         warningLabel.setWrapText(true);
         
-        headerBox.getChildren().addAll(headerStack, actionBar, warningLabel);
+        // Filter Panel
+        HBox filterPanel = createFilterPanel();
+        
+        headerBox.getChildren().addAll(headerStack, actionBar, warningLabel, filterPanel);
         setTop(headerBox);
 
         // --- Center List ---
@@ -239,10 +251,8 @@ public class AdminDashboardView extends BorderPane {
     // --- Public methods for Controller ---
     
     public void setQuestions(ObservableList<Question> questions) {
-        questionsContainer.getChildren().clear();
-        for (Question q : questions) {
-            questionsContainer.getChildren().add(createQuestionCard(q));
-        }
+        this.allQuestions = questions;
+        filterQuestions(); // Apply current filter (or show all if no filter)
     }
     
     public void updateStats(int total, int easy, int medium, int hard) {
@@ -309,6 +319,191 @@ public class AdminDashboardView extends BorderPane {
         } else {
             mainTitle.setText(TITLE_BASE);
             mainTitle.setTextFill(Color.web("#3D2914")); // Original color
+        }
+    }
+    
+    // --- Filter Methods ---
+    
+    /**
+     * Create the filter panel with difficulty dropdown, question search, answer search, and clear button.
+     */
+    private HBox createFilterPanel() {
+        HBox filterPanel = new HBox(10);
+        filterPanel.setAlignment(Pos.CENTER_LEFT);
+        filterPanel.setPadding(new Insets(10, 0, 10, 0));
+        
+        // Difficulty filter label
+        Label diffLabel = new Label("Difficulty:");
+        diffLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+        diffLabel.setTextFill(Color.web("#3D2914"));
+        
+        // Difficulty filter combo box
+        difficultyFilter = new ComboBox<>();
+        difficultyFilter.getItems().addAll(
+            "All Difficulties",
+            "Easy",
+            "Intermediate",
+            "Hard",
+            "Expert"
+        );
+        difficultyFilter.setValue("All Difficulties");
+        difficultyFilter.setStyle(
+            "-fx-background-color: #FFF8E7; " +
+            "-fx-border-color: #C9A86C; " +
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-font-size: 12px;"
+        );
+        difficultyFilter.setOnAction(e -> filterQuestions());
+        
+        // Question search label
+        Label questionLabel = new Label("Question:");
+        questionLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+        questionLabel.setTextFill(Color.web("#3D2914"));
+        
+        // Question search text field
+        questionSearchField = new TextField();
+        questionSearchField.setPromptText("Search question...");
+        questionSearchField.setPrefWidth(150);
+        questionSearchField.setStyle(
+            "-fx-background-color: #FFF8E7; " +
+            "-fx-border-color: #C9A86C; " +
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-font-size: 12px;"
+        );
+        questionSearchField.textProperty().addListener((obs, oldVal, newVal) -> filterQuestions());
+        
+        // Answer search label
+        Label answerLabel = new Label("Answer:");
+        answerLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+        answerLabel.setTextFill(Color.web("#3D2914"));
+        
+        // Answer search text field
+        answerSearchField = new TextField();
+        answerSearchField.setPromptText("Search answers...");
+        answerSearchField.setPrefWidth(150);
+        answerSearchField.setStyle(
+            "-fx-background-color: #FFF8E7; " +
+            "-fx-border-color: #C9A86C; " +
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-font-size: 12px;"
+        );
+        answerSearchField.textProperty().addListener((obs, oldVal, newVal) -> filterQuestions());
+        
+        // Clear button
+        Button clearButton = new Button("Clear");
+        clearButton.setStyle(
+            "-fx-background-color: #C9A86C; " +
+            "-fx-text-fill: #3D2914; " +
+            "-fx-font-weight: bold; " +
+            "-fx-font-size: 12px; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-cursor: hand; " +
+            "-fx-padding: 5 15;"
+        );
+        clearButton.setOnMouseEntered(e -> clearButton.setStyle(
+            "-fx-background-color: #D4B896; " +
+            "-fx-text-fill: #3D2914; " +
+            "-fx-font-weight: bold; " +
+            "-fx-font-size: 12px; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-cursor: hand; " +
+            "-fx-padding: 5 15;"
+        ));
+        clearButton.setOnMouseExited(e -> clearButton.setStyle(
+            "-fx-background-color: #C9A86C; " +
+            "-fx-text-fill: #3D2914; " +
+            "-fx-font-weight: bold; " +
+            "-fx-font-size: 12px; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-cursor: hand; " +
+            "-fx-padding: 5 15;"
+        ));
+        clearButton.setOnAction(e -> {
+            difficultyFilter.setValue("All Difficulties");
+            questionSearchField.clear();
+            answerSearchField.clear();
+            filterQuestions();
+        });
+        
+        filterPanel.getChildren().addAll(
+            diffLabel, difficultyFilter,
+            questionLabel, questionSearchField,
+            answerLabel, answerSearchField,
+            clearButton
+        );
+        return filterPanel;
+    }
+    
+    /**
+     * Filter the questions based on current filter settings.
+     */
+    private void filterQuestions() {
+        if (allQuestions == null) return;
+        
+        String diffFilter = difficultyFilter.getValue();
+        String questionText = questionSearchField.getText().toLowerCase().trim();
+        String answerText = answerSearchField.getText().toLowerCase().trim();
+        
+        List<Question> filtered = allQuestions.stream()
+            .filter(q -> matchesDifficulty(q, diffFilter))
+            .filter(q -> matchesQuestion(q, questionText))
+            .filter(q -> matchesAnswer(q, answerText))
+            .collect(Collectors.toList());
+        
+        displayFilteredQuestions(filtered);
+    }
+    
+    /**
+     * Check if the question matches the difficulty filter.
+     */
+    private boolean matchesDifficulty(Question q, String diffFilter) {
+        if ("All Difficulties".equals(diffFilter)) {
+            return true;
+        }
+        return q.difficulty().toString().equalsIgnoreCase(diffFilter);
+    }
+    
+    /**
+     * Check if the question prompt contains the search text.
+     */
+    private boolean matchesQuestion(Question q, String searchText) {
+        if (searchText.isEmpty()) {
+            return true;
+        }
+        return q.prompt().toLowerCase().contains(searchText);
+    }
+    
+    /**
+     * Check if any of the question's answer options contain the search text.
+     */
+    private boolean matchesAnswer(Question q, String searchText) {
+        if (searchText.isEmpty()) {
+            return true;
+        }
+        for (String option : q.options()) {
+            if (option.toLowerCase().contains(searchText)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    /**
+     * Display the filtered questions in the container.
+     */
+    private void displayFilteredQuestions(List<Question> questions) {
+        questionsContainer.getChildren().clear();
+        for (Question q : questions) {
+            questionsContainer.getChildren().add(createQuestionCard(q));
         }
     }
     
