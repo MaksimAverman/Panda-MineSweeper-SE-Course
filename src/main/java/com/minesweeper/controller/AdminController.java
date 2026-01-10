@@ -79,11 +79,19 @@ public class AdminController {
         dashboardView.setOnEdit(this::handleEditQuestion);
         dashboardView.setOnDelete(this::handleDeleteQuestion);
         dashboardView.setOnSave(this::handleSaveChanges);
+        dashboardView.setOnReset(this::handleResetQuestions);
         
         // Initial Data Load
         refreshDashboard();
         
-        
+        // Switch view
+        if (primaryStage.getScene() != null) {
+            primaryStage.getScene().setRoot(dashboardView);
+        } else {
+            // Fallback if no scene exists (unlikely given flow)
+            javafx.scene.Scene scene = new javafx.scene.Scene(dashboardView);
+            primaryStage.setScene(scene);
+        }
     }
     
     // --- Public interface for Main ---
@@ -115,6 +123,7 @@ public class AdminController {
         view.setOnEdit(this::handleEditQuestion);
         view.setOnDelete(this::handleDeleteQuestion);
         view.setOnSave(this::handleSaveChanges);
+        view.setOnReset(this::handleResetQuestions);
         
         refreshDashboard();
     }
@@ -306,6 +315,39 @@ public class AdminController {
             err.initOwner(primaryStage);
             styleAlert(err);
             err.showAndWait();
+        }
+    }
+    private void handleResetQuestions() {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Reset to Defaults");
+        confirm.setHeaderText("Reset Question Bank?");
+        confirm.setContentText("This will permanently DELETE all custom edits and restore the original default questions.\n\nThis action cannot be undone.");
+        confirm.initOwner(primaryStage);
+        styleAlert(confirm);
+        
+        Optional<ButtonType> result = confirm.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            boolean success = sysData.resetCustomQuestions();
+            if (success) {
+                markAsSaved(); // Reset means we are back to a "clean" state matches default
+                refreshDashboard();
+                
+                Alert info = new Alert(Alert.AlertType.INFORMATION);
+                info.setTitle("Reset Successful");
+                info.setHeaderText(null);
+                info.setContentText("Question bank has been reset to defaults.");
+                info.initOwner(primaryStage);
+                styleAlert(info);
+                info.showAndWait();
+            } else {
+                Alert err = new Alert(Alert.AlertType.ERROR);
+                err.setTitle("Reset Failed");
+                err.setHeaderText("Could not reset questions");
+                err.setContentText("Failed to delete the custom questions file.");
+                err.initOwner(primaryStage);
+                styleAlert(err);
+                err.showAndWait();
+            }
         }
     }
 }
