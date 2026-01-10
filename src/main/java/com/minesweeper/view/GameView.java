@@ -334,12 +334,19 @@ public class GameView extends StackPane {
                 if (wasFlagged && !isFlaggedNow) {
                     // Tile was unflagged
                     SoundManager.getInstance().playUnflag();
-                } else if (!wasFlagged && isFlaggedNow) {
-                    // Tile was flagged - check if correct or wrong
-                    if (tileAfter.getType() == com.minesweeper.model.tile.TileType.MINE) {
+                } else {
+                    // Check for standard flagging OR mine defusal (which reveals the tile)
+                    if (isFlaggedNow) {
+                         // Standard flag on non-mine (or mine if controller didn't reveal it, but valid for logic)
+                        if (tileAfter.getType() == com.minesweeper.model.tile.TileType.MINE) {
+                             // Should not happen if controller reveals mines, but safe fallback
+                            SoundManager.getInstance().playMineDefuse();
+                        } else {
+                            SoundManager.getInstance().playBadFlagging();
+                        }
+                    } else if (tileAfter.getType() == com.minesweeper.model.tile.TileType.MINE && tileAfter.isRevealed()) {
+                        // Mine was revealed via right-click -> Defused!
                         SoundManager.getInstance().playMineDefuse();
-                    } else {
-                        SoundManager.getInstance().playBadFlagging();
                     }
                 }
             }

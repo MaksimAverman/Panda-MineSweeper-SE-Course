@@ -250,6 +250,30 @@ public class SysData {
         
         LOGGER.info("Successfully saved " + questionBank.getQuestionCount() + " questions to: " + file.getAbsolutePath());
     }
+
+    /**
+     * Reset questions to default.
+     * Deletes the custom questions file if it exists and reloads questions from the internal resource.
+     * 
+     * @return true if successful
+     */
+    public boolean resetCustomQuestions() {
+        File file = new File(externalQuestionsPath);
+        if (file.exists()) {
+            if (!file.delete()) {
+                LOGGER.severe("Failed to delete custom questions file: " + file.getAbsolutePath());
+                return false;
+            }
+            LOGGER.info("Deleted custom questions file: " + file.getAbsolutePath());
+        }
+        
+        // Force reload
+        isLoaded = false;
+        questionBank.clear();
+        rawQuestions.clear();
+        loadQuestions();
+        return true;
+    }
     
     /**
      * Parse questions from an input stream.
