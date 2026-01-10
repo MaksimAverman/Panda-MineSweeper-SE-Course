@@ -3,6 +3,8 @@ package com.minesweeper.view;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -32,6 +34,13 @@ public class StatsPanel extends HBox implements com.minesweeper.model.observer.G
     private String player2Name = "Player 2";
     private int activePlayer = 1;
     
+    // PNG icon paths (place in src/main/resources/icons/)
+    private static final String ICON_COIN = "/icons/icon_coin.png";
+    private static final String ICON_HEART = "/icons/icon_heart.png";
+    private static final String ICON_HEART_EMPTY = "/icons/icon_heart_empty.png";
+    private static final String ICON_PANDA = "/icons/icon_panda.png";
+    private static final int ICON_SIZE = 20;
+    
     /**
      * Constructor for StatsPanel.
      */
@@ -58,20 +67,28 @@ public class StatsPanel extends HBox implements com.minesweeper.model.observer.G
         VBox centerBox = new VBox(8);
         centerBox.setAlignment(Pos.CENTER);
         
-        // Score display
+        // Score display - cartoon coin style
         scoreLabel = new Label("Score: 0");
-        scoreLabel.getStyleClass().add("score-label"); 
-        scoreLabel.setStyle("-fx-text-fill: #f1c40f; -fx-font-size: 20px; -fx-font-weight: bold;");
+        ImageView coinIcon = loadIcon(ICON_COIN);
+        if (coinIcon != null) {
+            scoreLabel.setGraphic(coinIcon);
+        }
+        scoreLabel.getStyleClass().addAll("score-label", "score-display"); 
+        scoreLabel.setStyle("-fx-text-fill: #F1C40F; -fx-font-size: 22px; -fx-font-weight: bold;");
         
         // Hearts display initialization
         heartsContainer = new HBox(2);
         heartsContainer.setAlignment(Pos.CENTER);
         maxHearts = 10; // Default
         
-        // Turn indicator
+        // Turn indicator - with panda icon
         turnIndicator = new Label("Player 1's Turn");
+        ImageView pandaIcon = loadIcon(ICON_PANDA);
+        if (pandaIcon != null) {
+            turnIndicator.setGraphic(pandaIcon);
+        }
         turnIndicator.getStyleClass().add("text-content");
-        turnIndicator.setStyle("-fx-text-fill: #ecf0f1; -fx-font-weight: bold; -fx-font-size: 14px;");
+        turnIndicator.setStyle("-fx-text-fill: #FFF8DC; -fx-font-weight: bold; -fx-font-size: 16px;");
         
         centerBox.getChildren().addAll(scoreLabel, heartsContainer, turnIndicator);
         
@@ -128,7 +145,7 @@ public class StatsPanel extends HBox implements com.minesweeper.model.observer.G
         player1NameLabel.setText(p1Name);
         player2NameLabel.setText(p2Name);
         
-        // Update score
+        // Update score with coin icon
         scoreLabel.setText("Score: " + score);
         
         // Update hearts bar
@@ -150,7 +167,13 @@ public class StatsPanel extends HBox implements com.minesweeper.model.observer.G
         
         // Render up to maxHearts (10)
         for (int i = 0; i < maxHearts; i++) {
-            Label heart = new Label("\u2764"); // Heart symbol
+            Label heart = new Label();
+            ImageView heartIcon = loadIcon(i < currentHearts ? ICON_HEART : ICON_HEART_EMPTY);
+            if (heartIcon != null) {
+                heart.setGraphic(heartIcon);
+            } else {
+                heart.setText("\u2764"); // Fallback heart symbol
+            }
             if (i < currentHearts) {
                 heart.getStyleClass().add("heart-filled");
             } else {
@@ -165,8 +188,9 @@ public class StatsPanel extends HBox implements com.minesweeper.model.observer.G
      * Implements FR-TURN-002.
      */
     private void updateActivePlayerHighlight() {
-        String activeStyle = "-fx-background-color: #3498db; -fx-background-radius: 10; -fx-padding: 10; -fx-effect: dropshadow(three-pass-box, rgba(52, 152, 219, 0.6), 15, 0, 0, 0);";
-        String inactiveStyle = "-fx-background-color: #bdc3c7; -fx-background-radius: 10; -fx-padding: 10;";
+        // Desert canyon themed active/inactive styles
+        String activeStyle = "-fx-background-color: linear-gradient(to bottom, #F39C12, #D68910); -fx-background-radius: 15; -fx-padding: 12; -fx-effect: dropshadow(three-pass-box, rgba(243, 156, 18, 0.7), 20, 0, 0, 0);";
+        String inactiveStyle = "-fx-background-color: linear-gradient(to bottom, rgba(139,69,19,0.6), rgba(101,67,33,0.6)); -fx-background-radius: 15; -fx-padding: 12;";
         
         if (activePlayer == 1) {
             player1Box.setStyle(activeStyle);
@@ -187,6 +211,23 @@ public class StatsPanel extends HBox implements com.minesweeper.model.observer.G
         String activeName = (playerNum == 1) ? player1Name : player2Name;
         turnIndicator.setText(activeName + "'s Turn");
         updateActivePlayerHighlight();
+    }
+    
+    /**
+     * Load an icon image from resources.
+     * Returns null if image not found.
+     */
+    private ImageView loadIcon(String path) {
+        try {
+            Image img = new Image(getClass().getResourceAsStream(path));
+            ImageView iv = new ImageView(img);
+            iv.setFitWidth(ICON_SIZE);
+            iv.setFitHeight(ICON_SIZE);
+            iv.setPreserveRatio(true);
+            return iv;
+        } catch (Exception e) {
+            return null;
+        }
     }
     
     /**

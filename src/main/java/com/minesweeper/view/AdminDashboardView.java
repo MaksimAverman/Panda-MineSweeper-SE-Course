@@ -8,6 +8,8 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -41,62 +43,113 @@ public class AdminDashboardView extends BorderPane {
     private Runnable onBackHandler;
 
     public AdminDashboardView() {
-        setStyle("-fx-background-color: #1c2129;"); // Deep dark blue/grey
+        setStyle("-fx-background-color: #C49A6C;"); // Desert brown theme
         setPadding(new Insets(20));
 
         // --- Header ---
         VBox headerBox = new VBox(10);
         
-        HBox titleRow = new HBox();
-        titleRow.setAlignment(Pos.CENTER_LEFT);
+        StackPane headerStack = new StackPane();
+        headerStack.setPadding(new Insets(0, 0, 10, 0));
         
-        VBox titleText = new VBox(5);
+        // Banner image - Large and Centered
+        ImageView titleBanner = null;
+        try {
+            Image bannerImg = new Image(getClass().getResourceAsStream("/buttons/admin_dashboard.png"));
+            titleBanner = new ImageView(bannerImg);
+            titleBanner.setPreserveRatio(true);
+            titleBanner.setFitHeight(120); // Made larger as requested
+        } catch (Exception e) {
+            System.err.println("Could not load admin banner: " + e.getMessage());
+        }
+        
+        // Keep mainTitle for unsaved changes indicator (fallback)
         mainTitle = new Label(TITLE_BASE);
         mainTitle.setFont(Font.font("Segoe UI", FontWeight.BOLD, 24));
-        mainTitle.setTextFill(Color.web("#d65db1")); // Pinkish purplish per design
+        mainTitle.setTextFill(Color.web("#3D2914"));
+        mainTitle.setVisible(false);
         
-        Label subTitle = new Label("Manage your question bank for surprise and question tiles");
-        subTitle.setTextFill(Color.web("#8b9bb4"));
-        
-        titleText.getChildren().addAll(mainTitle, subTitle);
-        
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        
-        Button backBtn = new Button("← Back");
-        styleButton(backBtn, false);
+        // Image back button
+        Button backBtn = new Button();
+        backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-padding: 0;");
+        try {
+            Image backImg = new Image(getClass().getResourceAsStream("/buttons/Back.png"));
+            ImageView backIv = new ImageView(backImg);
+            backIv.setPreserveRatio(true);
+            backIv.setFitHeight(45); // Slightly larger
+            backBtn.setGraphic(backIv);
+        } catch (Exception e) {
+            backBtn.setText("← Back");
+            backBtn.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white;");
+        }
+        backBtn.setOnMouseEntered(e -> backBtn.setOpacity(0.8));
+        backBtn.setOnMouseExited(e -> backBtn.setOpacity(1.0));
         backBtn.setOnAction(e -> {
             if (onBackHandler != null) onBackHandler.run();
         });
         
-        titleRow.getChildren().addAll(titleText, spacer, backBtn);
+        // Assemble text/banner in center
+        if (titleBanner != null) {
+            headerStack.getChildren().add(titleBanner);
+            StackPane.setAlignment(titleBanner, Pos.CENTER);
+        } else {
+            headerStack.getChildren().add(mainTitle);
+            StackPane.setAlignment(mainTitle, Pos.CENTER);
+        }
         
-        // Action Bar (Yellow Add Button)
+        // Back button on the right
+        headerStack.getChildren().add(backBtn);
+        StackPane.setAlignment(backBtn, Pos.CENTER_RIGHT);
+        
+        // Action Bar
         HBox actionBar = new HBox(20);
         actionBar.setPadding(new Insets(10, 0, 0, 0));
         
-        Button addBtn = new Button("+ Add New Question");
-        addBtn.setStyle(
-            "-fx-background-color: #FFC107; -fx-text-fill: black; -fx-font-weight: bold; " +
-            "-fx-background-radius: 5; -fx-padding: 8 20 8 20; -fx-cursor: hand;"
-        );
+        // Image add button
+        Button addBtn = new Button();
+        addBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-padding: 0;");
+        try {
+            Image addImg = new Image(getClass().getResourceAsStream("/buttons/Add_Question.png"));
+            ImageView addIv = new ImageView(addImg);
+            addIv.setPreserveRatio(true);
+            addIv.setFitHeight(45);
+            addBtn.setGraphic(addIv);
+        } catch (Exception e) {
+            addBtn.setText("+ Add New Question");
+            addBtn.setStyle(
+                "-fx-background-color: #FFC107; -fx-text-fill: black; -fx-font-weight: bold; " +
+                "-fx-background-radius: 5; -fx-padding: 8 20 8 20; -fx-cursor: hand;"
+            );
+        }
+        addBtn.setOnMouseEntered(e -> addBtn.setOpacity(0.8));
+        addBtn.setOnMouseExited(e -> addBtn.setOpacity(1.0));
         addBtn.setOnAction(e -> {
             if (onAddHandler != null) onAddHandler.run();
         });
         
-        saveButton = new Button("Save Changes");
-        saveButton.setStyle(
-            "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; " +
-            "-fx-background-radius: 5; -fx-padding: 8 20 8 20; -fx-cursor: hand;"
-        );
+        // Image save button
+        saveButton = new Button();
+        saveButton.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-padding: 0;");
+        try {
+            Image saveImg = new Image(getClass().getResourceAsStream("/buttons/save.png"));
+            ImageView saveIv = new ImageView(saveImg);
+            saveIv.setPreserveRatio(true);
+            saveIv.setFitHeight(45);
+            saveButton.setGraphic(saveIv);
+        } catch (Exception e) {
+            saveButton.setText("Save Changes");
+            saveButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+        }
+        saveButton.setOnMouseEntered(e -> saveButton.setOpacity(0.8));
+        saveButton.setOnMouseExited(e -> saveButton.setOpacity(1.0));
         saveButton.setOnAction(e -> {
             if (onSaveHandler != null) onSaveHandler.run();
         });
         
-        Region headerSpacer = new Region();
-        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+        Region headerSpacerActionBar = new Region();
+        HBox.setHgrow(headerSpacerActionBar, Priority.ALWAYS);
         
-        actionBar.getChildren().addAll(addBtn, headerSpacer, saveButton);
+        actionBar.getChildren().addAll(addBtn, headerSpacerActionBar, saveButton);
         
         // Validation Warning Label - shown below action bar when bank is invalid
         warningLabel = new Label("ATTENTION: Requirements not met.");
@@ -107,17 +160,17 @@ public class AdminDashboardView extends BorderPane {
         warningLabel.setManaged(false); // Don't take space when hidden
         warningLabel.setWrapText(true);
         
-        headerBox.getChildren().addAll(titleRow, actionBar, warningLabel);
+        headerBox.getChildren().addAll(headerStack, actionBar, warningLabel);
         setTop(headerBox);
 
         // --- Center List ---
         questionsContainer = new VBox(10);
         questionsContainer.setPadding(new Insets(10));
-        questionsContainer.setStyle("-fx-background-color: #1c2129;");
+        questionsContainer.setStyle("-fx-background-color: #D4A574;"); // Lighter desert
         
         ScrollPane scrollPane = new ScrollPane(questionsContainer);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background: #1c2129; -fx-border-color: transparent;");
+        scrollPane.setStyle("-fx-background: #D4A574; -fx-border-color: transparent;");
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         
         // Wrap scrollPane in a container with padding/border if needed
@@ -170,13 +223,26 @@ public class AdminDashboardView extends BorderPane {
         }
 
         // Style save button based on validity
-        if (enabled) {
-            saveButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 8 20 8 20; -fx-cursor: hand;");
-            saveButton.setTooltip(null);
-        } else {
-            saveButton.setStyle("-fx-background-color: #555555; -fx-text-fill: #aaaaaa; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 8 20 8 20;");
-            if (warningText != null) {
+        if (saveButton.getGraphic() != null) {
+            // Image button mode - keep transparent background, adjust opacity
+            saveButton.setStyle("-fx-background-color: transparent; -fx-cursor: " + (enabled ? "hand" : "default") + "; -fx-padding: 0;");
+            saveButton.setOpacity(enabled ? 1.0 : 0.5);
+            
+            if (enabled) {
+                saveButton.setTooltip(null);
+            } else if (warningText != null) {
                 saveButton.setTooltip(new Tooltip("Cannot save: " + warningText));
+            }
+        } else {
+            // Text button mode (fallback)
+            if (enabled) {
+                saveButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 8 20 8 20; -fx-cursor: hand;");
+                saveButton.setTooltip(null);
+            } else {
+                saveButton.setStyle("-fx-background-color: #555555; -fx-text-fill: #aaaaaa; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 8 20 8 20;");
+                if (warningText != null) {
+                    saveButton.setTooltip(new Tooltip("Cannot save: " + warningText));
+                }
             }
         }
     }
@@ -199,17 +265,17 @@ public class AdminDashboardView extends BorderPane {
             mainTitle.setTextFill(Color.web("#FFC107")); // Yellow to indicate unsaved
         } else {
             mainTitle.setText(TITLE_BASE);
-            mainTitle.setTextFill(Color.web("#d65db1")); // Original color
+            mainTitle.setTextFill(Color.web("#3D2914")); // Original color
         }
     }
     
     // --- Helpers ---
     
-    private Node createQuestionCard(Question q) {
+    private javafx.scene.Node createQuestionCard(Question q) {
         HBox card = new HBox(15);
         card.setAlignment(Pos.CENTER_LEFT);
         card.setPadding(new Insets(15));
-        card.setStyle("-fx-background-color: #242B36; -fx-background-radius: 5; -fx-border-color: #3C3C3C; -fx-border-radius: 5;");
+        card.setStyle("-fx-background-color: #FFF8E7; -fx-background-radius: 8; -fx-border-color: #C9A86C; -fx-border-radius: 8; -fx-border-width: 2;");
         
         // Difficulty Badge
         Label diffBadge = new Label(q.difficulty().toString());
@@ -235,10 +301,10 @@ public class AdminDashboardView extends BorderPane {
         idLabel.setFont(Font.font(10));
         
         Label promptLabel = new Label(q.prompt());
-        promptLabel.setTextFill(Color.WHITE);
+        promptLabel.setTextFill(Color.web("#3D2914")); // Dark brown
         promptLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+        promptLabel.setStyle("-fx-font-weight: bold;"); // Enforce bold styling
         promptLabel.setWrapText(true);
-        
         Label answerLabel = new Label("Answer: " + q.getOption(q.correctIndex()));
         answerLabel.setTextFill(Color.web("#4FC3F7")); // Highlighting answer
         answerLabel.setFont(Font.font(12));
@@ -277,7 +343,7 @@ public class AdminDashboardView extends BorderPane {
         box.setAlignment(Pos.CENTER);
         box.setPadding(new Insets(10));
         box.setPrefWidth(120);
-        box.setStyle("-fx-background-color: #242B36; -fx-background-radius: 5; -fx-border-color: #3C3C3C;");
+        box.setStyle("-fx-background-color: #FFF8E7; -fx-background-radius: 8; -fx-border-color: #C9A86C; -fx-border-width: 2;");
         
         Label valLabel = new Label("0");
         valLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 20));
@@ -285,7 +351,7 @@ public class AdminDashboardView extends BorderPane {
         
         Label titleLabel = new Label(title);
         titleLabel.setFont(Font.font(10));
-        titleLabel.setTextFill(Color.WHITE);
+        titleLabel.setTextFill(Color.web("#3D2914"));
         
         box.getChildren().addAll(valLabel, titleLabel);
         parent.getChildren().add(box);

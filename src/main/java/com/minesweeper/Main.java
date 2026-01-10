@@ -79,6 +79,9 @@ public class Main extends Application {
         rootContainer.getChildren().add(mainMenuView);
         primaryStage.setTitle("Panda Minesweeper");
         
+        // Resume video background when returning to menu
+        mainMenuView.resumeVideo();
+        
         // Reset window size for menu
         // Use sizeToScene to ensure menu content fits
         if (primaryStage.isShowing()) {
@@ -93,6 +96,9 @@ public class Main extends Application {
      * Show the game setup view.
      */
     public void showSetup() {
+        // Stop video when leaving main menu
+        mainMenuView.stopVideo();
+        
         gameManager.enterSetup();
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(gameSetupView);
@@ -176,6 +182,9 @@ public class Main extends Application {
             gameHistoryView.setOnBackAction(this::showMenu);
         }
         
+        // Stop video when leaving main menu
+        mainMenuView.stopVideo();
+        
         gameHistoryView.refresh();
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(gameHistoryView);
@@ -212,6 +221,9 @@ public class Main extends Application {
             }
             warning.showAndWait();
         }
+        
+        // Stop video when leaving main menu
+        mainMenuView.stopVideo();
         
         com.minesweeper.controller.AdminController adminController = 
             new com.minesweeper.controller.AdminController(primaryStage, this::showMenu);
