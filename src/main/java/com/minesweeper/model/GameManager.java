@@ -124,6 +124,7 @@ public class GameManager {
      * End the current game and transition to GAME_OVER state.
      * Implements FR-END-003: Auto-reveal all tiles on game finish.
      * Implements FR-END-004: Convert remaining hearts to score (heart = activation cost).
+     * Implements FR-END-006: Save game results to history.
      * 
      * @throws IllegalStateException if no game is currently active
      */
@@ -131,6 +132,9 @@ public class GameManager {
         if (difficulty == null) {
             throw new IllegalStateException("No game is currently active");
         }
+        
+        // Determine outcome before any state changes
+        boolean victory = isVictory();
         
         // 1. Reveal all tiles on both boards
         if (player1Board != null) {
@@ -141,7 +145,7 @@ public class GameManager {
         }
         
         // 2. Convert remaining hearts to score (each heart = activation cost points)
-        if (scoreLifeManager != null && isVictory()) {
+        if (scoreLifeManager != null && victory) {
             int remainingHearts = scoreLifeManager.hearts();
             int pointsPerHeart = difficulty.getActivationCost();
             int bonusPoints = remainingHearts * pointsPerHeart;
@@ -150,6 +154,9 @@ public class GameManager {
                 scoreLifeManager.addPoints(bonusPoints);
             }
         }
+        
+        // 3. Save game result to history (FR-END-006)
+        saveGameToHistory(victory ? "Victory" : "Defeat");
         
         this.gameState = GameState.GAME_OVER;
     }
@@ -550,7 +557,7 @@ public class GameManager {
      * Update game state based on game conditions.
      * Should be called after each action to check if game has ended.
      * Implements FR-END-001, FR-END-002: Game termination detection.
-     * Implements FR-END-006: Save game results to history.
+     * Note: Game saving to history is handled by endGame() after all calculations.
      */
     public void updateGameState() {
         if (gameState != GameState.PLAYING) return;
@@ -560,7 +567,7 @@ public class GameManager {
         
         if (gameOver || victory) {
             this.gameState = GameState.GAME_OVER;
-            saveGameToHistory(victory ? "Victory" : "Defeat");
+            // Note: Do NOT save here - endGame() handles saving after heart->points conversion
         }
     }
 

@@ -570,10 +570,15 @@ public class AdminDashboardView extends BorderPane {
     }
     
     private void styleActionButton(Button btn, String color) {
-        btn.setStyle(
-            "-fx-background-color: transparent; -fx-text-fill: " + color + "; -fx-border-color: " + color + "; -fx-border-radius: 5; -fx-cursor: hand;"
-        );
+        String baseStyle = "-fx-background-color: transparent; -fx-text-fill: " + color + "; -fx-border-color: " + color + "; -fx-border-radius: 5; -fx-cursor: hand;";
+        String hoverStyle = "-fx-background-color: " + color + "; -fx-text-fill: white; -fx-border-color: " + color + "; -fx-border-radius: 5; -fx-cursor: hand;";
+        
+        btn.setStyle(baseStyle);
         btn.setPrefSize(35, 35);
+        
+        // Hover effect - fill with matching color
+        btn.setOnMouseEntered(e -> btn.setStyle(hoverStyle));
+        btn.setOnMouseExited(e -> btn.setStyle(baseStyle));
     }
     
     private Label createStatBox(String title, Pane parent, String colorCode) {

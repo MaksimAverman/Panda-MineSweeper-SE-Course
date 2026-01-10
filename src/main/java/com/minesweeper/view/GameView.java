@@ -62,18 +62,26 @@ public class GameView extends StackPane {
         // Create components
         statsPanel = new StatsPanel();
         
-        // Message Label
+        // Message Label - Enhanced visibility with larger font and text stroke
         messageLabel = new Label("Welcome to Panda MineSweeper!");
         messageLabel.getStyleClass().add("text-content");
-        messageLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5; -fx-font-weight: bold;");
+        messageLabel.setStyle(
+            "-fx-text-fill: #ecf0f1; " +
+            "-fx-padding: 12 20; " +
+            "-fx-background-color: rgba(0,0,0,0.7); " +
+            "-fx-background-radius: 8; " +
+            "-fx-font-weight: bold; " +
+            "-fx-font-size: 18px; " +
+            "-fx-effect: dropshadow(gaussian, white, 1, 1, 0, 0);"
+        );
         messageLabel.setMaxWidth(Double.MAX_VALUE);
         messageLabel.setAlignment(Pos.CENTER);
         
         // Create control panel (now at top)
         HBox controlPanel = createControlPanel();
 
-        // Container for Top area
-        VBox topContainer = new VBox(5);
+        // Container for Top area (0 spacing to remove gap between toolbar and stats)
+        VBox topContainer = new VBox(0);
         topContainer.setAlignment(Pos.CENTER);
         topContainer.getChildren().addAll(controlPanel, statsPanel, messageLabel);
         
@@ -199,40 +207,51 @@ public class GameView extends StackPane {
     
     /**
      * Create the control panel with game buttons.
+     * Layout: [Reset] [Help] [Sound] (left corner) [Spacer] [Back to Menu] (right corner)
      */
     private HBox createControlPanel() {
-        HBox panel = new HBox(20);
-        panel.setAlignment(Pos.CENTER);
-        panel.setPadding(new Insets(8, 25, 8, 25));
+        HBox panel = new HBox(15);
+        panel.setAlignment(Pos.CENTER_LEFT);
+        panel.setPadding(new Insets(12, 15, 12, 15)); // Increased vertical padding to lower buttons
         // Desert theme toolbar - warm sandy gradient with subtle shadow
         panel.setStyle("-fx-background-color: linear-gradient(to bottom, #D4A574, #C49A6C); " +
                        "-fx-effect: dropshadow(three-pass-box, rgba(61,41,20,0.5), 8, 0, 0, 3); " +
                        "-fx-border-color: #8B5A2B; -fx-border-width: 0 0 2 0;");
         
-        // Mute button
-        muteButton = createMuteButton();
-        
-        // Back / Menu button
-        Button menuButton = createImageButton("/buttons/Back.png", 40);
-        menuButton.setOnAction(e -> {
-            if (onBackToMenu != null) {
-                confirmAndExit();
-            }
-        });
-        Tooltip.install(menuButton, new Tooltip("Main Menu"));
-
-        // Help button
-        Button helpButton = createImageButton("/icons/help.png", 40);
-        helpButton.setOnAction(e -> showHelpOverlay());
-        Tooltip.install(helpButton, new Tooltip("Help"));
+        // Left buttons container (Reset, Help, Sound) - in left corner
+        HBox leftButtons = new HBox(12);
+        leftButtons.setAlignment(Pos.CENTER_LEFT);
         
         // Reset button
         Button resetButton = createImageButton("/icons/reset_game.png", 40);
         resetButton.setOnAction(e -> resetGame());
         Tooltip.install(resetButton, new Tooltip("Reset Game"));
         
-        // All buttons centered: [Mute] [Menu] [Help] [Reset]
-        panel.getChildren().addAll(muteButton, menuButton, helpButton, resetButton);
+        // Help button
+        Button helpButton = createImageButton("/icons/help.png", 40);
+        helpButton.setOnAction(e -> showHelpOverlay());
+        Tooltip.install(helpButton, new Tooltip("Help"));
+        
+        // Mute button (with larger icon)
+        muteButton = createMuteButton();
+        
+        leftButtons.getChildren().addAll(resetButton, helpButton, muteButton);
+        
+        // Spacer to push back button to right corner
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        
+        // Back to Menu button (right corner with back_to_menu.png image)
+        Button menuButton = createImageButton("/buttons/back_to_menu.png", 45);
+        menuButton.setOnAction(e -> {
+            if (onBackToMenu != null) {
+                confirmAndExit();
+            }
+        });
+        Tooltip.install(menuButton, new Tooltip("Back to Main Menu"));
+        
+        // Layout: [leftButtons] [spacer] [menuButton]
+        panel.getChildren().addAll(leftButtons, spacer, menuButton);
         
         return panel;
     }
@@ -308,6 +327,7 @@ public class GameView extends StackPane {
     
     /**
      * Update the mute button icon based on mute state.
+     * Icon size increased to match other control buttons (Reset, Help).
      */
     private void updateMuteButtonIcon(Button btn, boolean isMuted) {
         try {
@@ -316,8 +336,8 @@ public class GameView extends StackPane {
                 getClass().getResourceAsStream(iconPath)
             );
             javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(img);
-            iv.setFitWidth(28);
-            iv.setFitHeight(28);
+            iv.setFitWidth(38);  // Enlarged to match Reset/Help button sizes
+            iv.setFitHeight(38);
             iv.setPreserveRatio(true);
             btn.setGraphic(iv);
         } catch (Exception e) {
@@ -502,21 +522,35 @@ public class GameView extends StackPane {
     
     /**
      * Show feedback with specific type.
+     * Enhanced with larger font and text stroke for better visibility.
      */
     private void showActionFeedback(String message, GameController.FeedbackType type) {
         if (messageLabel != null) {
             messageLabel.setText(message);
             
+            String baseStyle = 
+                "-fx-padding: 12 20; " +
+                "-fx-background-color: rgba(0,0,0,0.7); " +
+                "-fx-background-radius: 8; " +
+                "-fx-font-weight: bold; " +
+                "-fx-font-size: 18px; ";
+            
             switch (type) {
                 case POSITIVE:
-                    messageLabel.setStyle("-fx-text-fill: #2ecc71; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+                    messageLabel.setStyle(baseStyle + 
+                        "-fx-text-fill: #2ecc71; " +
+                        "-fx-effect: dropshadow(gaussian, white, 2, 0.8, 0, 0);");
                     break;
                 case NEGATIVE:
-                    messageLabel.setStyle("-fx-text-fill: #e74c3c; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+                    messageLabel.setStyle(baseStyle + 
+                        "-fx-text-fill: #e74c3c; " +
+                        "-fx-effect: dropshadow(gaussian, white, 2, 0.8, 0, 0);");
                     break;
                 case NEUTRAL:
                 default:
-                    messageLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.5); -fx-background-radius: 5;");
+                    messageLabel.setStyle(baseStyle + 
+                        "-fx-text-fill: #ecf0f1; " +
+                        "-fx-effect: dropshadow(gaussian, white, 1, 0.5, 0, 0);");
                     break;
             }
         }
@@ -589,13 +623,25 @@ public class GameView extends StackPane {
         alert.setTitle("Confirm Exit");
         alert.setHeaderText("Return to Main Menu?");
         alert.setContentText("Your current game progress will be lost.");
-        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        
+        // Desert theme styling
+        alert.getDialogPane().setStyle(
+            "-fx-background-color: linear-gradient(to bottom, #D4A574, #C49A6C); " +
+            "-fx-border-color: #8B5A2B; -fx-border-width: 2;"
+        );
+        alert.getDialogPane().lookup(".header-panel").setStyle(
+            "-fx-background-color: #C49A6C;"
+        );
         if (alert.getDialogPane().lookup(".content.label") != null) {
-            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: #3D2914; -fx-font-weight: bold;");
         }
         if (alert.getDialogPane().lookup(".header-panel .label") != null) {
-            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: #3D2914; -fx-font-weight: bold; -fx-font-size: 16px;");
         }
+        // Style buttons
+        alert.getDialogPane().lookupAll(".button").forEach(node -> 
+            node.setStyle("-fx-background-color: #8B5A2B; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;")
+        );
         
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
@@ -614,13 +660,25 @@ public class GameView extends StackPane {
         alert.setTitle("Reset Game");
         alert.setHeaderText("Reset the current game?");
         alert.setContentText("This will restart with the same players and difficulty.");
-        alert.getDialogPane().setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: white;");
+        
+        // Desert theme styling
+        alert.getDialogPane().setStyle(
+            "-fx-background-color: linear-gradient(to bottom, #D4A574, #C49A6C); " +
+            "-fx-border-color: #8B5A2B; -fx-border-width: 2;"
+        );
+        alert.getDialogPane().lookup(".header-panel").setStyle(
+            "-fx-background-color: #C49A6C;"
+        );
         if (alert.getDialogPane().lookup(".content.label") != null) {
-            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: white;");
+            alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: #3D2914; -fx-font-weight: bold;");
         }
         if (alert.getDialogPane().lookup(".header-panel .label") != null) {
-            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: white;");
+            alert.getDialogPane().lookup(".header-panel .label").setStyle("-fx-text-fill: #3D2914; -fx-font-weight: bold; -fx-font-size: 16px;");
         }
+        // Style buttons
+        alert.getDialogPane().lookupAll(".button").forEach(node -> 
+            node.setStyle("-fx-background-color: #8B5A2B; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;")
+        );
         
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {

@@ -31,27 +31,28 @@ public class MainMenuView extends StackPane {
         // Create content VBox
         VBox contentBox = new VBox();
         contentBox.setAlignment(Pos.CENTER);
-        contentBox.setSpacing(20);
-        contentBox.setPadding(new Insets(40));
+        contentBox.setSpacing(10); // Reduced spacing for denser buttons
+        contentBox.setPadding(new Insets(30));
         
         // Semi-transparent overlay for better readability
         contentBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.4);");
         
-        // Logo - large and prominent
+        // Logo - slightly smaller to give buttons more centered position
         javafx.scene.image.ImageView logoView = new javafx.scene.image.ImageView(
             new javafx.scene.image.Image(getClass().getResourceAsStream("/panda_logo.png"))
         );
-        logoView.setFitHeight(350);
-        logoView.setPreserveRatio(true);
+        logoView.setFitWidth(600);
+        logoView.setFitHeight(400);
+        logoView.setPreserveRatio(false);
         
-        // Spacer
+        // Smaller spacer between logo and buttons
         javafx.scene.layout.Region spacer = new javafx.scene.layout.Region();
-        spacer.setPrefHeight(20);
+        spacer.setPrefHeight(10);
         
-        newGameButton = createImageButton("/buttons/mainmenu_start_game.png", 140);
-        historyButton = createImageButton("/buttons/mainmenu_view_stats.png", 120);
-        adminButton = createImageButton("/buttons/mainmenu_admin_login.png", 110);
-        exitButton = createImageButton("/buttons/mainmenu_exit.png", 110);
+        newGameButton = createImageButton("/buttons/mainmenu_start_game.png", 120);
+        historyButton = createImageButton("/buttons/mainmenu_view_stats.png", 100);
+        adminButton = createImageButton("/buttons/mainmenu_admin_login.png", 90);
+        exitButton = createImageButton("/buttons/mainmenu_exit.png", 90);
         
         // Add exit functionality
         exitButton.setOnAction(e -> {
@@ -65,7 +66,7 @@ public class MainMenuView extends StackPane {
             newGameButton,
             historyButton,
             adminButton,
-            createSpacer(8),
+            createSpacer(5),
             exitButton
         );
         
