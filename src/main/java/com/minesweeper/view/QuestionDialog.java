@@ -28,7 +28,7 @@ public class QuestionDialog extends Dialog<Integer> {
         setHeaderText("Answer Correctly to Reveal!");
         
         ButtonType submitButtonType = new ButtonType("Submit", ButtonData.OK_DONE);
-        getDialogPane().getButtonTypes().addAll(submitButtonType, ButtonType.CANCEL);
+        getDialogPane().getButtonTypes().add(submitButtonType);
         
         VBox content = new VBox(15);
         content.setPadding(new Insets(20));
@@ -52,6 +52,40 @@ public class QuestionDialog extends Dialog<Integer> {
         
         content.getChildren().addAll(questionLabel, optionsBox);
         getDialogPane().setContent(content);
+        
+        // Disable Submit button until an answer is selected
+        javafx.scene.Node submitButton = getDialogPane().lookupButton(submitButtonType);
+        submitButton.setDisable(true);
+        
+        // Enable Submit button when an option is selected
+        group.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
+            submitButton.setDisable(newValue == null);
+        });
+        
+        // Prevent dialog from being closed without answering (ESC key and X button)
+        setOnShowing(event -> {
+            javafx.stage.Window window = getDialogPane().getScene().getWindow();
+            window.setOnCloseRequest(closeEvent -> {
+                // Only allow closing if an answer is selected
+                if (group.getSelectedToggle() == null) {
+                    closeEvent.consume(); // Prevent closing
+                }
+            });
+            
+            // Block ESC key from closing the dialog
+            getDialogPane().getScene().getWindow().addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, keyEvent -> {
+                if (keyEvent.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+                    if (group.getSelectedToggle() == null) {
+                        keyEvent.consume(); // Block ESC if no answer selected
+                    }
+                }
+            });
+            
+            // Remove focus from first radio button to prevent initial highlight
+            javafx.application.Platform.runLater(() -> {
+                questionLabel.requestFocus();
+            });
+        });
         
         // The content area is white, so header should be dark
         if (getDialogPane().lookup(".header-panel .label") != null) {
