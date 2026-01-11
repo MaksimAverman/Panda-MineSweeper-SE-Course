@@ -120,7 +120,7 @@ public class BoardPanel extends VBox {
                 final int r = row;
                 final int c = col;
                 
-                button.setOnMouseClicked(event -> {
+                button.setOnMousePressed(event -> {
                     if (event.getButton() == MouseButton.PRIMARY) {
                         // Left click - reveal
                         if (onLeftClick != null) {
