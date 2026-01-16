@@ -68,7 +68,8 @@ public class AdminLoginView extends Stage {
         Button loginButton = createImageButton("/buttons/login.png", 50);
         Button cancelButton = createImageButton("/buttons/Back.png", 50);
         
-        loginButton.setOnAction(e -> {
+        // Login handler - used by both button and Enter key
+        Runnable handleLogin = () -> {
             boolean success = Constants.ADMIN_USERNAME.equals(usernameField.getText()) 
                 && Constants.ADMIN_PASSWORD.equals(passwordField.getText());
             if (success) {
@@ -86,7 +87,13 @@ public class AdminLoginView extends Stage {
                  }
                  alert.showAndWait();
             }
-        });
+        };
+        
+        loginButton.setOnAction(e -> handleLogin.run());
+        
+        // Allow Enter key to trigger login from either field
+        usernameField.setOnAction(e -> handleLogin.run());
+        passwordField.setOnAction(e -> handleLogin.run());
         
         cancelButton.setOnAction(e -> {
              close();
