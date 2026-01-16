@@ -9,9 +9,11 @@ import com.minesweeper.view.GameView;
 import com.minesweeper.view.MainMenuView;
 
 import javafx.application.Application;
+import javafx.animation.PauseTransition;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
  * Main entry point for the Minesweeper application.
@@ -29,6 +31,21 @@ public class Main extends Application {
     private com.minesweeper.view.GameHistoryView gameHistoryView;
     private GameManager gameManager;
     private GameController gameController;
+    private boolean lockAspectRatio = false;
+    private boolean isAdjusting = false;
+    private double lastAppliedWidth = -1;
+    private double lastAppliedHeight = -1;
+    private boolean resizePending = false;
+    private ResizeAxis resizeAxis = ResizeAxis.NONE;
+    private PauseTransition resizeResetTimer;
+    private static final double GAME_ASPECT_RATIO = 1000.0 / 1600.0;
+    private static final double RESIZE_THRESHOLD = 1.0;
+    
+    private enum ResizeAxis {
+        NONE,
+        WIDTH,
+        HEIGHT
+    }
     
     @Override
     public void start(Stage primaryStage) {
@@ -68,6 +85,70 @@ public class Main extends Application {
         primaryStage.setMinWidth(1000); // Minimum capable size (Easy mode)
         primaryStage.setMinHeight(700);
         primaryStage.show();
+
+        resizeResetTimer = new PauseTransition(Duration.millis(150));
+        resizeResetTimer.setOnFinished(event -> resizeAxis = ResizeAxis.NONE);
+
+        primaryStage.widthProperty().addListener((obs, oldVal, newVal) -> scheduleAspectResize());
+        primaryStage.heightProperty().addListener((obs, oldVal, newVal) -> scheduleAspectResize());
+    }
+
+    private void scheduleAspectResize() {
+        if (!lockAspectRatio || isAdjusting) {
+            return;
+        }
+        if (resizePending) {
+            return;
+        }
+        resizeResetTimer.playFromStart();
+        resizePending = true;
+        javafx.application.Platform.runLater(() -> {
+            resizePending = false;
+            handleAspectResize();
+        });
+    }
+    
+    private void handleAspectResize() {
+        if (!lockAspectRatio || isAdjusting) {
+            return;
+        }
+        double currentWidth = primaryStage.getWidth();
+        double currentHeight = primaryStage.getHeight();
+        if (currentWidth <= 0 || currentHeight <= 0) {
+            return;
+        }
+        if (lastAppliedWidth < 0 || lastAppliedHeight < 0) {
+            lastAppliedWidth = currentWidth;
+            lastAppliedHeight = currentHeight;
+            return;
+        }
+
+        double deltaW = Math.abs(currentWidth - lastAppliedWidth);
+        double deltaH = Math.abs(currentHeight - lastAppliedHeight);
+        if (deltaW < RESIZE_THRESHOLD && deltaH < RESIZE_THRESHOLD) {
+            return;
+        }
+        
+        if (resizeAxis == ResizeAxis.NONE) {
+            resizeAxis = (deltaW >= deltaH) ? ResizeAxis.WIDTH : ResizeAxis.HEIGHT;
+        }
+
+        isAdjusting = true;
+        if (resizeAxis == ResizeAxis.WIDTH) {
+            double targetHeight = currentWidth * GAME_ASPECT_RATIO;
+            if (Math.abs(targetHeight - currentHeight) >= RESIZE_THRESHOLD) {
+                primaryStage.setHeight(targetHeight);
+            }
+        } else {
+            double targetWidth = currentHeight / GAME_ASPECT_RATIO;
+            if (Math.abs(targetWidth - currentWidth) >= RESIZE_THRESHOLD) {
+                primaryStage.setWidth(targetWidth);
+            }
+        }
+        isAdjusting = false;
+
+        lastAppliedWidth = primaryStage.getWidth();
+        lastAppliedHeight = primaryStage.getHeight();
     }
     
     /**
@@ -78,6 +159,8 @@ public class Main extends Application {
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(mainMenuView);
         primaryStage.setTitle("Panda Minesweeper");
+        lockAspectRatio = false;
+        resetAspectTracking();
         
         // Resume video background when returning to menu
         mainMenuView.resumeVideo();
@@ -103,6 +186,8 @@ public class Main extends Application {
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(gameSetupView);
         primaryStage.setTitle("Panda Minesweeper - Game Setup");
+        lockAspectRatio = false;
+        resetAspectTracking();
     }
     
     /**
@@ -127,6 +212,10 @@ public class Main extends Application {
         
         // Adjust window size based on difficulty
         adjustWindowForGame();
+        lockAspectRatio = true;
+        lastAppliedWidth = primaryStage.getWidth();
+        lastAppliedHeight = primaryStage.getHeight();
+        resizeAxis = ResizeAxis.NONE;
     }
     
     /**
@@ -155,17 +244,12 @@ public class Main extends Application {
             // Let JavaFX calculate the required size for the content
             primaryStage.sizeToScene();
             
-            // Now enforce minimums based on the calculated optimal size
-            double optimalWidth = primaryStage.getWidth();
-            double optimalHeight = primaryStage.getHeight();
-            
             // Center on screen
             primaryStage.centerOnScreen();
 
-            // Prevent shrinking below the optimal size or a safe minimum (e.g. 900x700 for small boards)
-            // Increased safe minimums to 1200x800 to prevent aggressive shrinking
-            primaryStage.setMinWidth(Math.max(optimalWidth, 1200));
-            primaryStage.setMinHeight(Math.max(optimalHeight, 800));
+            // Keep a hard minimum size (requested)
+            primaryStage.setMinWidth(840);
+            primaryStage.setMinHeight(640);
         });
     }
     
@@ -189,6 +273,8 @@ public class Main extends Application {
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(gameHistoryView);
         primaryStage.setTitle("Panda Minesweeper - History");
+        lockAspectRatio = false;
+        resetAspectTracking();
         
         // Ensure nice size
         if (primaryStage.getWidth() < 800) {
@@ -234,6 +320,8 @@ public class Main extends Application {
             rootContainer.getChildren().clear();
             rootContainer.getChildren().add(dashboard);
             primaryStage.setTitle("Panda Minesweeper - Question Management");
+            lockAspectRatio = false;
+            resetAspectTracking();
             
             // Ensure good size for wizard
             if (primaryStage.getWidth() < 900) {
@@ -243,6 +331,12 @@ public class Main extends Application {
                 primaryStage.setHeight(700);
             }
         }
+    }
+
+    private void resetAspectTracking() {
+        lastAppliedWidth = -1;
+        lastAppliedHeight = -1;
+        resizeAxis = ResizeAxis.NONE;
     }
     
     public static void main(String[] args) {

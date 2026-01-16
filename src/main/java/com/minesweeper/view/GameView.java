@@ -13,12 +13,14 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.Group;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.transform.Scale;
 
 import java.util.Optional;
 
@@ -35,6 +37,10 @@ public class GameView extends StackPane {
     private final GameManager gameManager;
     private final GameController gameController;
     private final BorderPane gameLayout; // The actual game UI
+    private final Group scaledRoot;
+    private final Scale scaleTransform;
+    private static final double BASE_WIDTH = 1600;
+    private static final double BASE_HEIGHT = 1000;
     
     private final Label messageLabel; 
     private final StatsPanel statsPanel;
@@ -58,6 +64,10 @@ public class GameView extends StackPane {
         getStyleClass().add("root");
         
         gameLayout = new BorderPane();
+        scaledRoot = new Group(gameLayout);
+        scaleTransform = new Scale(1.0, 1.0, 0, 0);
+        scaledRoot.getTransforms().add(scaleTransform);
+        scaledRoot.setManaged(false);
         
         // Create components
         statsPanel = new StatsPanel();
@@ -113,10 +123,45 @@ public class GameView extends StackPane {
         setupBackgroundImage();
         
         // Add layout on top of background
-        getChildren().add(gameLayout);
+        getChildren().add(scaledRoot);
+        StackPane.setAlignment(scaledRoot, Pos.CENTER);
+        gameLayout.setMinSize(0, 0);
+        gameLayout.setPrefSize(BASE_WIDTH, BASE_HEIGHT);
+        gameLayout.setMaxSize(BASE_WIDTH, BASE_HEIGHT);
+        setMinSize(0, 0);
+        setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        
+        // Scale the UI to fit the current window size
+        sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                return;
+            }
+            newScene.widthProperty().addListener((o, ov, nv) ->
+                updateScale(nv.doubleValue(), newScene.getHeight()));
+            newScene.heightProperty().addListener((o, ov, nv) ->
+                updateScale(newScene.getWidth(), nv.doubleValue()));
+            updateScale(newScene.getWidth(), newScene.getHeight());
+        });
         
         // Initial update
         refreshAll();
+    }
+
+    /**
+     * Scale the UI to fit the available window size while keeping proportions.
+     */
+    private void updateScale(double availableWidth, double availableHeight) {
+        if (availableWidth <= 0 || availableHeight <= 0) {
+            return;
+        }
+        double scale = Math.min(availableWidth / BASE_WIDTH, availableHeight / BASE_HEIGHT);
+        scaleTransform.setX(scale);
+        scaleTransform.setY(scale);
+
+        // Center horizontally, keep the top aligned to the window
+        double scaledWidth = BASE_WIDTH * scale;
+        scaledRoot.setTranslateX((availableWidth - scaledWidth) / 2.0);
+        scaledRoot.setTranslateY(0);
     }
     
     /**
