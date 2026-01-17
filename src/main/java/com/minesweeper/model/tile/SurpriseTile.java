@@ -112,12 +112,13 @@ public class SurpriseTile extends Tile implements ActivatableTile {
     
     /**
      * Get points for this tile.
+     * Points awarded for revealing, same as other tiles.
      * 
      * @return Points for this tile
      */
     @Override
     public int getPoints() {
-        return 0; // Surprise tile gives rewards via effect, not direct points
+        return com.minesweeper.utils.Constants.REVEAL_TILE_POINTS;
     }
 }
 

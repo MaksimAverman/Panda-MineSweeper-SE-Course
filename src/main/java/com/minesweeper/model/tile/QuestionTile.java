@@ -47,13 +47,13 @@ public class QuestionTile extends Tile implements ActivatableTile {
     
     /**
      * Get points for this tile.
-     * TODO: Implement proper scoring in future iteration
+     * Points awarded for revealing, same as other tiles.
      * 
      * @return Points for this tile
      */
     @Override
     public int getPoints() {
-        return 0; // TODO: Implement proper scoring
+        return com.minesweeper.utils.Constants.REVEAL_TILE_POINTS;
     }
 }
 
