@@ -1,5 +1,6 @@
 package com.minesweeper.view;
 
+import com.minesweeper.utils.SoundManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -22,6 +23,7 @@ public class MainMenuView extends StackPane {
     private final Button historyButton;
     private final Button adminButton;
     private final Button exitButton;
+    private Button muteButton;
 
     public MainMenuView() {
         // Setup image background
@@ -74,6 +76,12 @@ public class MainMenuView extends StackPane {
         contentRoot.setMinSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
         contentRoot.setMaxSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
         contentRoot.getChildren().add(contentBox);
+        
+        // Create mute button and position it in upper left
+        muteButton = createMuteButton();
+        StackPane.setAlignment(muteButton, Pos.TOP_LEFT);
+        StackPane.setMargin(muteButton, new Insets(20, 0, 0, 20));
+        contentRoot.getChildren().add(muteButton);
 
         // Add scaled content on top of background
         ScaledViewContainer scaledContainer = new ScaledViewContainer(contentRoot);
@@ -151,17 +159,84 @@ public class MainMenuView extends StackPane {
     }
     
     /**
-     * Stop video - no-op, kept for compatibility.
+     * Create the mute toggle button with icons.
      */
-    public void stopVideo() {
-        // No-op - video removed
+    private Button createMuteButton() {
+        Button btn = new Button();
+        btn.setPrefSize(50, 50);
+        btn.setMinSize(50, 50);
+        btn.setStyle(
+            "-fx-background-color: rgba(0, 0, 0, 0.5);" +
+            "-fx-background-radius: 25;" +
+            "-fx-cursor: hand;" +
+            "-fx-padding: 0;"
+        );
+        
+        // Set initial icon based on current state
+        boolean currentlyMuted = SoundManager.getInstance().isMuted();
+        updateMuteButtonIcon(btn, currentlyMuted);
+        
+        // Toggle mute on click
+        btn.setOnAction(e -> {
+            SoundManager.getInstance().toggleMute();
+            boolean isMuted = SoundManager.getInstance().isMuted();
+            updateMuteButtonIcon(btn, isMuted);
+        });
+        
+        // Hover effects
+        btn.setOnMouseEntered(e -> btn.setOpacity(0.8));
+        btn.setOnMouseExited(e -> btn.setOpacity(1.0));
+        btn.setOnMousePressed(e -> { btn.setScaleX(0.95); btn.setScaleY(0.95); });
+        btn.setOnMouseReleased(e -> { btn.setScaleX(1.0); btn.setScaleY(1.0); });
+        
+        return btn;
     }
     
     /**
-     * Resume video - no-op, kept for compatibility.
+     * Update the mute button icon based on mute state.
+     */
+    private void updateMuteButtonIcon(Button btn, boolean isMuted) {
+        try {
+            String iconPath = isMuted ? "/icons/muted.png" : "/icons/unmuted.png";
+            Image img = new Image(getClass().getResourceAsStream(iconPath));
+            ImageView iv = new ImageView(img);
+            iv.setFitWidth(30);
+            iv.setFitHeight(30);
+            iv.setPreserveRatio(true);
+            btn.setGraphic(iv);
+        } catch (Exception e) {
+            // Fallback to text if icons not found
+            btn.setText(isMuted ? "🔇" : "🔊");
+            btn.setGraphic(null);
+        }
+    }
+    
+    /**
+     * Start playing background music.
+     */
+    public void startMusic() {
+        SoundManager.getInstance().playBackgroundMusic();
+    }
+    
+    /**
+     * Stop playing background music.
+     */
+    public void stopMusic() {
+        SoundManager.getInstance().stopBackgroundMusic();
+    }
+    
+    /**
+     * Stop video - delegates to stopMusic for compatibility.
+     */
+    public void stopVideo() {
+        stopMusic();
+    }
+    
+    /**
+     * Resume video - delegates to startMusic for compatibility.
      */
     public void resumeVideo() {
-        // No-op - video removed
+        startMusic();
     }
     
     /**

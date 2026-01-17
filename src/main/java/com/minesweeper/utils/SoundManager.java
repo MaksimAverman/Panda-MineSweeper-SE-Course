@@ -1,6 +1,9 @@
 package com.minesweeper.utils;
 
 import javafx.scene.media.AudioClip;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import javafx.util.Duration;
 
 import java.net.URL;
 import java.util.logging.Level;
@@ -37,8 +40,13 @@ public class SoundManager {
     private AudioClip badFlaggingClip;
     private AudioClip unflagClip;
     
+    // Background music player (MediaPlayer supports looping)
+    private MediaPlayer backgroundMusicPlayer;
+    private boolean backgroundMusicPlaying = false;
+    
     // Sound paths
     private static final String SOUNDS_PATH = "/sounds/";
+    private static final String BACKGROUND_MUSIC = "funny-cartoon-music-412765.wav";
     private static final String EXPLOSION_SOUND = "bomb.wav";
     private static final String GAME_OVER_SOUND = "gameover.wav";
     private static final String VICTORY_SOUND = "victory.wav";
@@ -53,10 +61,11 @@ public class SoundManager {
     private static final String UNFLAG_SOUND = "unflag.wav";
     
     /**
-     * Private constructor - loads all sound effects.
+     * Private constructor - loads all sound effects and background music.
      */
     private SoundManager() {
         loadSounds();
+        loadBackgroundMusic();
     }
     
     /**
@@ -109,6 +118,66 @@ public class SoundManager {
             LOGGER.log(Level.WARNING, "Failed to load sound: " + filename, e);
         }
         return null;
+    }
+    
+    /**
+     * Load the background music using MediaPlayer for looping support.
+     */
+    private void loadBackgroundMusic() {
+        try {
+            URL resource = getClass().getResource(SOUNDS_PATH + BACKGROUND_MUSIC);
+            if (resource != null) {
+                Media media = new Media(resource.toExternalForm());
+                backgroundMusicPlayer = new MediaPlayer(media);
+                backgroundMusicPlayer.setCycleCount(MediaPlayer.INDEFINITE); // Loop forever
+                backgroundMusicPlayer.setVolume(0.5); // 50% volume for background music
+                LOGGER.info("Background music loaded successfully");
+            } else {
+                LOGGER.warning("Background music file not found: " + BACKGROUND_MUSIC);
+            }
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to load background music: " + BACKGROUND_MUSIC, e);
+        }
+    }
+    
+    // ==================== BACKGROUND MUSIC CONTROL ====================
+    
+    /**
+     * Start playing background music (loops indefinitely).
+     * If music is already playing, does nothing (continues from current position).
+     * Respects the current mute state.
+     */
+    public void playBackgroundMusic() {
+        if (backgroundMusicPlayer != null) {
+            // If already playing, don't restart from beginning
+            if (backgroundMusicPlaying) {
+                return;
+            }
+            backgroundMusicPlaying = true;
+            if (!muted) {
+                backgroundMusicPlayer.seek(Duration.ZERO);
+                backgroundMusicPlayer.play();
+            }
+        }
+    }
+    
+    /**
+     * Stop the background music completely.
+     */
+    public void stopBackgroundMusic() {
+        if (backgroundMusicPlayer != null) {
+            backgroundMusicPlaying = false;
+            backgroundMusicPlayer.stop();
+        }
+    }
+    
+    /**
+     * Check if background music is currently set to play.
+     * 
+     * @return true if background music is active (may be muted)
+     */
+    public boolean isBackgroundMusicPlaying() {
+        return backgroundMusicPlaying;
     }
     
     /**
@@ -239,18 +308,36 @@ public class SoundManager {
     
     /**
      * Set the mute state.
+     * Also pauses/resumes background music accordingly.
      * 
      * @param muted true to mute, false to unmute
      */
     public void setMuted(boolean muted) {
         this.muted = muted;
+        updateBackgroundMusicState();
     }
     
     /**
      * Toggle the mute state.
+     * Also pauses/resumes background music accordingly.
      */
     public void toggleMute() {
         this.muted = !this.muted;
+        updateBackgroundMusicState();
+    }
+    
+    /**
+     * Update background music state based on mute setting.
+     * If muted, pause music; if unmuted and music should be playing, resume it.
+     */
+    private void updateBackgroundMusicState() {
+        if (backgroundMusicPlayer != null && backgroundMusicPlaying) {
+            if (muted) {
+                backgroundMusicPlayer.pause();
+            } else {
+                backgroundMusicPlayer.play();
+            }
+        }
     }
 }
 
