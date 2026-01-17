@@ -12,8 +12,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 /**
  * GameSetupView provides the interface for configuring a new game.
@@ -40,7 +38,6 @@ public class GameSetupView extends StackPane {
         contentBox.setAlignment(Pos.CENTER);
         contentBox.setSpacing(20);
         contentBox.setPadding(new Insets(40));
-        contentBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.4);");
         
         // Card Container
         VBox card = new VBox(20);
@@ -151,9 +148,23 @@ public class GameSetupView extends StackPane {
         // Add card to content
         contentBox.getChildren().add(card);
         
-        // Add content on top of background
-        getChildren().add(contentBox);
+        // Base-sized root for scaling
+        StackPane contentRoot = new StackPane();
+        contentRoot.setPrefSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.setMinSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.setMaxSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.getChildren().add(contentBox);
+
+        // Add scaled content on top of background
+        ScaledViewContainer scaledContainer = new ScaledViewContainer(contentRoot);
+        scaledContainer.setMinSize(0, 0);
+        scaledContainer.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        scaledContainer.prefWidthProperty().bind(widthProperty());
+        scaledContainer.prefHeightProperty().bind(heightProperty());
+        getChildren().add(scaledContainer);
         getStyleClass().add("root");
+        setMinSize(0, 0);
+        setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
     }
     
     /**

@@ -3,7 +3,6 @@ package com.minesweeper.view;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
@@ -34,8 +33,7 @@ public class MainMenuView extends StackPane {
         contentBox.setSpacing(10); // Reduced spacing for denser buttons
         contentBox.setPadding(new Insets(30));
         
-        // Semi-transparent overlay for better readability
-        contentBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.4);");
+        // No overlay so the background shows through unmodified
         
         // Logo - slightly smaller to give buttons more centered position
         javafx.scene.image.ImageView logoView = new javafx.scene.image.ImageView(
@@ -70,9 +68,23 @@ public class MainMenuView extends StackPane {
             exitButton
         );
         
-        // Add content box on top of background
-        getChildren().add(contentBox);
+        // Base-sized root for scaling
+        StackPane contentRoot = new StackPane();
+        contentRoot.setPrefSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.setMinSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.setMaxSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.getChildren().add(contentBox);
+
+        // Add scaled content on top of background
+        ScaledViewContainer scaledContainer = new ScaledViewContainer(contentRoot);
+        scaledContainer.setMinSize(0, 0);
+        scaledContainer.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        scaledContainer.prefWidthProperty().bind(widthProperty());
+        scaledContainer.prefHeightProperty().bind(heightProperty());
+        getChildren().add(scaledContainer);
         getStyleClass().add("root");
+        setMinSize(0, 0);
+        setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
     }
     
     /**
