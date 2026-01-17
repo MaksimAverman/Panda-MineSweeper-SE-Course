@@ -1,7 +1,9 @@
 package com.minesweeper.view;
 
 import com.minesweeper.model.question.Question;
+import com.minesweeper.model.question.QuestionBank;
 import com.minesweeper.model.question.QuestionDifficulty;
+import com.minesweeper.model.question.QuestionValidator;
 
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -16,6 +18,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
@@ -32,17 +35,39 @@ public class QuestionFormDialog extends Stage {
     private final TextField optC;
     private final TextField optD;
     private final ComboBox<String> correctBox;
+    private final Label errorLabel;
+    private final QuestionBank questionBank;
+    private final Integer excludeQuestionId;
     
-    public QuestionFormDialog(Stage owner, Question existingQuestion, Consumer<Question> onSave) {
+    public QuestionFormDialog(Stage owner, Question existingQuestion, QuestionBank questionBank, Consumer<Question> onSave) {
+        this.questionBank = questionBank;
+        this.excludeQuestionId = existingQuestion != null ? existingQuestion.id() : null;
         initOwner(owner);
         initModality(Modality.APPLICATION_MODAL);
         setTitle(existingQuestion == null ? "Add New Question" : "Edit Question");
         setResizable(false);
         
-        VBox root = new VBox(20);
+        VBox root = new VBox(15);
         root.setPadding(new Insets(20));
         // Desert theme - warm sandy gradient
         root.setStyle("-fx-background-color: linear-gradient(to bottom, #D4A574, #C49A6C);");
+        
+        // Error label for inline validation messages
+        errorLabel = new Label();
+        errorLabel.setWrapText(true);
+        errorLabel.setMaxWidth(460);
+        errorLabel.setStyle(
+            "-fx-text-fill: #8B0000; " +
+            "-fx-background-color: #FFE4E4; " +
+            "-fx-padding: 10; " +
+            "-fx-border-color: #8B0000; " +
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 5; " +
+            "-fx-background-radius: 5; " +
+            "-fx-font-weight: bold;"
+        );
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false); // Don't take space when hidden
         
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -171,11 +196,49 @@ public class QuestionFormDialog extends Stage {
         cancelBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #3D2914; -fx-border-color: #8B5A2B; -fx-border-radius: 5; -fx-cursor: hand;");
         
         saveBtn.setOnAction(e -> {
-            if (validateInputs()) {
-                Question q = createQuestionObject(existingQuestion != null ? existingQuestion.id() : -1); // -1 for new ID generation handling
-                onSave.accept(q);
-                close();
+            // Collect all validation errors
+            List<String> allErrors = new ArrayList<>();
+            
+            // Basic field validation
+            if (promptArea.getText().trim().isEmpty() || 
+                optA.getText().trim().isEmpty() ||
+                optB.getText().trim().isEmpty() ||
+                optC.getText().trim().isEmpty() ||
+                optD.getText().trim().isEmpty()) {
+                allErrors.add("All fields are required.");
             }
+            
+            // Only perform duplicate validation if basic validation passes
+            // (can't check duplicates on empty fields)
+            if (allErrors.isEmpty()) {
+                Question q = createQuestionObject(existingQuestion != null ? existingQuestion.id() : -1);
+                
+                // Perform duplicate validation
+                QuestionValidator.ValidationResult validation = QuestionValidator.validateQuestion(
+                    q.prompt(),
+                    q.options(),
+                    questionBank,
+                    excludeQuestionId
+                );
+                
+                if (!validation.isValid()) {
+                    allErrors.addAll(validation.getErrorMessages());
+                }
+            }
+            
+            // If there are any errors, show them all
+            if (!allErrors.isEmpty()) {
+                showError(String.join("\n\n", allErrors));
+                return; // Keep dialog open
+            }
+            
+            // Clear any previous errors
+            hideError();
+            
+            // All validation passed, proceed with save
+            Question q = createQuestionObject(existingQuestion != null ? existingQuestion.id() : -1);
+            onSave.accept(q);
+            close();
         });
         
         cancelBtn.setOnAction(e -> close());
@@ -187,28 +250,27 @@ public class QuestionFormDialog extends Stage {
         Label titleLabel = new Label(getTitle());
         titleLabel.setStyle("-fx-text-fill: #3D2914; -fx-font-size: 18px; -fx-font-weight: bold;");
         
-        root.getChildren().addAll(titleLabel, grid, buttons);
+        root.getChildren().addAll(titleLabel, errorLabel, grid, buttons);
         
-        Scene scene = new Scene(root, 500, 500);
+        Scene scene = new Scene(root, 500, 550); // Slightly taller to accommodate error message
         setScene(scene);
     }
     
-    private boolean validateInputs() {
-        if (promptArea.getText().trim().isEmpty() || 
-            optA.getText().trim().isEmpty() ||
-            optB.getText().trim().isEmpty() ||
-            optC.getText().trim().isEmpty() ||
-            optD.getText().trim().isEmpty()) {
-            
-            Alert alert = new Alert(Alert.AlertType.ERROR, "All fields are required.");
-            alert.getDialogPane().setStyle("-fx-background-color: #C49A6C;");
-            if (alert.getDialogPane().lookup(".content.label") != null) {
-                alert.getDialogPane().lookup(".content.label").setStyle("-fx-text-fill: #3D2914;");
-            }
-            alert.showAndWait();
-            return false;
-        }
-        return true;
+    /**
+     * Show an error message inline in the dialog.
+     */
+    private void showError(String message) {
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+    
+    /**
+     * Hide the error message.
+     */
+    private void hideError() {
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
     }
     
     private Question createQuestionObject(int id) {

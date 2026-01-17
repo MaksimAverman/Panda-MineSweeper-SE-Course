@@ -188,7 +188,7 @@ public class AdminController {
     }
 
     private void handleAddQuestion() {
-        new QuestionFormDialog(primaryStage, null, (newQuestion) -> {
+        new QuestionFormDialog(primaryStage, null, sysData.getQuestionBank(), (newQuestion) -> {
             // ID generation: find max ID + 1
             int newId = sysData.getQuestionBank().getAllQuestions().stream()
                 .mapToInt(Question::id)
@@ -211,7 +211,7 @@ public class AdminController {
     }
 
     private void handleEditQuestion(Question q) {
-        new QuestionFormDialog(primaryStage, q, (updatedQuestion) -> {
+        new QuestionFormDialog(primaryStage, q, sysData.getQuestionBank(), (updatedQuestion) -> {
             // Remove old
             sysData.getQuestionBank().removeQuestion(q.id());
             // Add new (keep same ID)
