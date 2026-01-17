@@ -3,10 +3,12 @@ package com.minesweeper.model.question;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.logging.Logger;
 
 /**
@@ -33,6 +35,9 @@ public class QuestionBank {
     /** Last asked question for anti-repetition (FR-QBANK-004) */
     private Question lastAskedQuestion;
     
+    /** Questions asked in current game session - prevents any repetition within a game */
+    private final Set<Integer> askedQuestionIds;
+    
     /** Random number generator for selection */
     private final Random random;
     
@@ -54,6 +59,7 @@ public class QuestionBank {
             questionsByDifficulty.put(difficulty, new ArrayList<>());
         }
         this.lastAskedQuestion = null;
+        this.askedQuestionIds = new HashSet<>();
         this.random = random;
     }
     
@@ -127,8 +133,8 @@ public class QuestionBank {
     }
     
     /**
-     * Select a random question from a list, avoiding the last asked question.
-     * Implements FR-QBANK-004: Avoids immediate repetition.
+     * Select a random question from a list, avoiding all previously asked questions in session.
+     * Implements FR-QBANK-004: Avoids repetition within the entire game session.
      * 
      * @param questions The list to select from
      * @return Optional containing the selected question
@@ -138,24 +144,20 @@ public class QuestionBank {
             return Optional.empty();
         }
         
-        // If only one question or no last question, just pick randomly
-        if (questions.size() == 1 || lastAskedQuestion == null) {
-            Question selected = questions.get(random.nextInt(questions.size()));
-            lastAskedQuestion = selected;
-            return Optional.of(selected);
-        }
-        
-        // Filter out the last asked question if it's in this list
+        // Filter out all previously asked questions in this session
         List<Question> candidates = new ArrayList<>(questions);
-        candidates.removeIf(q -> q.id() == lastAskedQuestion.id());
+        candidates.removeIf(q -> askedQuestionIds.contains(q.id()));
         
-        // If all questions were filtered out (shouldn't happen normally), use original list
+        // If all questions have been asked, reset and use full list (fallback for edge case)
         if (candidates.isEmpty()) {
-            candidates = questions;
+            LOGGER.info("All questions have been asked this session, resetting session history");
+            askedQuestionIds.clear();
+            candidates = new ArrayList<>(questions);
         }
         
         Question selected = candidates.get(random.nextInt(candidates.size()));
         lastAskedQuestion = selected;
+        askedQuestionIds.add(selected.id());
         return Optional.of(selected);
     }
     
@@ -298,6 +300,16 @@ public class QuestionBank {
         for (List<Question> questions : questionsByDifficulty.values()) {
             questions.clear();
         }
+        lastAskedQuestion = null;
+        askedQuestionIds.clear();
+    }
+    
+    /**
+     * Reset the session history of asked questions.
+     * Should be called when starting a new game to allow all questions to be asked again.
+     */
+    public void resetSessionHistory() {
+        askedQuestionIds.clear();
         lastAskedQuestion = null;
     }
     
