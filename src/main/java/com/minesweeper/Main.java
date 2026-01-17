@@ -217,38 +217,14 @@ public class Main extends Application {
     }
     
     /**
-     * Adjust window size based on the game difficulty.
-     * Uses sizeToScene to ensure all content fits without cropping.
+     * Apply minimum size constraints for the game view.
+     * The window size is preserved - GameView uses scaling to fit any window size.
      */
     private void adjustWindowForGame() {
-        // Wrap in runLater to ensure the scene graph has been laid out 
-        // before we attempt to resize the window to fit the content.
-        javafx.application.Platform.runLater(() -> {
-            // Reset constraints that might prevent shrinking/sizing
-            primaryStage.setMinWidth(0);
-            primaryStage.setMinHeight(0);
-            
-            // Ensure the stage is showing 
-            if (!primaryStage.isShowing()) {
-                primaryStage.show();
-            }
-            
-            // Force a layout pass to ensure preferred sizes are calculated
-            if (rootContainer.getScene() != null) {
-                rootContainer.applyCss();
-                rootContainer.layout();
-            }
-            
-            // Let JavaFX calculate the required size for the content
-            primaryStage.sizeToScene();
-            
-            // Center on screen
-            primaryStage.centerOnScreen();
-
-            // Keep a hard minimum size (requested)
-            primaryStage.setMinWidth(840);
-            primaryStage.setMinHeight(640);
-        });
+        // Only set minimum size constraints - don't resize or reposition the window
+        // GameView has its own scaling mechanism that adapts to any window size
+        primaryStage.setMinWidth(840);
+        primaryStage.setMinHeight(640);
     }
     
     /**
@@ -327,9 +303,8 @@ public class Main extends Application {
     }
 
     private void applyNonGameSizing() {
-        if (primaryStage.isShowing()) {
-            primaryStage.sizeToScene();
-        }
+        // Only set minimum size constraints - don't resize the window
+        // Views use ScaledViewContainer which handles scaling to any window size
         primaryStage.setMinWidth(BASE_WIDTH * NON_GAME_MIN_SCALE);
         primaryStage.setMinHeight(BASE_HEIGHT * NON_GAME_MIN_SCALE);
     }
