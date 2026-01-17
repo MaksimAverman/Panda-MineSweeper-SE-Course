@@ -46,7 +46,7 @@ public class SoundManager {
     
     // Sound paths
     private static final String SOUNDS_PATH = "/sounds/";
-    private static final String BACKGROUND_MUSIC = "funny-cartoon-music-412765.wav";
+    private static final String BACKGROUND_MUSIC = "background_music.wav";
     private static final String EXPLOSION_SOUND = "bomb.wav";
     private static final String GAME_OVER_SOUND = "gameover.wav";
     private static final String VICTORY_SOUND = "victory.wav";
