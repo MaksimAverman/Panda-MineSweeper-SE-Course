@@ -10,6 +10,8 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.ButtonBar.ButtonData;
 
+import com.minesweeper.model.question.QuestionDifficulty;
+
 /**
  * Dialog for displaying question and options.
  * Uses Desert Theme styling.
@@ -28,8 +30,9 @@ public class QuestionDialog extends Dialog<Integer> {
      * 
      * @param question The question text
      * @param options Array of 4 options
+     * @param difficulty The difficulty level of the question
      */
-    public QuestionDialog(String question, String[] options) {
+    public QuestionDialog(String question, String[] options, QuestionDifficulty difficulty) {
         setTitle("Question Tile");
         setHeaderText("Answer Correctly to Reveal!");
         
@@ -39,6 +42,17 @@ public class QuestionDialog extends Dialog<Integer> {
         VBox content = new VBox(15);
         content.setPadding(new Insets(20));
         content.setAlignment(Pos.CENTER_LEFT);
+        
+        // Difficulty badge with colored background (matching AdminDashboardView style)
+        Label difficultyLabel = new Label(formatDifficultyName(difficulty));
+        difficultyLabel.setStyle(
+            "-fx-font-size: 12px; " +
+            "-fx-font-weight: bold; " +
+            "-fx-text-fill: black; " +
+            "-fx-background-color: " + getDifficultyColor(difficulty) + "; " +
+            "-fx-background-radius: 15; " +
+            "-fx-padding: 4 12;"
+        );
         
         Label questionLabel = new Label(question);
         questionLabel.setWrapText(true);
@@ -56,7 +70,7 @@ public class QuestionDialog extends Dialog<Integer> {
             optionsBox.getChildren().add(rb);
         }
         
-        content.getChildren().addAll(questionLabel, optionsBox);
+        content.getChildren().addAll(difficultyLabel, questionLabel, optionsBox);
         getDialogPane().setContent(content);
         
         // Apply Desert Theme
@@ -120,5 +134,38 @@ public class QuestionDialog extends Dialog<Integer> {
         
         // Fix for cropping - Set a preferred minimum width
         getDialogPane().setMinWidth(450);
+    }
+    
+    /**
+     * Format the difficulty name for display with proper capitalization.
+     * 
+     * @param difficulty The question difficulty
+     * @return Formatted difficulty name (e.g., "Easy", "Intermediate", "Hard", "Expert")
+     */
+    private String formatDifficultyName(QuestionDifficulty difficulty) {
+        String name = difficulty.name();
+        return name.charAt(0) + name.substring(1).toLowerCase();
+    }
+    
+    /**
+     * Get a color for the difficulty label based on the difficulty level.
+     * 
+     * @param difficulty The question difficulty
+     * @return A hex color string
+     */
+    private String getDifficultyColor(QuestionDifficulty difficulty) {
+        // Colors matching AdminDashboardView badge colors
+        switch (difficulty) {
+            case EASY:
+                return "#4CAF50"; // Green
+            case INTERMEDIATE:
+                return "#FFC107"; // Yellow
+            case HARD:
+                return "#FF5252"; // Red
+            case EXPERT:
+                return "#E040FB"; // Purple
+            default:
+                return "#C49A6C"; // Desert fallback
+        }
     }
 }

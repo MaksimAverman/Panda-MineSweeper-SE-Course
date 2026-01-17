@@ -543,7 +543,7 @@ public class GameView extends StackPane {
                 java.util.Optional<com.minesweeper.model.question.Question> questionOpt = gameController.getRandomQuestionFromBank();
                 if (questionOpt.isPresent()) {
                     com.minesweeper.model.question.Question question = questionOpt.get();
-                    QuestionDialog qDialog = new QuestionDialog(question.prompt(), question.getOptionsArray());
+                    QuestionDialog qDialog = new QuestionDialog(question.prompt(), question.getOptionsArray(), question.difficulty());
                     Optional<Integer> answer = qDialog.showAndWait();
                     
                     if (answer.isPresent()) {
