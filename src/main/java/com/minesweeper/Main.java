@@ -176,9 +176,7 @@ public class Main extends Application {
      * Show the game setup view.
      */
     public void showSetup() {
-        // Stop video when leaving main menu
-        mainMenuView.stopVideo();
-        
+        // Music continues playing during setup
         gameManager.enterSetup();
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(gameSetupView);
@@ -193,6 +191,9 @@ public class Main extends Application {
      * Creates a new GameView instance with current game state.
      */
     public void showGame() {
+        // Stop background music when entering game
+        mainMenuView.stopMusic();
+        
         // Create new GameView with current game state
         gameView = new GameView(gameManager, gameController);
         
@@ -240,9 +241,7 @@ public class Main extends Application {
             gameHistoryView.setOnBackAction(this::showMenu);
         }
         
-        // Stop video when leaving main menu
-        mainMenuView.stopVideo();
-        
+        // Music continues playing during history view
         gameHistoryView.refresh();
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(gameHistoryView);
@@ -278,9 +277,7 @@ public class Main extends Application {
             warning.showAndWait();
         }
         
-        // Stop video when leaving main menu
-        mainMenuView.stopVideo();
-        
+        // Music continues playing during admin view
         com.minesweeper.controller.AdminController adminController = 
             new com.minesweeper.controller.AdminController(primaryStage, this::showMenu);
             
