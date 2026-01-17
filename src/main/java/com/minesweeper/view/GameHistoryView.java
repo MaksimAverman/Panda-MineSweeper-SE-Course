@@ -14,7 +14,6 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-import javafx.scene.text.Text;
 
 import java.util.HashMap;
 import java.util.List;
@@ -54,7 +53,6 @@ public class GameHistoryView extends StackPane {
         contentBox.setSpacing(20);
         contentBox.setPadding(new Insets(30));
         contentBox.setAlignment(Pos.TOP_CENTER);
-        contentBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.5);");
 
         // --- Header Section ---
         BorderPane headerPane = new BorderPane();
@@ -170,8 +168,23 @@ public class GameHistoryView extends StackPane {
         
         contentBox.getChildren().add(statsPanel);
         
-        // Add content on top of background
-        getChildren().add(contentBox);
+        // Base-sized root for scaling
+        StackPane contentRoot = new StackPane();
+        contentRoot.setPrefSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.setMinSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.setMaxSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        contentRoot.getChildren().add(contentBox);
+        StackPane.setAlignment(contentBox, Pos.TOP_CENTER);
+
+        // Add scaled content on top of background
+        ScaledViewContainer scaledContainer = new ScaledViewContainer(contentRoot);
+        scaledContainer.setMinSize(0, 0);
+        scaledContainer.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        scaledContainer.prefWidthProperty().bind(widthProperty());
+        scaledContainer.prefHeightProperty().bind(heightProperty());
+        getChildren().add(scaledContainer);
+        setMinSize(0, 0);
+        setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
     }
     
     /**

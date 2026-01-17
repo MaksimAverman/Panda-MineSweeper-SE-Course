@@ -7,6 +7,7 @@ import com.minesweeper.model.GameManager;
 import com.minesweeper.view.GameSetupView;
 import com.minesweeper.view.GameView;
 import com.minesweeper.view.MainMenuView;
+import com.minesweeper.view.ScaledViewContainer;
 
 import javafx.application.Application;
 import javafx.animation.PauseTransition;
@@ -38,7 +39,10 @@ public class Main extends Application {
     private boolean resizePending = false;
     private ResizeAxis resizeAxis = ResizeAxis.NONE;
     private PauseTransition resizeResetTimer;
-    private static final double GAME_ASPECT_RATIO = 1000.0 / 1600.0;
+    private static final double BASE_WIDTH = ScaledViewContainer.BASE_WIDTH;
+    private static final double BASE_HEIGHT = ScaledViewContainer.BASE_HEIGHT;
+    private static final double NON_GAME_MIN_SCALE = 0.6;
+    private static final double GAME_ASPECT_RATIO = BASE_HEIGHT / BASE_WIDTH;
     private static final double RESIZE_THRESHOLD = 1.0;
     
     private enum ResizeAxis {
@@ -72,7 +76,7 @@ public class Main extends Application {
         showMenu();
         
         // Scene setup - Start large enough for Hard board
-        Scene scene = new Scene(rootContainer, 1600, 1000);
+        Scene scene = new Scene(rootContainer, BASE_WIDTH, BASE_HEIGHT);
         
         // Stage setup
         primaryStage.setTitle("Panda Minesweeper");
@@ -82,8 +86,8 @@ public class Main extends Application {
         // Load CSS
         scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
         
-        primaryStage.setMinWidth(1000); // Minimum capable size (Easy mode)
-        primaryStage.setMinHeight(700);
+        primaryStage.setMinWidth(BASE_WIDTH * NON_GAME_MIN_SCALE);
+        primaryStage.setMinHeight(BASE_HEIGHT * NON_GAME_MIN_SCALE);
         primaryStage.show();
 
         resizeResetTimer = new PauseTransition(Duration.millis(150));
@@ -165,14 +169,7 @@ public class Main extends Application {
         // Resume video background when returning to menu
         mainMenuView.resumeVideo();
         
-        // Reset window size for menu
-        // Use sizeToScene to ensure menu content fits
-        if (primaryStage.isShowing()) {
-            primaryStage.sizeToScene();
-        }
-        primaryStage.setMinWidth(800);
-        primaryStage.setMinHeight(600);
-        // If not showing yet, the Scene size (1000x700) or min size will take effect on show()
+        applyNonGameSizing();
     }
     
     /**
@@ -188,6 +185,7 @@ public class Main extends Application {
         primaryStage.setTitle("Panda Minesweeper - Game Setup");
         lockAspectRatio = false;
         resetAspectTracking();
+        applyNonGameSizing();
     }
     
     /**
@@ -275,11 +273,7 @@ public class Main extends Application {
         primaryStage.setTitle("Panda Minesweeper - History");
         lockAspectRatio = false;
         resetAspectTracking();
-        
-        // Ensure nice size
-        if (primaryStage.getWidth() < 800) {
-            primaryStage.setWidth(800);
-        }
+        applyNonGameSizing();
     }
     
     /**
@@ -322,14 +316,7 @@ public class Main extends Application {
             primaryStage.setTitle("Panda Minesweeper - Question Management");
             lockAspectRatio = false;
             resetAspectTracking();
-            
-            // Ensure good size for wizard
-            if (primaryStage.getWidth() < 900) {
-                primaryStage.setWidth(900);
-            }
-            if (primaryStage.getHeight() < 700) {
-                primaryStage.setHeight(700);
-            }
+            applyNonGameSizing();
         }
     }
 
@@ -337,6 +324,14 @@ public class Main extends Application {
         lastAppliedWidth = -1;
         lastAppliedHeight = -1;
         resizeAxis = ResizeAxis.NONE;
+    }
+
+    private void applyNonGameSizing() {
+        if (primaryStage.isShowing()) {
+            primaryStage.sizeToScene();
+        }
+        primaryStage.setMinWidth(BASE_WIDTH * NON_GAME_MIN_SCALE);
+        primaryStage.setMinHeight(BASE_HEIGHT * NON_GAME_MIN_SCALE);
     }
     
     public static void main(String[] args) {

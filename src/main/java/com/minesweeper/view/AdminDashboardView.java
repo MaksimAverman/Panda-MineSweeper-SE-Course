@@ -1,18 +1,14 @@
 package com.minesweeper.view;
 
 import com.minesweeper.model.question.Question;
-import com.minesweeper.model.question.QuestionDifficulty;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -24,8 +20,9 @@ import java.util.stream.Collectors;
  * Main dashboard for Admin Question Management.
  * Implements the "Question Management Wizard" design.
  */
-public class AdminDashboardView extends BorderPane {
+public class AdminDashboardView extends StackPane {
 
+    private final BorderPane contentRoot;
     private final VBox questionsContainer;
     private final Label totalCountLabel;
     private final Label easyCountLabel;
@@ -54,7 +51,9 @@ public class AdminDashboardView extends BorderPane {
 
     public AdminDashboardView() {
         setStyle("-fx-background-color: #C49A6C;"); // Desert brown theme
-        setPadding(new Insets(20));
+        contentRoot = new BorderPane();
+        contentRoot.setStyle("-fx-background-color: #C49A6C;");
+        contentRoot.setPadding(new Insets(20));
 
         // --- Header ---
         VBox headerBox = new VBox(10);
@@ -174,7 +173,7 @@ public class AdminDashboardView extends BorderPane {
         HBox filterPanel = createFilterPanel();
         
         headerBox.getChildren().addAll(headerStack, actionBar, warningLabel, filterPanel);
-        setTop(headerBox);
+        contentRoot.setTop(headerBox);
 
         // --- Center List ---
         questionsContainer = new VBox(10);
@@ -192,7 +191,7 @@ public class AdminDashboardView extends BorderPane {
         VBox.setVgrow(scrollPane, Priority.ALWAYS);
         VBox.setVgrow(centerBox, Priority.ALWAYS);
         
-        setCenter(centerBox);
+        contentRoot.setCenter(centerBox);
 
         // --- Footer Stats ---
         BorderPane footerPane = new BorderPane();
@@ -245,7 +244,18 @@ public class AdminDashboardView extends BorderPane {
         rightSpacer.setPrefWidth(100); // Approximate width of reset button
         footerPane.setRight(rightSpacer);
         
-        setBottom(footerPane);
+        contentRoot.setBottom(footerPane);
+
+        StackPane baseRoot = new StackPane();
+        baseRoot.setPrefSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        baseRoot.setMinSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        baseRoot.setMaxSize(ScaledViewContainer.BASE_WIDTH, ScaledViewContainer.BASE_HEIGHT);
+        baseRoot.getChildren().add(contentRoot);
+
+        ScaledViewContainer scaledContainer = new ScaledViewContainer(baseRoot);
+        scaledContainer.setMinSize(0, 0);
+        scaledContainer.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        getChildren().add(scaledContainer);
     }
     
     // --- Public methods for Controller ---
