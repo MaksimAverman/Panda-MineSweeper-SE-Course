@@ -101,6 +101,9 @@ public class GameManager {
         this.player1Name = player1Name;
         this.player2Name = player2Name;
         
+        // Reset question session history for the new game
+        getSysData().getQuestionBank().resetSessionHistory();
+        
         // Delegate to the GameInitializer (Template Method pattern)
         gameInitializer.initializeGame(this, difficulty, player1Name, player2Name);
     }
