@@ -1,5 +1,8 @@
 package com.minesweeper.utils;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.scene.media.AudioClip;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
@@ -43,6 +46,9 @@ public class SoundManager {
     // Background music player (MediaPlayer supports looping)
     private MediaPlayer backgroundMusicPlayer;
     private boolean backgroundMusicPlaying = false;
+    private Timeline fadeOutTimeline; // For smooth fade-out effect
+    private static final double DEFAULT_MUSIC_VOLUME = 0.5;
+    private static final double FADE_OUT_DURATION_SECONDS = 1.0;
     
     // Sound paths
     private static final String SOUNDS_PATH = "/sounds/";
@@ -130,7 +136,7 @@ public class SoundManager {
                 Media media = new Media(resource.toExternalForm());
                 backgroundMusicPlayer = new MediaPlayer(media);
                 backgroundMusicPlayer.setCycleCount(MediaPlayer.INDEFINITE); // Loop forever
-                backgroundMusicPlayer.setVolume(0.5); // 50% volume for background music
+                backgroundMusicPlayer.setVolume(DEFAULT_MUSIC_VOLUME); // Default volume for background music
                 LOGGER.info("Background music loaded successfully");
             } else {
                 LOGGER.warning("Background music file not found: " + BACKGROUND_MUSIC);
@@ -149,25 +155,54 @@ public class SoundManager {
      */
     public void playBackgroundMusic() {
         if (backgroundMusicPlayer != null) {
+            // Cancel any ongoing fade-out
+            if (fadeOutTimeline != null) {
+                fadeOutTimeline.stop();
+                fadeOutTimeline = null;
+            }
+            
             // If already playing, don't restart from beginning
             if (backgroundMusicPlaying) {
                 return;
             }
-            // When starting fresh, reset mute state so music always plays
+            // When starting fresh, reset mute state and volume so music always plays
             muted = false;
             backgroundMusicPlaying = true;
+            backgroundMusicPlayer.setVolume(DEFAULT_MUSIC_VOLUME);
             backgroundMusicPlayer.seek(Duration.ZERO);
             backgroundMusicPlayer.play();
         }
     }
     
     /**
-     * Stop the background music completely.
+     * Stop the background music with a smooth fade-out effect.
+     * Fades out over 2 seconds before stopping completely.
      */
     public void stopBackgroundMusic() {
-        if (backgroundMusicPlayer != null) {
+        if (backgroundMusicPlayer != null && backgroundMusicPlaying) {
             backgroundMusicPlaying = false;
-            backgroundMusicPlayer.stop();
+            
+            // Cancel any existing fade-out
+            if (fadeOutTimeline != null) {
+                fadeOutTimeline.stop();
+            }
+            
+            // Create fade-out animation
+            fadeOutTimeline = new Timeline(
+                new KeyFrame(Duration.ZERO, 
+                    new KeyValue(backgroundMusicPlayer.volumeProperty(), backgroundMusicPlayer.getVolume())),
+                new KeyFrame(Duration.seconds(FADE_OUT_DURATION_SECONDS), 
+                    new KeyValue(backgroundMusicPlayer.volumeProperty(), 0))
+            );
+            
+            // When fade completes, stop the player and reset volume for next time
+            fadeOutTimeline.setOnFinished(e -> {
+                backgroundMusicPlayer.stop();
+                backgroundMusicPlayer.setVolume(DEFAULT_MUSIC_VOLUME);
+                fadeOutTimeline = null;
+            });
+            
+            fadeOutTimeline.play();
         }
     }
     
