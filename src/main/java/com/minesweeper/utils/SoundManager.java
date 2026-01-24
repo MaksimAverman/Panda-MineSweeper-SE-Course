@@ -47,8 +47,10 @@ public class SoundManager {
     private MediaPlayer backgroundMusicPlayer;
     private boolean backgroundMusicPlaying = false;
     private Timeline fadeOutTimeline; // For smooth fade-out effect
+    private Timeline fadeInTimeline;  // For smooth fade-in effect
     private static final double DEFAULT_MUSIC_VOLUME = 0.5;
     private static final double FADE_OUT_DURATION_SECONDS = 1.0;
+    private static final double FADE_IN_DURATION_SECONDS = 2.0;
     
     // Sound paths
     private static final String SOUNDS_PATH = "/sounds/";
@@ -149,7 +151,7 @@ public class SoundManager {
     // ==================== BACKGROUND MUSIC CONTROL ====================
     
     /**
-     * Start playing background music (loops indefinitely).
+     * Start playing background music (loops indefinitely) with fade-in effect.
      * If music is already playing, does nothing (continues from current position).
      * When starting fresh (e.g., returning from game), resets mute state to unmuted.
      */
@@ -161,16 +163,36 @@ public class SoundManager {
                 fadeOutTimeline = null;
             }
             
+            // Cancel any ongoing fade-in
+            if (fadeInTimeline != null) {
+                fadeInTimeline.stop();
+                fadeInTimeline = null;
+            }
+            
             // If already playing, don't restart from beginning
             if (backgroundMusicPlaying) {
                 return;
             }
-            // When starting fresh, reset mute state and volume so music always plays
+            
+            // When starting fresh, reset mute state so music always plays
             muted = false;
             backgroundMusicPlaying = true;
-            backgroundMusicPlayer.setVolume(DEFAULT_MUSIC_VOLUME);
+            
+            // Start at volume 0 and fade in
+            backgroundMusicPlayer.setVolume(0);
             backgroundMusicPlayer.seek(Duration.ZERO);
             backgroundMusicPlayer.play();
+            
+            // Create fade-in animation
+            fadeInTimeline = new Timeline(
+                new KeyFrame(Duration.ZERO, 
+                    new KeyValue(backgroundMusicPlayer.volumeProperty(), 0)),
+                new KeyFrame(Duration.seconds(FADE_IN_DURATION_SECONDS), 
+                    new KeyValue(backgroundMusicPlayer.volumeProperty(), DEFAULT_MUSIC_VOLUME))
+            );
+            
+            fadeInTimeline.setOnFinished(e -> fadeInTimeline = null);
+            fadeInTimeline.play();
         }
     }
     
