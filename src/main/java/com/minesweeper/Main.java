@@ -39,6 +39,7 @@ public class Main extends Application {
     private boolean resizePending = false;
     private ResizeAxis resizeAxis = ResizeAxis.NONE;
     private PauseTransition resizeResetTimer;
+    private boolean initialStartup = true;
     private static final double BASE_WIDTH = ScaledViewContainer.BASE_WIDTH;
     private static final double BASE_HEIGHT = ScaledViewContainer.BASE_HEIGHT;
     private static final double NON_GAME_MIN_SCALE = 0.6;
@@ -89,6 +90,10 @@ public class Main extends Application {
         primaryStage.setMinWidth(BASE_WIDTH * NON_GAME_MIN_SCALE);
         primaryStage.setMinHeight(BASE_HEIGHT * NON_GAME_MIN_SCALE);
         primaryStage.show();
+        
+        // Start music after stage is visible to ensure fade-in animation works
+        mainMenuView.resumeVideo();
+        initialStartup = false;
 
         resizeResetTimer = new PauseTransition(Duration.millis(150));
         resizeResetTimer.setOnFinished(event -> resizeAxis = ResizeAxis.NONE);
@@ -166,8 +171,10 @@ public class Main extends Application {
         lockAspectRatio = false;
         resetAspectTracking();
         
-        // Resume video background when returning to menu
-        mainMenuView.resumeVideo();
+        // Resume video background when returning to menu (but not on initial startup)
+        if (!initialStartup) {
+            mainMenuView.resumeVideo();
+        }
         
         applyNonGameSizing();
     }
