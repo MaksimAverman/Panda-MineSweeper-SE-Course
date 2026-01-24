@@ -60,7 +60,6 @@ public class SoundManager {
     private static final String VICTORY_SOUND = "victory.wav";
     private static final String CORRECT_ANSWER_SOUND = "correct.wav";
     private static final String INCORRECT_ANSWER_SOUND = "incorrect.wav";
-    private static final String SURPRISE_SOUND = "surprise.wav";
     private static final String GOOD_SURPRISE_SOUND = "Good_Surprise.wav";
     private static final String BAD_SURPRISE_SOUND = "Bad_Surprise.wav";
     private static final String TILE_REVEAL_SOUND = "tile_Reveal.wav";
@@ -98,7 +97,6 @@ public class SoundManager {
         victoryClip = loadClip(VICTORY_SOUND);
         correctAnswerClip = loadClip(CORRECT_ANSWER_SOUND);
         incorrectAnswerClip = loadClip(INCORRECT_ANSWER_SOUND);
-        surpriseClip = loadClip(SURPRISE_SOUND);
         goodSurpriseClip = loadClip(GOOD_SURPRISE_SOUND);
         badSurpriseClip = loadClip(BAD_SURPRISE_SOUND);
         tileRevealClip = loadClip(TILE_REVEAL_SOUND);
