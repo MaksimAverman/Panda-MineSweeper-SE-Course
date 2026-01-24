@@ -191,9 +191,9 @@ public class QuestionTileTest {
     }
     
     @Test
-    @DisplayName("QuestionTile returns 0 points (effects handled by controller)")
+    @DisplayName("QuestionTile returns 1 point (effects handled by controller)")
     public void testGetPoints() {
-        assertEquals(0, tile.getPoints(), "QuestionTile should return 0 points directly");
+        assertEquals(1, tile.getPoints(), "QuestionTile reveal should return 1 point directly");
     }
     
     // ==================== STATE TRANSITIONS ====================
