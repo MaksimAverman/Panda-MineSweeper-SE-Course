@@ -162,12 +162,20 @@ public class AdminDashboardView extends StackPane {
         
         // Validation Warning Label - shown below action bar when bank is invalid
         warningLabel = new Label("ATTENTION: Requirements not met.");
-        warningLabel.setTextFill(Color.web("#FF5252"));
-        warningLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 12));
-        warningLabel.setPadding(new Insets(5, 0, 0, 0));
+        warningLabel.setTextFill(Color.WHITE);
+        warningLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+        warningLabel.setPadding(new Insets(10, 15, 10, 15));
+        warningLabel.setStyle(
+            "-fx-background-color: #C62828; " +  // Dark red background
+            "-fx-background-radius: 6; " +
+            "-fx-border-color: #B71C1C; " +       // Even darker red border
+            "-fx-border-width: 2; " +
+            "-fx-border-radius: 6;"
+        );
         warningLabel.setVisible(false); // Managed by controller/update
         warningLabel.setManaged(false); // Don't take space when hidden
         warningLabel.setWrapText(true);
+        warningLabel.setMaxWidth(Double.MAX_VALUE); // Allow full width
         
         // Filter Panel
         HBox filterPanel = createFilterPanel();
@@ -280,7 +288,7 @@ public class AdminDashboardView extends StackPane {
             warningLabel.setVisible(!enabled);
             warningLabel.setManaged(!enabled); // Don't take space when hidden
             if (!enabled && warningText != null) {
-                warningLabel.setText("⚠ Cannot Save: " + warningText);
+                warningLabel.setText("⚠ Cannot Save:\n" + warningText);
             }
         }
 
