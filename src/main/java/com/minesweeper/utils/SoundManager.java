@@ -145,7 +145,7 @@ public class SoundManager {
     /**
      * Start playing background music (loops indefinitely).
      * If music is already playing, does nothing (continues from current position).
-     * Respects the current mute state.
+     * When starting fresh (e.g., returning from game), resets mute state to unmuted.
      */
     public void playBackgroundMusic() {
         if (backgroundMusicPlayer != null) {
@@ -153,11 +153,11 @@ public class SoundManager {
             if (backgroundMusicPlaying) {
                 return;
             }
+            // When starting fresh, reset mute state so music always plays
+            muted = false;
             backgroundMusicPlaying = true;
-            if (!muted) {
-                backgroundMusicPlayer.seek(Duration.ZERO);
-                backgroundMusicPlayer.play();
-            }
+            backgroundMusicPlayer.seek(Duration.ZERO);
+            backgroundMusicPlayer.play();
         }
     }
     

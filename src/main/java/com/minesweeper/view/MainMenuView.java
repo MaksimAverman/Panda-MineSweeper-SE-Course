@@ -213,9 +213,12 @@ public class MainMenuView extends StackPane {
     
     /**
      * Start playing background music.
+     * Also refreshes the mute button icon to reflect current state.
      */
     public void startMusic() {
         SoundManager.getInstance().playBackgroundMusic();
+        // Refresh mute button icon to reflect current state (unmuted after fresh start)
+        updateMuteButtonIcon(muteButton, SoundManager.getInstance().isMuted());
     }
     
     /**
