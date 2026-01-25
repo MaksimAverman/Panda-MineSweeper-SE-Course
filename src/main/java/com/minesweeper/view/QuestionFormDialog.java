@@ -108,12 +108,25 @@ public class QuestionFormDialog extends Stage {
         promptArea.setPrefRowCount(3);
         // Explicitly set control-inner-background for TextArea
         promptArea.setStyle("-fx-control-inner-background: #FFF8E7; -fx-text-fill: #3D2914; -fx-prompt-text-fill: #8B5A2B;"); 
+        // Limit question to 200 characters
+        promptArea.setTextFormatter(new TextFormatter<>(change -> 
+            change.getControlNewText().length() > 200 ? null : change));
         
         // Options
         optA = new TextField(); optA.setStyle(inputStyle);
         optB = new TextField(); optB.setStyle(inputStyle);
         optC = new TextField(); optC.setStyle(inputStyle);
         optD = new TextField(); optD.setStyle(inputStyle);
+        
+        // Limit each answer option to 200 characters
+        optA.setTextFormatter(new TextFormatter<>(change -> 
+            change.getControlNewText().length() > 200 ? null : change));
+        optB.setTextFormatter(new TextFormatter<>(change -> 
+            change.getControlNewText().length() > 200 ? null : change));
+        optC.setTextFormatter(new TextFormatter<>(change -> 
+            change.getControlNewText().length() > 200 ? null : change));
+        optD.setTextFormatter(new TextFormatter<>(change -> 
+            change.getControlNewText().length() > 200 ? null : change));
         
         // Correct Answer
         Label correctLabel = new Label("Correct Answer:");
