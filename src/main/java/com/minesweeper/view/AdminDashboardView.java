@@ -562,8 +562,9 @@ public class AdminDashboardView extends StackPane {
         Label promptLabel = new Label(q.prompt());
         promptLabel.setTextFill(Color.web("#3D2914")); // Dark brown
         promptLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
-        promptLabel.setStyle("-fx-font-weight: bold;"); // Enforce bold styling
+        promptLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;"); // Enforce bold styling and fixed font size
         promptLabel.setWrapText(true);
+        promptLabel.setMinHeight(Region.USE_PREF_SIZE); // Prevent height collapsing
         Label answerLabel = new Label("Answer: " + q.getOption(q.correctIndex()));
         answerLabel.setTextFill(Color.web("#4FC3F7")); // Highlighting answer
         answerLabel.setFont(Font.font(12));
