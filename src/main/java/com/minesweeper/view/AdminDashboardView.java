@@ -28,6 +28,7 @@ public class AdminDashboardView extends StackPane {
     private final Label easyCountLabel;
     private final Label mediumCountLabel;
     private final Label hardCountLabel;
+    private final Label expertCountLabel;
     private final Button saveButton;
     private final Label warningLabel; // Promoted to field
     private final Label mainTitle; // For unsaved changes indicator
@@ -209,10 +210,11 @@ public class AdminDashboardView extends StackPane {
         HBox statsBox = new HBox(15);
         statsBox.setAlignment(Pos.CENTER);
         
-        totalCountLabel = createStatBox("Total Questions", statsBox, null);
+        totalCountLabel = createStatBox("Total Questions", statsBox, Constants.COLOR_TOTAL);
         easyCountLabel = createStatBox("Easy", statsBox, Constants.COLOR_EASY);
         mediumCountLabel = createStatBox("Medium", statsBox, Constants.COLOR_MEDIUM);
-        hardCountLabel = createStatBox("Hard/Expert", statsBox, Constants.COLOR_HARD);
+        hardCountLabel = createStatBox("Hard", statsBox, Constants.COLOR_HARD);
+        expertCountLabel = createStatBox("Expert", statsBox, Constants.COLOR_EXPERT);
         
         // Box is added to parent inside createStatBox
         footerPane.setCenter(statsBox);
@@ -273,11 +275,12 @@ public class AdminDashboardView extends StackPane {
         filterQuestions(); // Apply current filter (or show all if no filter)
     }
     
-    public void updateStats(int total, int easy, int medium, int hard) {
+    public void updateStats(int total, int easy, int medium, int hard, int expert) {
         totalCountLabel.setText(String.valueOf(total));
         easyCountLabel.setText(String.valueOf(easy));
         mediumCountLabel.setText(String.valueOf(medium));
         hardCountLabel.setText(String.valueOf(hard));
+        expertCountLabel.setText(String.valueOf(expert));
     }
     
     public void setSaveEnabled(boolean enabled, String warningText) {
@@ -625,5 +628,7 @@ public class AdminDashboardView extends StackPane {
         static final String COLOR_EASY = "#4CAF50";
         static final String COLOR_MEDIUM = "#FFC107";
         static final String COLOR_HARD = "#FF5252";
+        static final String COLOR_EXPERT = "#E040FB";
+        static final String COLOR_TOTAL = "#2196F3";
     }
 }
