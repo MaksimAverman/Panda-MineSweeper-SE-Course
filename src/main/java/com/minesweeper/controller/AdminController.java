@@ -178,9 +178,10 @@ public class AdminController {
         int total = bank.getQuestionCount();
         int easy = bank.getQuestionCount(QuestionDifficulty.EASY);
         int medium = bank.getQuestionCount(QuestionDifficulty.INTERMEDIATE);
-        int hard = bank.getQuestionCount(QuestionDifficulty.HARD) + bank.getQuestionCount(QuestionDifficulty.EXPERT);
+        int hard = bank.getQuestionCount(QuestionDifficulty.HARD);
+        int expert = bank.getQuestionCount(QuestionDifficulty.EXPERT);
         
-        dashboardView.updateStats(total, easy, medium, hard);
+        dashboardView.updateStats(total, easy, medium, hard, expert);
         
         // Update Save Validity
         boolean isValid = bank.isValid();
